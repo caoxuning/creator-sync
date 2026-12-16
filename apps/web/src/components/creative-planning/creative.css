@@ -1,0 +1,68 @@
+.creative-planning { min-width: 0; width: 100%; letter-spacing: 0; }
+.creative-planning > .feedback { margin-block: 16px; }
+.creative-heading, .creative-toolbar, .creative-section-heading, .creative-card-heading, .creative-actions, .creative-meta, .creative-revision-meta, .creative-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+.creative-heading { justify-content: space-between; gap: 16px; margin-block: 16px 24px; }
+.creative-heading h1 { font-size: 26px; line-height: 1.4; }
+.creative-label, .creative-meta, .creative-revision-meta { color: var(--secondary); font-size: 12px; }
+.creative-heading p { margin-top: 4px; }
+.creative-toolbar { justify-content: space-between; padding-block: 16px; border-block: 1px solid var(--border); margin-bottom: 24px; }
+.creative-version-label { display: grid; gap: 4px; min-width: 0; max-width: 100%; font-size: 12px; color: var(--secondary); }
+.creative-version-label select { width: 320px; max-width: 100%; color: var(--foreground); }
+.creative-meta { min-height: 24px; }
+.creative-status { font-size: 12px; color: var(--secondary); background: var(--surface); padding: 2px 8px; border-radius: 3px; overflow-wrap: anywhere; }
+.creative-confirmed { color: var(--green); background: var(--green-soft); }
+.creative-changes_requested { color: var(--amber); background: var(--amber-soft); }
+.creative-band { padding-top: 24px; margin-top: 24px; border-top: 1px solid var(--border); min-width: 0; }
+.creative-section-heading { justify-content: space-between; margin-bottom: 16px; }
+.creative-section-heading h2 { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; }
+.creative-section-heading h2 span { font-size: 12px; color: var(--secondary); font-weight: 400; }
+.creative-fields, .creative-reference-picker { min-width: 0; border: 0; padding: 0; margin: 0; }
+.creative-fields, .creative-field, .creative-fields label, .creative-pair > label { display: grid; gap: 8px; font-size: 13px; min-width: 0; }
+.creative-fields { gap: 16px; }
+.creative-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; min-width: 0; }
+.creative-pair > div { min-width: 0; }
+.creative-cards { display: grid; gap: 16px; padding: 0; margin: 0; list-style: none; min-width: 0; }
+.creative-card { border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 16px 20px 20px; min-width: 0; background: var(--background); }
+.creative-card-heading { justify-content: space-between; margin-bottom: 16px; }
+.creative-card-heading h3 { margin: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.creative-card-heading .creative-actions { gap: 0; }
+.creative-actions { gap: 8px; }
+.creative-planning .button.primary { background: var(--foreground); color: var(--background); }
+.creative-planning .button.primary:hover:not(:disabled) { background: var(--secondary); }
+.creative-planning :is(input,select,textarea):focus { border-color: var(--foreground); }
+.creative-reference-picker { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); }
+.creative-reference-picker legend { padding-right: 12px; font-size: 12px; color: var(--secondary); }
+.creative-reference-picker legend span { margin-left: 8px; }
+.creative-reference-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(136px,1fr)); gap: 16px; min-width: 0; margin-top: 12px; }
+.creative-reference { min-width: 0; margin: 0; max-width: 240px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.creative-reference img, .creative-image-placeholder { aspect-ratio: 4/3; width: 100%; height: auto; object-fit: contain; background: var(--surface); border-radius: 3px; }
+.creative-image-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 100px; color: var(--secondary); }
+.creative-reference > span:not(.creative-image-placeholder) { display: flex; align-items: start; gap: 8px; min-height: 44px; padding-block: 8px; }
+.creative-reference input[type=checkbox] { flex: 0 0 18px; width: 18px; height: 18px; min-height: 18px; margin: 0; accent-color: var(--foreground); }
+.creative-reference:has(input:focus-visible) { outline: 2px solid var(--foreground); outline-offset: 4px; }
+.creative-reference:has(input:checked) img, .creative-reference:has(input:checked) .creative-image-placeholder { outline: 2px solid var(--foreground); outline-offset: -2px; }
+.creative-prose { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; margin-top: 8px; }
+.creative-preview > header > h2 { font-size: 20px; }
+.creative-preview .creative-pair { margin-top: 12px; }
+.creative-revision-meta { margin-bottom: 16px; }
+.creative-review-note { padding-block: 16px; border-bottom: 1px solid var(--border); }
+.creative-review, .creative-links { display: grid; gap: 16px; }
+.creative-review > h2, .creative-links > h2 { margin: 0; }
+.creative-links > .button { justify-self: start; }
+.creative-link-list { list-style: none; padding: 0; margin: 0; min-width: 0; }
+.creative-link-list > li { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; border-top: 1px solid var(--border); min-height: 56px; padding-block: 8px; overflow-wrap: anywhere; }
+.creative-link-list a { text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.creative-empty-inline { display: flex; align-items: center; gap: 8px; color: var(--secondary); font-size: 13px; padding-block: 16px; }
+.creative-empty { min-height: 240px; display: grid; place-content: center; justify-items: center; gap: 16px; color: var(--secondary); }
+.creative-footer { justify-content: space-between; margin-top: 24px; padding-block: 16px; border-top: 1px solid var(--border); }
+.creative-warning { font-size: 13px; color: var(--red); margin-top: 12px; }
+@media(max-width:600px) {
+  .creative-heading h1 { font-size: 24px; }
+  .creative-pair { grid-template-columns: minmax(0,1fr); }
+  .creative-card { padding: 12px; }
+  .creative-toolbar > label { width: 100%; }
+  .creative-version-label select { width: 100%; }
+  .creative-footer .creative-actions { width: 100%; }
+  .creative-footer .button { flex: 1 1 auto; }
+  .creative-card-heading { gap: 4px; }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "brand-content-platform",
+  "private": true,
+  "workspaces": ["apps/web"],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspace apps/web",
+    "typecheck": "npm run typecheck --workspace apps/web",
+    "test:e2e": "playwright test",
+    "api:types": "openapi-typescript apps/api/openapi.json -o apps/web/src/lib/generated-api.d.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "openapi-typescript": "^7.10.0"
+  }
+}

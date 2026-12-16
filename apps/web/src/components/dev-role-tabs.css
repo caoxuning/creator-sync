@@ -1,0 +1,38 @@
+.dev-role-toolbar {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 28px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 12px;
+  min-width: 0;
+}
+.dev-role-toolbar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.dev-role-toolbar-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.dev-role-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.dev-role-tabs button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; padding: 6px 12px; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--secondary); font: inherit; cursor: pointer;
+}
+.dev-role-tabs button:hover:not(:disabled) { background: var(--surface-hover); color: var(--foreground); }
+.dev-role-tabs button[aria-pressed="true"] {
+  background: var(--foreground); color: var(--surface); border-color: var(--foreground); font-weight: 600; opacity: 1;
+}
+.dev-role-tabs button:disabled { cursor: default; }
+.dev-role-tabs button:disabled:not([aria-pressed="true"]) { opacity: .6; }
+.dev-role-tabs button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.dev-role-toolbar-note { margin-left: auto; color: var(--muted); }
+.dev-role-project-link { display: inline-flex; align-items: center; gap: 6px; color: var(--secondary); }
+.dev-role-toolbar-warning { display: block; color: var(--secondary); margin-top: 4px; }
+.dev-role-toolbar-message { display: block; margin-top: 8px; }
+.dev-role-toolbar-error { color: var(--red); }
+.dev-role-spinner { animation: dev-role-spin 1s linear infinite; }
+@keyframes dev-role-spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+  .dev-role-toolbar { padding: 10px 16px; }
+  .dev-role-toolbar-label { flex-basis: 100%; }
+  .dev-role-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .dev-role-tabs button { min-height: 44px; padding: 6px 4px; white-space: nowrap; }
+  .dev-role-toolbar-note { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dev-role-spinner { animation: none; } }

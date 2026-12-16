@@ -1,0 +1,425 @@
+from datetime import datetime
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import exists, func, or_, select
+
+from app import marketplace_schemas as s
+from app.brand_schemas import BriefInput
+from app.cooperation_schemas import CooperationInput
+from app.errors import ApiError
+from app.models import Brand, BrandBrief, BrandPartner, MarketApplication, MarketConsultation, MarketListing, MarketplaceMedia, OrderAllocation, PublicContentRestriction, Workspace, now
+from app.services import brand_briefs, catalog_media, cooperations, engagements
+from app.services.brand_common import bump, fields, find, pattern
+from app.services.common import access, audit, require_manager
+
+
+def missing():
+    raise ApiError(404, 'marketplace_not_found', 'Marketplace resource not found')
+
+
+def conflict(code='marketplace_version_conflict'):
+    raise ApiError(409, code, 'Marketplace source or request has changed; refresh and retry')
+
+
+def bad():
+    raise ApiError(422, 'invalid_input', 'Request data is invalid')
+
+
+def authorize(db, actor, wid, *, write=False, kind=None, manager=False, lock=False):
+    ws, member = access(db, wid, actor, lock=lock)
+    if kind and ws.kind != kind:
+        raise ApiError(403, 'forbidden', 'Workspace kind cannot perform this action')
+    if manager:
+        require_manager(member)
+    elif write and member.role == 'viewer':
+        raise ApiError(403, 'forbidden', 'Write permission required')
+    return ws
+
+
+def lock_parties(db, brand_id, creator_id):
+    # All two-party commands use the same order as existing cooperation writes.
+    for wid in (brand_id, creator_id):
+        db.scalar(select(Workspace).where(Workspace.id == wid).with_for_update().execution_options(populate_existing=True))
+
+
+def own(db, model, wid, identifier):
+    row = db.scalar(select(model).where(model.id == identifier, model.workspace_id == wid).execution_options(populate_existing=True))
+    if row is None:
+        missing()
+    return row
+
+
+def version(row, value):
+    if row.version != value:
+        conflict()
+
+
+def remaining(db, brief):
+    return max(0, brief.quantity - engagements.allocated(db, brief.id))
+
+
+def demand_ready(db, row, *, published=True):
+    brief = db.scalar(select(BrandBrief).where(BrandBrief.id == row.brief_id, BrandBrief.workspace_id == row.workspace_id).execution_options(populate_existing=True))
+    brand = db.get(Brand, brief.brand_id) if brief else None
+    today = datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    if not brief or brief.status != 'ready' or not brand or brand.archived or brief.due_date < today or remaining(db, brief) <= 0:
+        return None
+    if published and (brief.demand_version != row.demand_version or row.published['payload']['due_date'] and row.published['payload']['due_date'] < today.isoformat()):
+        return None
+    return brief
+
+
+def public_output(db, row):
+    if row is None or row.status != 'published' or row.published is None:
+        return None
+    if db.scalar(select(PublicContentRestriction.blocked).where(PublicContentRestriction.listing_id == row.id)):
+        return None
+    available = None
+    if row.kind == 'demand':
+        brief = demand_ready(db, row)
+        if brief is None:
+            return None
+        available = remaining(db, brief)
+    return s.PublicListing(**{**row.published, 'available_quantity': available})
+
+
+def public_get(db, identifier, expected_kind=None):
+    row = db.scalar(select(MarketListing).where(MarketListing.id == identifier).execution_options(populate_existing=True))
+    output = public_output(db, row)
+    if output is None or expected_kind and row.kind != expected_kind:
+        missing()
+    return row, output
+
+
+def listing_output(db, row):
+    return fields(row, s.MarketListingOut)
+
+
+def finish(db, actor, wid, row, action, output):
+    db.flush()
+    audit(db, actor.id, 'marketplace.' + action, wid, resource_id=str(row.id))
+    result = output(db, row)
+    db.commit()
+    return result
+
+
+def page(db, model, clauses, limit, offset, output):
+    total = db.scalar(select(func.count()).select_from(model).where(*clauses))
+    rows = db.scalars(select(model).where(*clauses).order_by(model.created_at.desc(), model.id.desc()).limit(limit).offset(offset))
+    return {'items': [output(db, row) for row in rows], 'total': total}
+
+
+def list_private(db, actor, wid, kind, limit, offset):
+    authorize(db, actor, wid)
+    clauses = [MarketListing.workspace_id == wid]
+    if kind:
+        clauses.append(MarketListing.kind == kind)
+    return page(db, MarketListing, clauses, limit, offset, listing_output)
+
+
+def list_public(db, kind, q, content_type, limit, offset):
+    clauses = [MarketListing.status == 'published',
+        func.jsonb_typeof(MarketListing.published) == 'object',
+        ~exists(select(PublicContentRestriction.listing_id).where(
+            PublicContentRestriction.listing_id == MarketListing.id, PublicContentRestriction.blocked.is_(True)))]
+    allocated = select(func.coalesce(func.sum(OrderAllocation.quantity), 0)).where(
+        OrderAllocation.brief_id == BrandBrief.id).correlate(BrandBrief).scalar_subquery()
+    live_demand = exists(select(BrandBrief.id).join(Brand, Brand.id == BrandBrief.brand_id).where(
+        BrandBrief.id == MarketListing.brief_id, BrandBrief.workspace_id == MarketListing.workspace_id,
+        BrandBrief.status == 'ready', BrandBrief.demand_version == MarketListing.demand_version,
+        BrandBrief.due_date >= datetime.now(ZoneInfo('Asia/Shanghai')).date(),
+        Brand.archived.is_(False), BrandBrief.quantity > allocated))
+    clauses.append(or_(MarketListing.kind != 'demand', live_demand))
+    if kind:
+        clauses.append(MarketListing.kind == kind)
+    if content_type:
+        clauses.append(MarketListing.published['payload']['content_type'].astext == content_type)
+    if q:
+        clauses.append(or_(MarketListing.published['payload']['title'].astext.ilike(pattern(q), escape='\\'),
+                           MarketListing.published['payload']['description'].astext.ilike(pattern(q), escape='\\')))
+    total = db.scalar(select(func.count()).select_from(MarketListing).where(*clauses))
+    rows = db.scalars(select(MarketListing).where(*clauses).order_by(
+        MarketListing.created_at.desc(), MarketListing.id.desc()).limit(limit).offset(offset))
+    outputs = [out for row in rows if (out := public_output(db, row)) is not None]
+    return {'items': outputs, 'total': total}
+
+
+def validate_payload(db, wid, kind, payload):
+    if kind == 'demand' and (payload.media_ids or payload.options):
+        bad()
+    for mid in payload.media_ids:
+        own(db, MarketplaceMedia, wid, mid)
+
+
+def listing_auth(db, actor, wid, kind, *, publish=False):
+    return authorize(db, actor, wid, write=True, lock=True,
+        kind='client' if kind == 'demand' else 'creator', manager=publish or kind == 'service')
+
+
+def create_listing(db, actor, wid, data):
+    listing_auth(db, actor, wid, data.kind)
+    if (data.kind == 'demand') != (data.brief_id is not None):
+        bad()
+    if data.brief_id:
+        find(db, BrandBrief, wid, data.brief_id)
+    validate_payload(db, wid, data.kind, data.payload)
+    row = MarketListing(workspace_id=wid, kind=data.kind, draft=data.payload.model_dump(mode='json'), brief_id=data.brief_id)
+    db.add(row)
+    return finish(db, actor, wid, row, 'listing.create', listing_output)
+
+
+def get_listing(db, actor, wid, identifier):
+    authorize(db, actor, wid)
+    return listing_output(db, own(db, MarketListing, wid, identifier))
+
+
+def change_listing(db, actor, wid, identifier, data, action):
+    authorize(db, actor, wid)
+    row = own(db, MarketListing, wid, identifier)
+    ws = listing_auth(db, actor, wid, row.kind, publish=action != 'update')
+    row = own(db, MarketListing, wid, identifier)
+    version(row, data.version)
+    if action == 'update':
+        validate_payload(db, wid, row.kind, data.payload)
+        row.draft = data.payload.model_dump(mode='json')
+    elif action == 'publish':
+        payload = s.MarketPayload.model_validate(row.draft)
+        validate_payload(db, wid, row.kind, payload)
+        if row.kind == 'work' and not payload.media_ids:
+            bad()
+        if row.kind == 'demand':
+            brief = demand_ready(db, row, published=False)
+            if brief is None:
+                conflict('marketplace_unavailable')
+            payload = payload.model_copy(update={
+                'content_type': brief.content_type, 'quantity': brief.quantity,
+                'due_date': brief.due_date, 'amount_minor': brief.budget_minor})
+            row.demand_version = brief.demand_version
+        available = remaining(db, brief) if row.kind == 'demand' else None
+        row.status = 'published'
+        row.published_version = row.version + 1
+        row.published = s.PublicListing(id=row.id, workspace_id=wid, kind=row.kind, publisher_name=ws.name,
+            version=row.published_version, payload=payload, available_quantity=available,
+            published_at=now()).model_dump(mode='json')
+    else:
+        row.status = 'draft'
+        row.published = None
+        row.published_version = None
+    bump(row)
+    return finish(db, actor, wid, row, 'listing.' + action, listing_output)
+
+
+def media_output(db, row):
+    return fields(row, s.MarketplaceMediaOut)
+
+
+def upload(db, actor, wid, file, root):
+    authorize(db, actor, wid, write=True, kind='creator', lock=True)
+    filename = catalog_media.safe_filename(file.filename)
+    try:
+        content, mime, extension, width, height = catalog_media.decode(file.file)
+    except OSError:
+        raise catalog_media.storage_error() from None
+    key = uuid4().hex + '.' + extension
+    path = catalog_media.path_for(root, key)
+    created = False
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        with path.open('xb') as target:
+            created = True
+            target.write(content)
+        row = MarketplaceMedia(workspace_id=wid, uploaded_by=actor.id, filename=filename, storage_key=key,
+                               mime_type=mime, size=len(content), width=width, height=height)
+        db.add(row)
+        return finish(db, actor, wid, row, 'media.create', media_output)
+    except BaseException as exc:
+        db.rollback()
+        try:
+            if created:
+                path.unlink(missing_ok=True)
+        except OSError:
+            raise catalog_media.storage_error() from None
+        if isinstance(exc, OSError):
+            raise catalog_media.storage_error() from None
+        raise
+
+
+def private_media(db, actor, wid, mid, root):
+    authorize(db, actor, wid)
+    row = own(db, MarketplaceMedia, wid, mid)
+    return catalog_media.read(row, root), row.mime_type
+
+
+def public_media(db, identifier, mid, root):
+    listing, out = public_get(db, identifier)
+    if mid not in out.payload.media_ids:
+        missing()
+    row = own(db, MarketplaceMedia, listing.workspace_id, mid)
+    return catalog_media.read(row, root), row.mime_type
+
+
+def consultation_output(db, row):
+    return fields(row, s.ConsultationOut)
+
+
+def create_consultation(db, actor, wid, data):
+    authorize(db, actor, wid, write=True, kind='client')
+    source = db.get(MarketListing, data.service_id)
+    if not source or source.kind != 'service':
+        missing()
+    lock_parties(db, wid, source.workspace_id)
+    authorize(db, actor, wid, write=True, kind='client')
+    old = db.scalar(select(MarketConsultation).where(MarketConsultation.workspace_id == wid, MarketConsultation.request_id == data.request_id))
+    if old:
+        if old.request_payload != data.model_dump(mode='json'):
+            conflict('marketplace_request_conflict')
+        return consultation_output(db, old)
+    source, snapshot = public_get(db, data.service_id, 'service')
+    if snapshot.version != data.service_version:
+        conflict()
+    options = {o.key: o for o in snapshot.payload.options}
+    if not set(data.option_keys) <= options.keys():
+        bad()
+    amount = snapshot.payload.amount_minor + sum(options[k].amount_minor for k in data.option_keys)
+    if amount > 100000000:
+        bad()
+    brief = brand_briefs.create_brief_in_transaction(db, actor, wid, BriefInput(
+        brand_id=data.brand_id, title=data.title, objective=data.title, requirements=data.requirements,
+        channel='other', content_type=snapshot.payload.content_type, quantity=snapshot.payload.quantity,
+        due_date=data.due_date, budget_minor=amount))
+    audit(db, actor.id, 'brand.brief.create', wid, brief_id=str(brief.id))
+    row = MarketConsultation(workspace_id=wid, request_id=data.request_id, request_payload=data.model_dump(mode='json'),
+        service_id=source.id, service_version=snapshot.version, creator_workspace_id=source.workspace_id,
+        creator_name=snapshot.publisher_name, service_snapshot=snapshot.model_dump(mode='json'), option_keys=data.option_keys,
+        reference_amount_minor=amount, brief_id=brief.id)
+    db.add(row)
+    return finish(db, actor, wid, row, 'consultation.create', consultation_output)
+
+
+def list_consultations(db, actor, wid, limit, offset):
+    authorize(db, actor, wid, kind='client')
+    return page(db, MarketConsultation, [MarketConsultation.workspace_id == wid], limit, offset, consultation_output)
+
+
+def get_consultation(db, actor, wid, identifier):
+    authorize(db, actor, wid, kind='client')
+    return consultation_output(db, own(db, MarketConsultation, wid, identifier))
+
+
+def invite_cooperation(db, actor, wid, creator_id, creator_name, brief_id, brief_version):
+    partner = db.scalar(select(BrandPartner).where(BrandPartner.workspace_id == wid,
+        BrandPartner.creator_workspace_id == creator_id, BrandPartner.archived.is_(False)).order_by(BrandPartner.created_at, BrandPartner.id).limit(1))
+    if partner is None:
+        partner = BrandPartner(workspace_id=wid, creator_workspace_id=creator_id, name=creator_name, kind='team', email=None, contact='')
+        db.add(partner)
+        db.flush()
+        audit(db, actor.id, 'brand.partner.create', wid, partner_id=str(partner.id))
+    try:
+        return cooperations.create_in_transaction(db, actor, wid, CooperationInput(brief_id=brief_id,
+            brief_version=brief_version, partner_id=partner.id, creator_workspace_id=creator_id,
+            share_product_facts=False, shared_media_ids=[]))
+    except ApiError as exc:
+        if exc.status == 409:
+            conflict('marketplace_unavailable')
+        raise
+
+
+def invite_consultation(db, actor, wid, identifier, data):
+    authorize(db, actor, wid, kind='client', manager=True)
+    row = own(db, MarketConsultation, wid, identifier)
+    lock_parties(db, wid, row.creator_workspace_id)
+    authorize(db, actor, wid, kind='client', manager=True)
+    row = own(db, MarketConsultation, wid, identifier)
+    if row.cooperation_id:
+        return consultation_output(db, row)
+    version(row, data.version)
+    _, snapshot = public_get(db, row.service_id, 'service')
+    if snapshot.version != row.service_version:
+        conflict()
+    brief = find(db, BrandBrief, wid, row.brief_id)
+    if brief.version != data.brief_version:
+        conflict()
+    if brief.status != 'ready' or remaining(db, brief) <= 0:
+        conflict('marketplace_unavailable')
+    row.cooperation_id = invite_cooperation(db, actor, wid, row.creator_workspace_id, row.creator_name, row.brief_id, data.brief_version).id
+    bump(row)
+    return finish(db, actor, wid, row, 'consultation.invite', consultation_output)
+
+
+def application_current(db, row):
+    source = db.get(MarketListing, row.listing_id)
+    out = public_output(db, source)
+    return bool(out and out.version == row.listing_version and source.demand_version == row.demand_version and row.quantity <= out.available_quantity)
+
+
+def application_output(db, row):
+    return fields(row, s.ApplicationOut, source_current=application_current(db, row))
+
+
+def create_application(db, actor, wid, data):
+    authorize(db, actor, wid, kind='creator', manager=True)
+    source = db.get(MarketListing, data.listing_id)
+    if not source or source.kind != 'demand':
+        missing()
+    lock_parties(db, source.workspace_id, wid)
+    ws = authorize(db, actor, wid, kind='creator', manager=True)
+    old = db.scalar(select(MarketApplication).where(MarketApplication.listing_id == data.listing_id, MarketApplication.creator_workspace_id == wid))
+    if old:
+        if (old.listing_version, old.message, old.quantity) != (data.listing_version, data.message, data.quantity):
+            conflict('marketplace_application_exists')
+        return application_output(db, old)
+    source, snapshot = public_get(db, data.listing_id, 'demand')
+    if snapshot.version != data.listing_version:
+        conflict()
+    if data.quantity > snapshot.available_quantity:
+        conflict('marketplace_unavailable')
+    row = MarketApplication(listing_id=source.id, listing_version=snapshot.version, demand_version=source.demand_version,
+        listing_snapshot=snapshot.model_dump(mode='json'), creator_workspace_id=wid, creator_name=ws.name,
+        message=data.message, quantity=data.quantity)
+    db.add(row)
+    return finish(db, actor, wid, row, 'application.create', application_output)
+
+
+def list_applications(db, actor, wid, limit, offset, listing_id=None):
+    authorize(db, actor, wid, kind='client' if listing_id else 'creator')
+    if listing_id:
+        listing = own(db, MarketListing, wid, listing_id)
+        if listing.kind != 'demand':
+            missing()
+        clauses = [MarketApplication.listing_id == listing_id]
+    else:
+        clauses = [MarketApplication.creator_workspace_id == wid]
+    return page(db, MarketApplication, clauses, limit, offset, application_output)
+
+
+def change_application(db, actor, wid, identifier, data, action):
+    authorize(db, actor, wid)
+    row = db.get(MarketApplication, identifier)
+    source = db.get(MarketListing, row.listing_id) if row else None
+    if row is None or wid not in {row.creator_workspace_id, source.workspace_id}:
+        missing()
+    expected = row.creator_workspace_id if action == 'withdraw' else source.workspace_id
+    if wid != expected:
+        raise ApiError(403, 'forbidden', 'Action is not available on this side')
+    lock_parties(db, source.workspace_id, row.creator_workspace_id)
+    authorize(db, actor, wid, manager=True)
+    row = db.scalar(select(MarketApplication).where(MarketApplication.id == identifier).execution_options(populate_existing=True))
+    source = db.scalar(select(MarketListing).where(MarketListing.id == row.listing_id).execution_options(populate_existing=True))
+    if action == 'invite' and row.cooperation_id:
+        return application_output(db, row)
+    version(row, data.version)
+    if row.status != 'submitted':
+        conflict('marketplace_unavailable')
+    if action == 'invite':
+        if not application_current(db, row):
+            conflict('marketplace_unavailable')
+        brief = find(db, BrandBrief, wid, source.brief_id)
+        if brief.version != data.brief_version:
+            conflict()
+        row.cooperation_id = invite_cooperation(db, actor, wid, row.creator_workspace_id, row.creator_name, brief.id, data.brief_version).id
+        row.status = 'invited'
+    else:
+        row.status = 'withdrawn' if action == 'withdraw' else 'declined'
+    bump(row)
+    return finish(db, actor, wid, row, 'application.' + action, application_output)

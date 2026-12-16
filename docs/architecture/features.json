@@ -1,0 +1,3086 @@
+{
+  "features": [
+    {
+      "id": "D01-01",
+      "domain": "D01",
+      "name": "维护品牌档案与规范",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "创建或修订本方品牌名称、规范及归档状态",
+      "records": [
+        "catalog_brands"
+      ],
+      "pages": [
+        "/app/[workspaceId]/catalog"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/brands"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/brands/{brand_id}"
+        }
+      ],
+      "result": "本方商品中心显示更新后的品牌规范",
+      "exceptions": [
+        "版本冲突、非管理角色写入拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/catalog.py"
+      ]
+    },
+    {
+      "id": "D01-02",
+      "domain": "D01",
+      "name": "维护商品分类",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "创建、重命名或删除本方商品分类",
+      "records": [
+        "catalog_categories",
+        "catalog_products"
+      ],
+      "pages": [
+        "/app/[workspaceId]/catalog"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/categories"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/categories/{category_id}"
+        }
+      ],
+      "result": "商品分类可用于筛选和归类",
+      "exceptions": [
+        "引用中的分类不能任意删除"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/catalog.py"
+      ]
+    },
+    {
+      "id": "D01-03",
+      "domain": "D01",
+      "name": "维护商品档案",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "按品牌和分类登记商品说明并修订或归档",
+      "records": [
+        "catalog_products",
+        "catalog_brands",
+        "catalog_categories"
+      ],
+      "pages": [
+        "/app/[workspaceId]/catalog"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/products"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/products/{product_id}"
+        }
+      ],
+      "result": "真实商品可重载及检索",
+      "exceptions": [
+        "父品牌归档、重复资料及版本冲突拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/catalog.py"
+      ]
+    },
+    {
+      "id": "D01-04",
+      "domain": "D01",
+      "name": "维护SKU与参数",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "同一商品下创建不同SKU及独立参数，修订或删除",
+      "records": [
+        "catalog_skus",
+        "catalog_products"
+      ],
+      "pages": [
+        "/app/[workspaceId]/catalog"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/products/{product_id}/skus"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/products/{product_id}/skus/{sku_id}"
+        }
+      ],
+      "result": "各SKU参数不混用",
+      "exceptions": [
+        "跨商品SKU、被引用删除和旧版本提交拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/catalog.py",
+        "apps/api/tests/test_catalog.py"
+      ]
+    },
+    {
+      "id": "D01-05",
+      "domain": "D01",
+      "name": "上传与读取商品图片资料",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "上传真实图片，关联商品或SKU并按权限读取",
+      "records": [
+        "catalog_media"
+      ],
+      "pages": [
+        "/app/[workspaceId]/catalog"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/media"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/media/{media_id}/content"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/media/{media_id}"
+        }
+      ],
+      "result": "文件及元数据可回读，删除保留清理边界",
+      "exceptions": [
+        "超限、类型不符、跨工作区和被引用删除拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/catalog_media.py"
+      ]
+    },
+    {
+      "id": "D01-06",
+      "domain": "D01",
+      "name": "向合作提供有效资料快照",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "核对当前有效图文资料，显式冻结项目来源并确认任务采用；历史引用保留",
+      "records": [
+        "catalog_media",
+        "brand_source_versions",
+        "brand_source_media",
+        "brand_projects"
+      ],
+      "pages": [
+        "/app/[workspaceId]/catalog",
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/products/{product_id}/current-sources"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/media/{media_id}/effectivity"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/sources"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/acknowledge-sources"
+        }
+      ],
+      "result": "新来源只接收有效媒体，既有来源不被停用覆盖，图片ID和文件字节不变",
+      "exceptions": [
+        "失效媒体禁止新选；历史读取仍鉴权；版本冲突拒绝；不是完整DAM替换链"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/catalog.py",
+        "apps/api/app/services/catalog_media.py",
+        "apps/api/app/services/content_plans.py",
+        "apps/api/app/services/brand_briefs.py",
+        "docs/acceptance/2026-11-16-DEF-completion.md"
+      ]
+    },
+    {
+      "id": "D01-07",
+      "domain": "D01",
+      "name": "从商品追溯计划项目与成果",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "从商品上下文定位关联计划、履约单与已验收资产",
+      "records": [
+        "catalog_products",
+        "content_plan_items",
+        "brand_projects",
+        "library_assets"
+      ],
+      "pages": [
+        "/app/[workspaceId]/catalog",
+        "/app/[workspaceId]/plans",
+        "/app/[workspaceId]/library"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/catalog/products/{product_id}/relations"
+        }
+      ],
+      "result": "商品上下文进入真实计划、执行项目或成果详情；关闭清除深链，过期响应不覆盖当前历史",
+      "exceptions": [
+        "未授权关联不返回；零关联显示空态；失权清空旧详情"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/catalog.py",
+        "apps/web/src/components/catalog/product-relations.tsx",
+        "apps/web/src/components/accepted-library/content.tsx",
+        "docs/acceptance/2026-11-16-DEF-completion.md"
+      ]
+    },
+    {
+      "id": "D02-01",
+      "domain": "D02",
+      "name": "建立活动或周期计划",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "维护计划主题、周期和归档状态",
+      "records": [
+        "content_plans"
+      ],
+      "pages": [
+        "/app/[workspaceId]/plans"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/content-plans"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/content-plans/{plan_id}"
+        }
+      ],
+      "result": "计划列表持久保存活动或月份安排",
+      "exceptions": [
+        "旧版本及不合法日期拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/content_plans.py"
+      ]
+    },
+    {
+      "id": "D02-02",
+      "domain": "D02",
+      "name": "编排商品渠道内容清单",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "为商品/SKU设渠道、内容类型、数量和规格",
+      "records": [
+        "content_plan_items",
+        "content_plan_item_media",
+        "catalog_skus"
+      ],
+      "pages": [
+        "/app/[workspaceId]/plans"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/content-plans/{plan_id}/items"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/content-plans/{plan_id}/items/{item_id}"
+        }
+      ],
+      "result": "主图/详情页/视频等计划项可独立追踪；视频计划不是视频制作实现",
+      "exceptions": [
+        "无权商品及不合法数量拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/content_plans.py"
+      ]
+    },
+    {
+      "id": "D02-03",
+      "domain": "D02",
+      "name": "查看内容日历",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "品牌只读成员"
+      ],
+      "operation": "按日期读取真实计划项并进入来源",
+      "records": [
+        "content_plans",
+        "content_plan_items"
+      ],
+      "pages": [
+        "/app/[workspaceId]/plans"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/content-plans/calendar"
+        }
+      ],
+      "result": "日历和列表对应真实记录",
+      "exceptions": [
+        "无权限、失效来源不越权返回"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/routes/content_plans.py",
+        "tests/e2e/acceptance-af.spec.ts"
+      ]
+    },
+    {
+      "id": "D02-04",
+      "domain": "D02",
+      "name": "计划项转需求",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "确认后将计划项转换为有来源关系的需求",
+      "records": [
+        "content_plan_items",
+        "brand_briefs"
+      ],
+      "pages": [
+        "/app/[workspaceId]/plans",
+        "/app/[workspaceId]/briefs/[briefId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/briefs/from-plan-item"
+        }
+      ],
+      "result": "同一计划项重复请求不重复建需求",
+      "exceptions": [
+        "取消确认不写入；重复点击返回既有结果"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/content_plans.py",
+        "apps/api/tests/test_content_plans.py"
+      ]
+    },
+    {
+      "id": "D02-05",
+      "domain": "D02",
+      "name": "同需求分批分配制作",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "同一来源需求经独立确认分配多张合作单数量",
+      "records": [
+        "order_allocations",
+        "brand_projects",
+        "brand_briefs",
+        "content_plan_items"
+      ],
+      "pages": [
+        "/app/[workspaceId]/briefs/[briefId]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/briefs/{brief_id}"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/quotes/{quote_id}/confirm"
+        }
+      ],
+      "result": "两个独立创作者分别履约；无须复制来源需求",
+      "exceptions": [
+        "分配超量和重复确认不得重复计量"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/engagements.py",
+        "tests/e2e/acceptance-af.spec.ts"
+      ]
+    },
+    {
+      "id": "D02-06",
+      "domain": "D02",
+      "name": "核对计划执行与取消影响",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "汇总已分配和已验收数量，区分邀请撤销与正式终止",
+      "records": [
+        "content_plan_items",
+        "order_allocations",
+        "brand_projects",
+        "cooperation_terminations"
+      ],
+      "pages": [
+        "/app/[workspaceId]/plans"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/content-plans/{plan_id}/items"
+        }
+      ],
+      "result": "有效分配保留已验收量、释放未履行量；全终止零交付不伪报制作中或完成",
+      "exceptions": [
+        "原分配与验收历史不改写；其他合作单继续；不自动重聘或退款"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/content_plans.py",
+        "apps/api/app/services/engagements.py",
+        "apps/api/app/services/cooperation_terminations.py",
+        "docs/acceptance/2026-11-16-DEF-completion.md"
+      ]
+    },
+    {
+      "id": "D03-01",
+      "domain": "D03",
+      "name": "发布作品展示",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "创建独立公开快照与公开图片，经管理角色发布/下架",
+      "records": [
+        "market_listings",
+        "marketplace_media"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/discover",
+        "/discover/[id]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/listings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/listings/{listing_id}/publish"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/uploads"
+        }
+      ],
+      "result": "公开展示不自动泄露私有制作文件",
+      "exceptions": [
+        "来源无权、内容受限及非负责人发布拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/marketplace.py"
+      ]
+    },
+    {
+      "id": "D03-02",
+      "domain": "D03",
+      "name": "发布服务套餐与选项",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "维护服务套餐、价格说明、选项和公开状态",
+      "records": [
+        "market_listings"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/discover/[id]"
+      ],
+      "apis": [
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/listings/{listing_id}"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/listings/{listing_id}/unpublish"
+        }
+      ],
+      "result": "客户能查看独立服务快照；标价不自动构成合同",
+      "exceptions": [
+        "下架旧入口不可继续按旧条件建单"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/marketplace.py"
+      ]
+    },
+    {
+      "id": "D03-03",
+      "domain": "D03",
+      "name": "公开检索筛选供需",
+      "actors": [
+        "访客",
+        "登录用户"
+      ],
+      "operation": "按公开种类、文本和内容类型检索作品/服务/需求",
+      "records": [
+        "market_listings",
+        "marketplace_media"
+      ],
+      "pages": [
+        "/discover",
+        "/discover/[id]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/listings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/listings/{listing_id}"
+        }
+      ],
+      "result": "仅返回可见公开快照，不代表独立服务分类已实现",
+      "exceptions": [
+        "下架/受限条目及媒体拒绝读取"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/marketplace.py"
+      ]
+    },
+    {
+      "id": "D03-04",
+      "domain": "D03",
+      "name": "套餐咨询转定制需求",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "选择套餐选项提交私有咨询，再发起合作邀请",
+      "records": [
+        "market_consultations",
+        "brand_briefs",
+        "cooperations"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/app/[workspaceId]/cooperations/[id]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/consultations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/consultations/{consultation_id}/invite"
+        }
+      ],
+      "result": "咨询保留套餐与所选可选项公开快照，邀请向该创作者显式传递白名单来源，最终按协商报价成交",
+      "exceptions": [
+        "服务撤回、旧选项及重复邀请拒绝或幂等处理"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/marketplace.py",
+        "tests/e2e/acceptance-af.spec.ts",
+        "docs/acceptance/2026-11-17-GHI-completion.md"
+      ]
+    },
+    {
+      "id": "D03-05",
+      "domain": "D03",
+      "name": "发布公开定制需求",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "从本方需求建立独立公开需求快照并发布",
+      "records": [
+        "market_listings",
+        "brand_briefs"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/discover"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/listings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/listings/{listing_id}/publish"
+        }
+      ],
+      "result": "公开需求入口可接收申请，不公开原需求所有私有资料",
+      "exceptions": [
+        "撤回后旧公开入口不可继续使用"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/marketplace.py"
+      ]
+    },
+    {
+      "id": "D03-06",
+      "domain": "D03",
+      "name": "申请公开需求并筛选邀请",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "创作者申请/撤回；品牌筛选、拒绝或邀请进入合作",
+      "records": [
+        "market_applications",
+        "cooperations"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/app/[workspaceId]/cooperations/[id]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/applications"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/applications/{application_id}/withdraw"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/applications/{application_id}/decline"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/applications/{application_id}/invite"
+        }
+      ],
+      "result": "申请处理与正式报价连接，但不等于确认合作",
+      "exceptions": [
+        "重复申请、条目失效、跨申请人访问拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/marketplace.py"
+      ]
+    },
+    {
+      "id": "D03-07",
+      "domain": "D03",
+      "name": "公开品牌说明",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "访客"
+      ],
+      "operation": "显式授权后维护和浏览公开品牌介绍",
+      "records": [
+        "public_profiles"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/discover/profiles",
+        "/discover/profiles/[id]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/profiles"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/profiles/{workspace_id}"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/profile"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/profile/publish"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/profile/unpublish"
+        }
+      ],
+      "result": "显式公开品牌介绍，草稿与发布快照分开，私有品牌规范不复制",
+      "exceptions": [
+        "仅本方管理者编辑发布；需权利确认；旧版本冲突拒绝；撤下不可读"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/public_profile_models.py",
+        "apps/api/app/services/marketplace.py",
+        "apps/web/src/components/marketplace/public-profile.tsx",
+        "docs/acceptance/2026-11-16-DEF-completion.md"
+      ]
+    },
+    {
+      "id": "D03-08",
+      "domain": "D03",
+      "name": "完整公开创作者展示",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "访客"
+      ],
+      "operation": "展示经授权的个人/团队介绍及能力",
+      "records": [
+        "public_profiles"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/discover/profiles",
+        "/discover/profiles/[id]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/profiles"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/profiles/{workspace_id}"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/profile"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/profile/publish"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/profile/unpublish"
+        }
+      ],
+      "result": "显式公开个人/团队介绍与专长，并关联已发布作品/服务；内部档案不复制",
+      "exceptions": [
+        "仅本方管理者编辑发布；需权利确认；旧版本冲突拒绝；撤下不可读"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/public_profile_models.py",
+        "apps/api/app/services/marketplace.py",
+        "apps/web/src/components/marketplace/public-profile.tsx",
+        "docs/acceptance/2026-11-16-DEF-completion.md"
+      ]
+    },
+    {
+      "id": "D03-09",
+      "domain": "D03",
+      "name": "独立服务分类",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "访客"
+      ],
+      "operation": "按独立服务分类维护和筛选套餐",
+      "records": [
+        "service_categories",
+        "listing_service_categories",
+        "market_listings"
+      ],
+      "pages": [
+        "/app/[workspaceId]/marketplace",
+        "/discover"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/service-categories"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplace/listings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/marketplace/listings"
+        }
+      ],
+      "result": "摄影、视觉设计、视频制作、文案策划独立分类；筛选采用发布快照，旧无分类条目仍可读",
+      "exceptions": [
+        "未知分类拒绝；分类只用于service；保存草稿不改变公开值"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/public_profile_models.py",
+        "apps/api/app/services/marketplace.py",
+        "apps/web/src/components/marketplace/listing-editor.tsx",
+        "docs/acceptance/2026-11-16-DEF-completion.md"
+      ]
+    },
+    {
+      "id": "D03-10",
+      "domain": "D03",
+      "name": "维护内部合作方目录",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "登记合作方及本方备注，供线下代录与合作关联",
+      "records": [
+        "brand_partners"
+      ],
+      "pages": [
+        "/app/[workspaceId]/partners"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/partners"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/partners/{partner_id}"
+        }
+      ],
+      "result": "本方内部目录，不自动公开、不等于对方平台注册身份",
+      "exceptions": [
+        "跨工作区、旧版本写拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/brand_briefs.py"
+      ]
+    },
+    {
+      "id": "D04-01",
+      "domain": "D04",
+      "name": "总体项目组织多需求多单",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "建立总体项目并查看关联需求和多张独立履约单",
+      "records": [
+        "engagements",
+        "brand_briefs",
+        "brand_projects"
+      ],
+      "pages": [
+        "/app/[workspaceId]/engagements",
+        "/app/[workspaceId]/engagements/[id]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/engagements"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/engagements/{engagement_id}"
+        }
+      ],
+      "result": "总体项目聚合而非把所有承接方挤进一单",
+      "exceptions": [
+        "品牌或工作区不匹配拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/engagements.py"
+      ]
+    },
+    {
+      "id": "D04-02",
+      "domain": "D04",
+      "name": "编写与修订需求",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "维护商品关联、规格、范围及状态",
+      "records": [
+        "brand_briefs",
+        "brand_brief_media"
+      ],
+      "pages": [
+        "/app/[workspaceId]/briefs",
+        "/app/[workspaceId]/briefs/[briefId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/briefs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/briefs/{brief_id}"
+        }
+      ],
+      "result": "需求独立详情可追溯来源；修订不自动改已确认约定",
+      "exceptions": [
+        "旧版本、无权资料及不可变状态拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/brand_briefs.py"
+      ]
+    },
+    {
+      "id": "D04-03",
+      "domain": "D04",
+      "name": "发出与应答合作邀请",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "显式分享需求资料，创作者接受或拒绝，品牌可确认前撤销",
+      "records": [
+        "cooperations",
+        "cooperation_media",
+        "cooperation_events"
+      ],
+      "pages": [
+        "/app/[workspaceId]/cooperations/[id]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/respond"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/revoke"
+        }
+      ],
+      "result": "合作意向进入报价阶段；与成员邀请不同",
+      "exceptions": [
+        "过期、撤销后访问及无权应答拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/cooperations.py"
+      ]
+    },
+    {
+      "id": "D04-04",
+      "domain": "D04",
+      "name": "编写提交和退修报价",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员",
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "编写结构化计价明细、可选项固定组合与独立有效期，正式提交并退回修订",
+      "records": [
+        "cooperation_quotes",
+        "cooperation_events"
+      ],
+      "pages": [
+        "/app/[workspaceId]/cooperations/[id]",
+        "/app/[workspaceId]/briefs/[briefId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/quotes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/quotes/{quote_id}/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/quotes/{quote_id}/request-changes"
+        }
+      ],
+      "result": "保存公开报价版本；同需求比较候选已提交报价，不显示创作者私有草稿",
+      "exceptions": [
+        "必选项不可取消，选中明细合计须等于总价；计价数量不暗改交付量；来源选项须显式包含或排除"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/cooperations.py",
+        "apps/api/app/cooperation_schemas.py",
+        "apps/web/src/components/cooperations/quote-lines.tsx",
+        "apps/web/src/components/cooperations/comparison.tsx",
+        "docs/acceptance/2026-11-17-GHI-completion.md"
+      ]
+    },
+    {
+      "id": "D04-05",
+      "domain": "D04",
+      "name": "确认报价生成独立合作单",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "承接方提交后品牌确认执行快照并分配数量",
+      "records": [
+        "cooperations",
+        "cooperation_quotes",
+        "brand_projects",
+        "brand_deliverables",
+        "order_allocations"
+      ],
+      "pages": [
+        "/app/[workspaceId]/cooperations/[id]",
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/quotes/{quote_id}/confirm"
+        }
+      ],
+      "result": "有效最新报价确认后冻结明细及咨询来源，生成独立执行单；重复确认返回原收据",
+      "exceptions": [
+        "旧报价、超量分配、过期报价及未显式处理来源选项拒绝；邀请到期不当作报价到期；历史null不回填"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/cooperations.py",
+        "apps/api/tests/test_multi_cooperation.py",
+        "apps/api/migrations/versions/0031_quote_validity.py",
+        "apps/api/migrations/versions/0032_quote_line_items.py",
+        "apps/api/tests/test_package_g.py",
+        "docs/acceptance/2026-11-17-GHI-completion.md"
+      ]
+    },
+    {
+      "id": "D04-06",
+      "domain": "D04",
+      "name": "代录线下方案并立内部单",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "在内部需求登记报价方案，选择方案启动内部项目",
+      "records": [
+        "brand_proposals",
+        "brand_projects",
+        "brand_tasks"
+      ],
+      "pages": [
+        "/app/[workspaceId]/briefs/[briefId]",
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/briefs/{brief_id}/proposals"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/briefs/{brief_id}/start-project"
+        }
+      ],
+      "result": "内部过渡流程有真实记录，不伪装外部双方确认",
+      "exceptions": [
+        "旧方案、不满足立项状态拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/brand_briefs.py"
+      ]
+    },
+    {
+      "id": "D04-07",
+      "domain": "D04",
+      "name": "拆分交付项与分配制作任务",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "围绕交付项创建制作任务、分配负责人和截止日期",
+      "records": [
+        "brand_deliverables",
+        "brand_tasks",
+        "creator_production_tasks"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}"
+        }
+      ],
+      "result": "任务完成不等于交付项验收；双方任务投影分开",
+      "exceptions": [
+        "成员无效、过期来源及归档后修改拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/creator_production.py",
+        "apps/api/app/services/brand_projects.py"
+      ]
+    },
+    {
+      "id": "D04-08",
+      "domain": "D04",
+      "name": "维护执行里程碑",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "维护本方里程碑并开始、完成或取消",
+      "records": [
+        "project_milestones"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/milestones"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/milestones"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/milestones/{milestone_id}/complete"
+        }
+      ],
+      "result": "各方有明确期限和阶段结果，不替代正式验收",
+      "exceptions": [
+        "非法状态切换及旧版本拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/project_milestones.py"
+      ]
+    },
+    {
+      "id": "D04-09",
+      "domain": "D04",
+      "name": "正式提交成果版本",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "从制作稿向品牌正式提交固定版本及来源",
+      "records": [
+        "creator_production_submissions",
+        "brand_submissions",
+        "brand_submission_media",
+        "page_artifacts"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/versions/{version_id}/submit"
+        }
+      ],
+      "result": "正式版本与内部草稿分离，品牌可读取审阅",
+      "exceptions": [
+        "只读/普通成员不能代表团队正式提交；来源冲突拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/creator_production.py",
+        "apps/api/app/services/page_artifacts.py"
+      ]
+    },
+    {
+      "id": "D04-10",
+      "domain": "D04",
+      "name": "区域批注与修改处理",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "在具体提交版本上添加图片区域/文字意见并更新处理状态",
+      "records": [
+        "submission_feedback",
+        "brand_submissions"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback/{feedback_id}/status"
+        }
+      ],
+      "result": "反馈绑定具体版本和资源，不漂移到新提交",
+      "exceptions": [
+        "旧版本或无权图片定位拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/submission_feedback.py"
+      ]
+    },
+    {
+      "id": "D04-11",
+      "domain": "D04",
+      "name": "分项验收退回与重提",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "品牌正式退回或验收当前提交，创作者修改后重新提交",
+      "records": [
+        "brand_submissions",
+        "brand_deliverables",
+        "creator_production_submissions"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/review"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submit"
+        }
+      ],
+      "result": "逐项核算验收数量，新版本不继承旧版通过",
+      "exceptions": [
+        "旧版审阅及重复状态处理拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/brand_projects.py",
+        "apps/api/app/services/brand_closure.py"
+      ]
+    },
+    {
+      "id": "D04-12",
+      "domain": "D04",
+      "name": "双方确认范围费用交期变更",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "发起变更，对同一基线确认/拒绝/撤回，生效后切换约定",
+      "records": [
+        "cooperation_changes",
+        "brand_changes",
+        "brand_projects"
+      ],
+      "pages": [
+        "/app/[workspaceId]/cooperations/[id]/changes"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/changes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/changes/{change_id}/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/changes/{change_id}/reject"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/changes/{change_id}/withdraw"
+        }
+      ],
+      "result": "旧约定在未双确认时继续有效",
+      "exceptions": [
+        "失效基线、旧版本和单方覆盖拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/cooperation_changes.py"
+      ]
+    },
+    {
+      "id": "D04-13",
+      "domain": "D04",
+      "name": "独立收尾与本方归档",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "逐单核对必需交付后完成，本方归档或恢复并导出记录",
+      "records": [
+        "brand_projects",
+        "brand_deliverables",
+        "brand_submissions"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/complete"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/archive"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/restore"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/export"
+        }
+      ],
+      "result": "某一承接方可独立收尾，不删除对方历史",
+      "exceptions": [
+        "未完成必需项、状态或版本冲突拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/brand_closure.py",
+        "apps/api/app/services/brand_projects.py"
+      ]
+    },
+    {
+      "id": "D04-14",
+      "domain": "D04",
+      "name": "正式履约取消",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "对活跃未完成且数量核对的正式合作，双方当前管理者确认终止并回算未履行量",
+      "records": [
+        "cooperation_terminations",
+        "cooperations",
+        "order_allocations",
+        "brand_projects",
+        "content_plan_items"
+      ],
+      "pages": [
+        "/app/[workspaceId]/cooperations/[id]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/termination"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/termination"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/termination/confirm"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/termination/withdraw"
+        }
+      ],
+      "result": "已验收与历史条款保留，未履行量释放，终止执行只读；双方私账不自动改写",
+      "exceptions": [
+        "待审提交/待变更/活动排期先处理；失权签署拒绝；已完成归档不重开；同一旧需求不自动重聘同一创作者"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/cooperation_terminations.py",
+        "apps/api/app/services/brand_common.py",
+        "apps/api/app/services/creator_production_common.py",
+        "docs/acceptance/2026-11-16-DEF-completion.md"
+      ]
+    },
+    {
+      "id": "D04-15",
+      "domain": "D04",
+      "name": "合作争议留痕",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "记录履约争议及人工处理结果",
+      "records": ["cooperation_disputes", "cooperation_dispute_entries"],
+      "pages": ["/app/[workspaceId]/cooperations/[id]"],
+      "apis": [
+        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes"},
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes"},
+        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/entries"},
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/notes"},
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/resolve"},
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/reopen"}
+      ],
+      "result": "双方管理者记录讨论与人工处理，历史只追加，未解决争议阻止新归档；不提供自动仲裁",
+      "exceptions": [
+        "当前权限及版本冲突拒绝；终止/归档后只读；处理记录不等于双方签署，不修改条款或付款"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/routes/cooperation_disputes.py",
+        "apps/api/app/services/cooperation_disputes.py",
+        "apps/web/src/components/cooperation-disputes/cooperation-disputes.tsx"
+      ]
+    },
+    {
+      "id": "D04-16",
+      "domain": "D04",
+      "name": "视频播放与时间点反馈",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "对正式视频版本播放并按时间点反馈",
+      "records": ["formal_video_uploads", "formal_submission_videos", "submission_feedback"],
+      "pages": ["/app/[workspaceId]/projects/[projectId]"],
+      "apis": [
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos"},
+        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos"},
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos/submit"},
+        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/videos/{resource_id}"},
+        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/videos/{resource_id}"},
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback"},
+        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback"}
+      ],
+      "result": "独立上传与正式视频关联，鉴权播放/Range，批注绑定具体提交及毫秒时间点，验收量沿用原审阅",
+      "exceptions": [
+        "32MiB/60秒/有限像素H.264 MP4及AAC，真实解码限时20秒；错版/超界/撤权/终态拒绝写；不提供剪辑转码"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/routes/formal_videos.py",
+        "apps/api/app/services/formal_videos.py",
+        "apps/api/app/services/submission_feedback.py",
+        "apps/web/src/components/formal-video/workspace.tsx",
+        "apps/web/src/components/formal-video/review.tsx"
+      ]
+    },
+    {
+      "id": "D05-01",
+      "domain": "D05",
+      "name": "编排创意脚本与分镜",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "人工编辑创意方案、脚本段落和分镜卡片顺序",
+      "records": [
+        "creative_plans",
+        "creative_revisions"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/creative"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/creative/draft"
+        }
+      ],
+      "result": "无需AI即可制作策划草稿",
+      "exceptions": [
+        "旧版本及项目不允许制作时拒绝保存"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/creative_planning.py"
+      ]
+    },
+    {
+      "id": "D05-02",
+      "domain": "D05",
+      "name": "引用参考素材并关联任务",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "选取有权素材，建立确认内容到制作任务的关联",
+      "records": [
+        "creative_plans",
+        "creative_revisions",
+        "creator_production_tasks"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/creative"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/creative/links"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/creative/links/remove"
+        }
+      ],
+      "result": "参考来源和关联任务可追溯",
+      "exceptions": [
+        "非本项目/无权素材和失效版本拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/creative_planning.py"
+      ]
+    },
+    {
+      "id": "D05-03",
+      "domain": "D05",
+      "name": "策划送审与客户确认",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "冻结策划版本送审，品牌确认或退回",
+      "records": [
+        "creative_revisions",
+        "creative_plans"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/creative"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/creative/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/creative/revisions/{revision_id}/review"
+        }
+      ],
+      "result": "客户确认对应具体版本；新草稿不覆盖确认历史",
+      "exceptions": [
+        "旧版审阅及普通成员正式送审拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/creative_planning.py"
+      ]
+    },
+    {
+      "id": "D05-04",
+      "domain": "D05",
+      "name": "制作稿上传与内部保存",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "上传图片制作稿并保存任务草稿及进度",
+      "records": [
+        "creator_production_uploads",
+        "creator_production_tasks"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/uploads"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/draft"
+        }
+      ],
+      "result": "内部草稿不会自动变成品牌正式提交",
+      "exceptions": [
+        "文件超限、类型错误或负责人无权拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/creator_production.py",
+        "apps/api/app/services/creator_production_media.py"
+      ]
+    },
+    {
+      "id": "D05-05",
+      "domain": "D05",
+      "name": "编辑详情页区块与恢复草稿",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "编辑标题文本图片参数区块，排序并保存恢复草稿",
+      "records": [
+        "detail_page_documents"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/pages/[taskId]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/draft"
+        }
+      ],
+      "result": "刷新后可继续编辑，手工流程独立运行",
+      "exceptions": [
+        "旧草稿版本、跨项目图片和脚本注入拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/detail_pages.py"
+      ]
+    },
+    {
+      "id": "D05-06",
+      "domain": "D05",
+      "name": "冻结详情页版本与历史比较",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "从草稿固化版本并读取版本历史进行比较",
+      "records": [
+        "detail_page_documents",
+        "detail_page_versions"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/pages/[taskId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/versions"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page"
+        }
+      ],
+      "result": "历史版本与当前草稿分离",
+      "exceptions": [
+        "源版本改变或并发草稿冲突拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/detail_pages.py"
+      ]
+    },
+    {
+      "id": "D05-07",
+      "domain": "D05",
+      "name": "预览导出详情页与资源包",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员",
+        "创作者只读成员"
+      ],
+      "operation": "从版本预览导出HTML或资源包，检查图片完整性",
+      "records": [
+        "detail_page_versions",
+        "page_artifacts"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/pages/[taskId]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/versions/{version_id}/export/{kind}"
+        }
+      ],
+      "result": "真实导出可打开，不等同于正式提交",
+      "exceptions": [
+        "非法导出类型、资源失效、无权取回拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/detail_page_exporter.py",
+        "apps/api/app/services/page_artifacts.py"
+      ]
+    },
+    {
+      "id": "D05-08",
+      "domain": "D05",
+      "name": "按任务检索授权资料（Q1）",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员",
+        "创作者只读成员"
+      ],
+      "operation": "查询任务允许资料的文本/文件名词项，显示来源与冲突",
+      "records": [
+        "brand_projects",
+        "brand_source_versions",
+        "brand_source_media",
+        "creator_production_uploads"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/pages/[taskId]"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/evidence"
+        }
+      ],
+      "result": "只读词项检索基线，无图像编码、持久向量索引或生成",
+      "exceptions": [
+        "来源或授权变化返回evidence_source_conflict；品牌/平台身份不能绕过权限"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/task_evidence.py",
+        "apps/api/tests/test_task_evidence.py"
+      ]
+    },
+    {
+      "id": "D06-01",
+      "domain": "D06",
+      "name": "维护人员能力设备场地",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "登记本团队人员能力标签、设备和场地并修订或归档",
+      "records": [
+        "team_resources"
+      ],
+      "pages": [
+        "/app/[workspaceId]/resources"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/resources"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/resources/{resource_id}"
+        }
+      ],
+      "result": "统一资源目录用于人工排期",
+      "exceptions": [
+        "跨工作区和旧版本修改拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/resource_scheduling.py"
+      ]
+    },
+    {
+      "id": "D06-02",
+      "domain": "D06",
+      "name": "登记成员可用时间",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员",
+        "资源本人"
+      ],
+      "operation": "通过不可用时段登记休假或设备停用并可取消",
+      "records": [
+        "resource_unavailability",
+        "team_resources"
+      ],
+      "pages": [
+        "/app/[workspaceId]/resources"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/resources/{resource_id}/unavailability"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/resources/{resource_id}/unavailability/{entry_id}/cancel"
+        }
+      ],
+      "result": "日历反映资源不可用窗口",
+      "exceptions": [
+        "无权代维护、非法区间或旧版本拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/resource_scheduling.py"
+      ]
+    },
+    {
+      "id": "D06-03",
+      "domain": "D06",
+      "name": "预约资源并检查冲突",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "将资源绑定本方有权项目/任务，检查后提交预约",
+      "records": [
+        "resource_bookings",
+        "resource_booking_items",
+        "team_resources"
+      ],
+      "pages": [
+        "/app/[workspaceId]/resources"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/resource-bookings/check"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/resource-bookings"
+        }
+      ],
+      "result": "预约与任务关联，并发冲突不能双占",
+      "exceptions": [
+        "重叠、不可用窗口和无效任务拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/resource_scheduling.py"
+      ]
+    },
+    {
+      "id": "D06-04",
+      "domain": "D06",
+      "name": "查看资源排期日历",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员",
+        "品牌只读成员",
+        "创作者只读成员"
+      ],
+      "operation": "按时间和资源查看真实预约及任务定位",
+      "records": [
+        "resource_bookings",
+        "resource_booking_items",
+        "resource_unavailability"
+      ],
+      "pages": [
+        "/app/[workspaceId]/resources"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/resource-bookings"
+        }
+      ],
+      "result": "本团队可见日历，不自动向客户公开私有档期",
+      "exceptions": [
+        "无权工作区和过大日期区间拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/resource_scheduling.py"
+      ]
+    },
+    {
+      "id": "D06-05",
+      "domain": "D06",
+      "name": "改期取消并核对任务影响",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "确认受影响任务后改期或取消预约以释放资源",
+      "records": [
+        "resource_bookings",
+        "resource_booking_items"
+      ],
+      "pages": [
+        "/app/[workspaceId]/resources"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/resource-bookings/{booking_id}/reschedule"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/resource-bookings/{booking_id}/cancel"
+        }
+      ],
+      "result": "人工确认影响后调整，不自动求解全局排程",
+      "exceptions": [
+        "新时段冲突、状态/版本冲突拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/resource_scheduling.py"
+      ]
+    },
+    {
+      "id": "D07-01",
+      "domain": "D07",
+      "name": "将已验收版本登记成果资产",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "选择已验收正式来源入库，关联商品渠道项目",
+      "records": [
+        "library_assets",
+        "library_asset_revisions",
+        "brand_submissions"
+      ],
+      "pages": [
+        "/app/[workspaceId]/library"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/library/sources"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/library/assets"
+        }
+      ],
+      "result": "资产引用已验收版本，不复制来源不明文件",
+      "exceptions": [
+        "未验收来源、重复入库或资源不完整拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/accepted_library.py"
+      ]
+    },
+    {
+      "id": "D07-02",
+      "domain": "D07",
+      "name": "维护使用范围与资产分类",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员"
+      ],
+      "operation": "维护分类、使用范围、渠道和归档，记录修订历史",
+      "records": [
+        "library_assets",
+        "library_asset_revisions"
+      ],
+      "pages": [
+        "/app/[workspaceId]/library"
+      ],
+      "apis": [
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/library/assets/{asset_id}"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/library/assets/{asset_id}/history"
+        }
+      ],
+      "result": "业务授权范围可查，不宣称法律权属已核验",
+      "exceptions": [
+        "旧版本及越权维护拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/accepted_library.py"
+      ]
+    },
+    {
+      "id": "D07-03",
+      "domain": "D07",
+      "name": "检索成果与安全预览",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "品牌只读成员"
+      ],
+      "operation": "按类别与文本查找成果，按当前授权预览",
+      "records": [
+        "library_assets"
+      ],
+      "pages": [
+        "/app/[workspaceId]/library"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/library/assets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/library/assets/{asset_id}/preview/{index}"
+        }
+      ],
+      "result": "可见目录不等于未批准即可取原件",
+      "exceptions": [
+        "源文件失效、非法索引或越权拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/accepted_library.py"
+      ]
+    },
+    {
+      "id": "D07-04",
+      "domain": "D07",
+      "name": "申请复用到新计划或项目",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员"
+      ],
+      "operation": "选择资产和目标计划/项目申请复用",
+      "records": [
+        "library_reuses",
+        "library_assets",
+        "content_plans",
+        "brand_projects"
+      ],
+      "pages": [
+        "/app/[workspaceId]/library",
+        "/app/[workspaceId]/plans"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/library/targets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/library/reuses"
+        }
+      ],
+      "result": "新业务保留资产来源、目标和授权申请关系",
+      "exceptions": [
+        "超范围渠道、目标过期和重复申请拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/accepted_library.py"
+      ]
+    },
+    {
+      "id": "D07-05",
+      "domain": "D07",
+      "name": "审批取消复用并下载包",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "品牌只读成员"
+      ],
+      "operation": "管理角色审批或取消，已批准的有权用户下载成果包",
+      "records": [
+        "library_reuses",
+        "library_assets"
+      ],
+      "pages": [
+        "/app/[workspaceId]/library"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/library/reuses/{reuse_id}/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/library/reuses/{reuse_id}/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/library/reuses/{reuse_id}/download"
+        }
+      ],
+      "result": "下载重新校验当前范围与来源；只读身份不因此获得审批权",
+      "exceptions": [
+        "未批准、授权改变或旧引用失效拒绝原件取回"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/accepted_library.py"
+      ]
+    },
+    {
+      "id": "D08-01",
+      "domain": "D08",
+      "name": "登记本方项目预算",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "为有权本方项目维护预算科目和额度",
+      "records": [
+        "finance_budgets"
+      ],
+      "pages": [
+        "/app/[workspaceId]/finance"
+      ],
+      "apis": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/projects/{project_id}/budget"
+        }
+      ],
+      "result": "本方预算可与实际收支对照",
+      "exceptions": [
+        "越权成本读取及旧版本写入拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/finance.py"
+      ]
+    },
+    {
+      "id": "D08-02",
+      "domain": "D08",
+      "name": "登记费用与应收应付",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "分类登记外包/制作费用及应收应付",
+      "records": [
+        "finance_entries"
+      ],
+      "pages": [
+        "/app/[workspaceId]/finance"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/projects/{project_id}/entries"
+        }
+      ],
+      "result": "固定精度业务台账，非会计总账",
+      "exceptions": [
+        "重复键、负数或无权项目拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/finance.py"
+      ]
+    },
+    {
+      "id": "D08-03",
+      "domain": "D08",
+      "name": "分次收付登记与余额核对",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "为账目人工登记部分收款或付款",
+      "records": [
+        "finance_settlements",
+        "finance_entries"
+      ],
+      "pages": [
+        "/app/[workspaceId]/finance"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/entries/{entry_id}/settlements"
+        }
+      ],
+      "result": "汇总已登记金额与余额；登记不证明银行到账",
+      "exceptions": [
+        "超额、重复登记和作废账目拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/finance.py"
+      ]
+    },
+    {
+      "id": "D08-04",
+      "domain": "D08",
+      "name": "上传收付凭据",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "将凭据附件关联特定收付登记并受控读取",
+      "records": [
+        "finance_receipts",
+        "finance_settlements"
+      ],
+      "pages": [
+        "/app/[workspaceId]/finance"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/entries/{entry_id}/settlements/{settlement_id}/receipts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/entries/{entry_id}/settlements/{settlement_id}/receipts/{receipt_id}/content"
+        }
+      ],
+      "result": "凭据可追溯，附件不对合作另一方默认公开",
+      "exceptions": [
+        "非法类型、超限和跨本方账户读取拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/finance_evidence.py"
+      ]
+    },
+    {
+      "id": "D08-05",
+      "domain": "D08",
+      "name": "从生效变更关联费用",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "核对生效条款变更后登记费用差额",
+      "records": [
+        "finance_change_links",
+        "finance_entries",
+        "cooperation_changes"
+      ],
+      "pages": [
+        "/app/[workspaceId]/finance"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/projects/{project_id}/change-candidates"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/projects/{project_id}/change-entries"
+        }
+      ],
+      "result": "费用明确指向已生效变更，不自动转账",
+      "exceptions": [
+        "未生效或重复变更关联拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/finance_evidence.py"
+      ]
+    },
+    {
+      "id": "D08-06",
+      "domain": "D08",
+      "name": "作废账目并汇总导出",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "作废错误账目或收付记录，核对本方汇总并导出",
+      "records": [
+        "finance_entries",
+        "finance_settlements",
+        "finance_budgets"
+      ],
+      "pages": [
+        "/app/[workspaceId]/finance"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/entries/{entry_id}/void"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/entries/{entry_id}/settlements/{settlement_id}/void"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/finance/projects/{project_id}/export"
+        }
+      ],
+      "result": "作废项不再计入余额，保留历史",
+      "exceptions": [
+        "已结算约束、重复作废和跨工作区导出拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/finance.py"
+      ]
+    },
+    {
+      "id": "S00-01",
+      "domain": "S00",
+      "name": "注册登录退出与本人维护",
+      "actors": [
+        "访客",
+        "登录用户"
+      ],
+      "operation": "创建账户、建立/结束会话并修改本人资料",
+      "records": [
+        "users",
+        "sessions"
+      ],
+      "pages": [
+        "/register",
+        "/login",
+        "/account"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/register"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/login"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/logout"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/auth/me"
+        }
+      ],
+      "result": "真实会话与本人资料持久化，不自授平台管理权",
+      "exceptions": [
+        "凭据错误、重复邮箱及失效会话拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/routes/auth.py",
+        "apps/api/app/services/accounts.py"
+      ]
+    },
+    {
+      "id": "S00-02",
+      "domain": "S00",
+      "name": "创建选择工作区与角色分流",
+      "actors": [
+        "登录用户"
+      ],
+      "operation": "创建/选择品牌或创作工作区，按有效成员身份进入入口",
+      "records": [
+        "workspaces",
+        "memberships"
+      ],
+      "pages": [
+        "/workspaces",
+        "/app/[workspaceId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}"
+        }
+      ],
+      "result": "共享账号体系，工作区类型决定业务投影",
+      "exceptions": [
+        "伪造工作区ID及已移除身份拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/workspaces.py",
+        "apps/web/src/components/creator-production/boundary.tsx"
+      ]
+    },
+    {
+      "id": "S00-03",
+      "domain": "S00",
+      "name": "成员邀请预览接受与撤销",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员",
+        "受邀用户"
+      ],
+      "operation": "管理者发出邀请，受邀者预览并接受；管理者可撤销",
+      "records": [
+        "invitations",
+        "memberships"
+      ],
+      "pages": [
+        "/app/[workspaceId]/members",
+        "/invite"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/invitations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invitations/preview"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/invitations/accept"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/invitations/{invitation_id}/revoke"
+        }
+      ],
+      "result": "受控成员加入；不等于合作邀请",
+      "exceptions": [
+        "过期/撤销/错误收件人及权限提升拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/invitations.py"
+      ]
+    },
+    {
+      "id": "S00-04",
+      "domain": "S00",
+      "name": "拒绝成员邀请",
+      "actors": [
+        "受邀用户"
+      ],
+      "operation": "收件人明确拒绝工作区成员邀请",
+      "records": [
+        "invitations",
+        "audit_events"
+      ],
+      "pages": [
+        "/invite"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/invitations/decline"
+        }
+      ],
+      "result": "保存declined终态与不含凭据的审计，不建立成员关系；旧链接不能再接受",
+      "exceptions": [
+        "邮箱不符403；已接受/已拒绝409；撤销/过期410；邀请人失效仍可拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/invitations.py",
+        "apps/api/app/routes/invitations.py",
+        "apps/api/migrations/versions/0027_invitation_decline.py",
+        "apps/web/src/components/invite.tsx",
+        "docs/acceptance/2026-11-16-C-completion.md"
+      ]
+    },
+    {
+      "id": "S00-05",
+      "domain": "S00",
+      "name": "管理成员角色移除与退出",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员",
+        "工作区成员"
+      ],
+      "operation": "按管理权限改角色/移除，非所有者可主动退出",
+      "records": [
+        "memberships",
+        "audit_events"
+      ],
+      "pages": [
+        "/app/[workspaceId]/members",
+        "/app/[workspaceId]/settings"
+      ],
+      "apis": [
+        {
+          "method": "PATCH",
+          "path": "/api/v1/workspaces/{workspace_id}/members/{member_id}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/workspaces/{workspace_id}/members/{member_id}"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/leave"
+        }
+      ],
+      "result": "角色与后端权限同步变化",
+      "exceptions": [
+        "所有者退出、管理员越级和失效成员继续代表团队拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/workspaces.py"
+      ]
+    },
+    {
+      "id": "S00-06",
+      "domain": "S00",
+      "name": "维护内部创作者资料",
+      "actors": [
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "维护个人或团队创作者资料及联系字段",
+      "records": [
+        "creator_profiles"
+      ],
+      "pages": [
+        "/app/[workspaceId]/profile"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/creator-profile"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/workspaces/{workspace_id}/creator-profile"
+        }
+      ],
+      "result": "接单资料可读写，不等于完整公开创作者页面",
+      "exceptions": [
+        "旧版本和资料冲突拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/cooperations.py"
+      ]
+    },
+    {
+      "id": "S00-07",
+      "domain": "S00",
+      "name": "合作咨询会话与文件消息",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
+      ],
+      "operation": "从有权业务上下文建立会话，发送文本/文件并分页读取",
+      "records": [
+        "messaging_conversations",
+        "messaging_participants",
+        "messaging_messages",
+        "messaging_read_cursors"
+      ],
+      "pages": [
+        "/app/[workspaceId]/messages"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/messaging/conversations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/messaging/conversations/{conversation_id}/messages"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/messaging/conversations/{conversation_id}/files"
+        }
+      ],
+      "result": "会话附件与业务授权一致，刷新不丢消息",
+      "exceptions": [
+        "移除成员、无会话权、超限附件拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/messaging.py"
+      ]
+    },
+    {
+      "id": "S00-08",
+      "domain": "S00",
+      "name": "通知待办与业务跳转",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "品牌成员",
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员",
+        "品牌只读成员",
+        "创作者只读成员"
+      ],
+      "operation": "读取业务派生通知待办、标记已读并进入当前有权业务",
+      "records": [
+        "audit_events",
+        "inbox_read_receipts"
+      ],
+      "pages": [
+        "/app/[workspaceId]/notifications",
+        "/app/[workspaceId]/work"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/inbox/notifications"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/inbox/todos"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/inbox/notifications/{event_id}/read"
+        }
+      ],
+      "result": "只展示当前可访问业务，不另造通知事实源",
+      "exceptions": [
+        "过期授权跳转拒绝；重复已读不重复办理业务"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/inbox.py"
+      ]
+    },
+    {
+      "id": "S00-09",
+      "domain": "S00",
+      "name": "本团队审计与业务统计",
+      "actors": [
+        "品牌所有者",
+        "品牌管理员",
+        "创作者所有者",
+        "创作者管理员"
+      ],
+      "operation": "查询操作留痕、合作交付和费用统计并导出",
+      "records": [
+        "audit_events",
+        "brand_projects",
+        "brand_submissions",
+        "finance_entries"
+      ],
+      "pages": [
+        "/app/[workspaceId]/audit",
+        "/app/[workspaceId]/reports"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/audit"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/reports/overview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/reports/export"
+        }
+      ],
+      "result": "统计可回查业务；品牌审计与创作统计入口按后端权限区分",
+      "exceptions": [
+        "无权本方成本和他团队统计拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/reporting.py",
+        "apps/api/app/routes/brand.py"
+      ]
+    },
+    {
+      "id": "S00-10",
+      "domain": "S00",
+      "name": "独立平台账号与公开内容管理",
+      "actors": [
+        "平台管理员"
+      ],
+      "operation": "维护账号限制和公开内容上下架限制，记录处理动作",
+      "records": [
+        "platform_administrators",
+        "platform_account_statuses",
+        "platform_account_actions",
+        "public_content_restrictions",
+        "public_content_actions"
+      ],
+      "pages": [
+        "/platform/users",
+        "/platform/content"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/platform/users/{uid}/status"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/platform/content/{listing_id}/restriction"
+        }
+      ],
+      "result": "平台治理不授予私有项目内容访问",
+      "exceptions": [
+        "团队owner不能充当平台管理员；无权管理拒绝"
+      ],
+      "status": "partial",
+      "gaps": [
+        "代码存在且有隔离证明；日常首次独立平台授权及完整角色验收仍待确认"
+      ],
+      "sources": [
+        "apps/api/app/services/platform_accounts.py",
+        "apps/api/app/services/public_governance.py"
+      ]
+    },
+    {
+      "id": "S00-11",
+      "domain": "S00",
+      "name": "举报公开内容与投诉办理",
+      "actors": [
+        "登录用户",
+        "平台管理员"
+      ],
+      "operation": "用户举报当前有权公开内容并查询本人记录；平台受理办理",
+      "records": [
+        "content_complaints",
+        "content_complaint_actions"
+      ],
+      "pages": [
+        "/complaints",
+        "/platform/complaints"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/complaints"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/complaints"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/platform/complaints/{id}/actions"
+        }
+      ],
+      "result": "投诉及人工处理可追溯，不代办履约争议",
+      "exceptions": [
+        "跨举报人访问、无权平台办理和重复办理拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/complaints.py"
+      ]
+    },
+    {
+      "id": "S00-12",
+      "domain": "S00",
+      "name": "查看运行清理异常和用量",
+      "actors": [
+        "平台管理员"
+      ],
+      "operation": "只读查询清理失败队列及全局登记量",
+      "records": [
+        "media_cleanup",
+        "users",
+        "workspaces",
+        "catalog_media"
+      ],
+      "pages": [
+        "/platform/operations"
+      ],
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/api/v1/platform/operations/cleanup"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/platform/operations/usage"
+        }
+      ],
+      "result": "提供安全错误码和登记量，不读取私有正文也不执行Worker任务",
+      "exceptions": [
+        "无独立平台权限拒绝"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/services/platform_operations.py"
+      ]
+    },
+    {
+      "id": "S00-13",
+      "domain": "S00",
+      "name": "独立Worker执行与重试",
+      "entrypoints": [
+        "apps/api/app/worker.py",
+        "apps/api/app/worker_cli.py"
+      ],
+      "actors": [
+        "运行维护人员"
+      ],
+      "operation": "配置限定Celery回收任务、生产端和独立worker/beat；在隔离Linux栈验证执行、重试与重启恢复",
+      "records": [
+        "media_cleanup"
+      ],
+      "pages": [],
+      "apis": [],
+      "result": "维护CLI输出安全任务状态；Redis结果有限期保存，PG保留未完成义务；11月16日同轮冷运行及浏览器验收通过",
+      "exceptions": [
+        "Redis不可用仍保留已提交回收义务；文件失败重试并保留安全失败结果"
+      ],
+      "status": "implemented",
+      "gaps": [],
+      "sources": [
+        "apps/api/app/worker.py",
+        "apps/api/app/worker_cli.py",
+        "infra/full-stack.compose.yaml",
+        "docs/acceptance/2026-11-16-B-resume.md"
+      ]
+    },
+    {
+      "id": "S00-14",
+      "domain": "S00",
+      "name": "离线图文解析与向量索引",
+      "actors": [
+        "授权资料维护者",
+        "运行维护人员"
+      ],
+      "operation": "按授权和有效版本解析图文，经真实图像编码构建检索索引",
+      "records": [],
+      "pages": [],
+      "apis": [],
+      "result": "拟保留来源/模型/索引版本并拒绝陈旧结果",
+      "exceptions": [
+        "尚未实现；不得伪造执行成功"
+      ],
+      "status": "planned",
+      "gaps": [
+        "planned：Q未实现；pgvector、Celery/Redis及视觉编码不可计为当前运行组件"
+      ],
+      "sources": [
+        "docs/开发顺序与联调放行.md"
+      ]
+    },
+    {
+      "id": "S00-15",
+      "domain": "S00",
+      "name": "证据约束生成与人工采用",
+      "actors": [
+        "品牌创作人员",
+        "创作者制作人员"
+      ],
+      "operation": "在允许资料和确认条件下生成候选区块并由人工采用",
+      "records": [],
+      "pages": [],
+      "apis": [],
+      "result": "拟提供证据引用、失败可人工继续的生成流程",
+      "exceptions": [
+        "尚未实现；不得伪造执行成功"
+      ],
+      "status": "planned",
+      "gaps": [
+        "planned：Q生成/条件覆盖选择/近重复控制及六配置评估未完成；当前Q1仅词项检索，无模型调用"
+      ],
+      "sources": [
+        "docs/开发顺序与联调放行.md"
+      ]
+    }
+  ]
+}

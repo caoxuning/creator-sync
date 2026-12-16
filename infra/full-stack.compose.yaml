@@ -1,0 +1,125 @@
+name: ${BCP_PROJECT:-bcp-full-stack}
+x-api: &api
+  restart: unless-stopped
+  image: ${BCP_PROJECT:-bcp-full-stack}-api:local
+  build:
+    context: ..
+    dockerfile: infra/api.Dockerfile
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://bcp:${POSTGRES_PASSWORD:?Private env required}@db:5432/bcp
+    REDIS_URL: redis://:${REDIS_PASSWORD:?Private env required}@redis:6379/0
+    WORKER_ENABLED: "true"
+    CATALOG_STORAGE_DIR: /data/catalog-media
+    ENVIRONMENT: development
+    COOKIE_SECURE: "false"
+    APP_ORIGINS: http://127.0.0.1:${WEB_PORT:-9041},http://localhost:${WEB_PORT:-9041}
+  labels:
+    io.bcp.owner: ${BCP_OWNER:?Ownership record required}
+  networks: [private]
+  security_opt: [no-new-privileges:true]
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Private admin env required}
+      BCP_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Private app env required}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./init-full-stack-db.sh:/docker-entrypoint-initdb.d/10-init-bcp.sh:ro
+    networks: [private]
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U bcp -d bcp"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: redis:7-bookworm
+    restart: unless-stopped
+    user: redis:redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Private env required}
+    command: [sh, -ec, 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes: [redis:/data]
+    networks: [private]
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  migrate:
+    <<: *api
+    command: [alembic, upgrade, head]
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+  api:
+    <<: *api
+    ports: ["127.0.0.1:${API_PORT:-9042}:8000"]
+    networks: [private, edge]
+    volumes: [media:/data/catalog-media]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  worker:
+    <<: *api
+    command: [celery, --quiet, -A, "app.worker:celery_app", worker, --loglevel=WARNING, --queues=bcp.maintenance, --concurrency=2, "--hostname=bcp@%h"]
+    volumes: [media:/data/catalog-media]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'celery --quiet -A app.worker:celery_app inspect ping --destination "bcp@$$HOSTNAME" --timeout 5 >/dev/null 2>&1']
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+  beat:
+    <<: *api
+    command: [celery, --quiet, -A, "app.worker:celery_app", beat, --loglevel=WARNING, --schedule=/tmp/celerybeat-schedule]
+    tmpfs: [/tmp]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+  web:
+    restart: unless-stopped
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+    image: ${BCP_PROJECT:-bcp-full-stack}-web:local
+    environment:
+      NODE_ENV: production
+      API_BASE_URL: http://api:8000
+    ports: ["127.0.0.1:${WEB_PORT:-9041}:3000"]
+    networks: [edge]
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/login').then(r=>{if(r.status>=500)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+networks:
+  private:
+    internal: true
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}
+  edge:
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}
+volumes:
+  postgres:
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}
+  redis:
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}
+  media:
+    labels: {io.bcp.owner: "${BCP_OWNER:?Ownership record required}"}

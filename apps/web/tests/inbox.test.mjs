@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import ts from 'typescript';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const p=path.join(root,'src/components/inbox/domain.ts');
+const d=existsSync(p)?await import(new URL('../src/components/inbox/domain.ts',import.meta.url)):{};
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+ test('R1 only exact top-level Inbox GET 404 denies the current scope',async()=>{for(const endpoint of ['notifications','todos','unread']){let denied=0;const t=new d.InboxTransport(()=>true,()=>denied++,async()=>new Response('{}',{status:404}));await assert.rejects(t.request(`/api/v1/workspaces/w/inbox/${endpoint}?offset=0`),{status:404});assert.equal(denied,1);assert.equal(t.expired,true);assert.equal(t.pending,0);}for(const [path,method] of [['notifications/read','POST'],['notifications/id/read','POST'],['notifications','POST'],['notifications/id','GET']]){let denied=0;const t=new d.InboxTransport(()=>true,()=>denied++,async()=>new Response('{}',{status:404}));await assert.rejects(t.request(`/api/v1/workspaces/w/inbox/${path}`,{method}),{status:404});assert.equal(denied,0);assert.equal(t.expired,false);}});
+ test('R1 stale scope and stale generation top-level GET 404 cannot deny current scope',async()=>{for(const stale of ['scope','generation']){let finish,live=true,current=true,denied=0;const t=new d.InboxTransport(()=>live,()=>denied++,()=>new Promise(r=>finish=r));const request=t.request('/api/v1/workspaces/w/inbox/unread',{},()=>current);if(stale==='scope')live=false;else current=false;finish(new Response('{}',{status:404}));await assert.rejects(request,{name:'AbortError'});assert.equal(denied,0);assert.equal(t.expired,false);assert.equal(t.pending,0);}});
+ test('O2 stale snapshot/input 422 explicitly directs a fresh-window refresh',()=>{assert.match(new d.InboxError(422).message,/快照|输入/);assert.match(new d.InboxError(422).message,/失效/);assert.match(new d.InboxError(422).message,/刷新通知与待办/);});
+ test('O2 query omits empty category and preserves snapshot',()=>{assert.equal(typeof d.inboxQuery,'function');assert.equal(d.inboxQuery({category:'',limit:24,offset:0}),'?limit=24&offset=0');assert.match(d.inboxQuery({as_of:'2026-11-04T00:00:00Z'}),/as_of=/);});
+ test('O2 required nullable fields cannot be omitted',()=>{assert.equal(typeof d.notificationPage,'function');const row={id:'11111111-1111-4111-8111-111111111111',category:'delivery',title:'已提交',resource_title:'任务',source_href:'/app/w/projects/p',actor_name:null,occurred_at:'2026-11-04T00:00:00Z',read:false};const page={items:[row],total:1,unread_count:1,as_of:row.occurred_at,window_start:'2026-10-05T00:00:00Z'};assert.equal(d.notificationPage(page).items[0].actor_name,null);const {actor_name,...missing}=row;assert.throws(()=>d.notificationPage({...page,items:[missing]}));assert.throws(()=>d.notificationPage({...page,unread_count:-1}));assert.throws(()=>d.todoPage({items:[{id:'x',category:'task',title:'x',resource_title:'x',source_href:'/app/w/projects/p',status_label:'待处理',priority:'normal'}],total:1,counts:{total:1,overdue:0,today:0,upcoming:0},evaluated_at:row.occurred_at}));});
+ test('O2 source URLs stay within exact current workspace',()=>{assert.equal(typeof d.sourceHref,'function');assert.equal(d.sourceHref('/app/w/resources?booking_id=x','w'),'/app/w/resources?booking_id=x');for(const href of ['//evil.test','https://evil.test','/app/wrong/projects/p','/app/w/../other/projects/p','/app/w/projects/%2e%2e/../other','/app/w/projects/p\\evil','/app/w/projects/p%0a'])assert.equal(d.sourceHref(href,'w'),null);});
+ test('O2 late 200/401/403 never affect replacement scope and always release requests',async()=>{assert.equal(typeof d.InboxTransport,'function');for(const status of [200,401,403]){let finish,live=true,denied=0;const t=new d.InboxTransport(()=>live,()=>denied++,()=>new Promise(r=>finish=r));const pending=t.request('/x');live=false;finish(new Response('{}',{status}));await assert.rejects(pending,{name:'AbortError'});assert.equal(denied,0);assert.equal(t.pending,0);}});
+ test('O2 current refusal expires transport and releases busy',async()=>{assert.equal(typeof d.InboxTransport,'function');let denied=0;const t=new d.InboxTransport(()=>true,()=>denied++,async()=>new Response('{}',{status:403}));await assert.rejects(t.request('/x'));assert.equal(denied,1);assert.equal(t.pending,0);await assert.rejects(t.request('/x'),{name:'AbortError'});});
+ test('O2 read acknowledgement must match exact id set',()=>{assert.equal(typeof d.readOut,'function');const ids=['11111111-1111-4111-8111-111111111111'];assert.equal(d.readOut({event_ids:ids,read:true},ids).read,true);assert.throws(()=>d.readOut({event_ids:[],read:true},ids));assert.throws(()=>d.readOut({event_ids:ids,read:false},ids));});
+ test('O2 list generation suppresses late refusal without expiring current scope',async()=>{for(const status of [200,401,403]){let finish,current=true,denied=0;const t=new d.InboxTransport(()=>true,()=>denied++,()=>new Promise(r=>finish=r));const pending=t.request('/x',{},()=>current);current=false;finish(new Response('{}',{status}));await assert.rejects(pending,{name:'AbortError'});assert.equal(denied,0);assert.equal(t.expired,false);assert.equal(t.pending,0);}});
+ test('O2 disposal aborts every owned request and rejects future requests',async()=>{let signal;const t=new d.InboxTransport(()=>true,()=>{},(_,o)=>new Promise((resolve,reject)=>{signal=o.signal;signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError')));}));const pending=t.request('/x');assert.equal(t.pending,1);t.close();assert.equal(signal.aborted,true);assert.equal(t.pending,0);await assert.rejects(pending,{name:'AbortError'});await assert.rejects(t.request('/x'),{name:'AbortError'});});
+}
+
+// Real React components, isolated only from parent-owned shell/session wiring.
+export async function startInboxHarness(){
+ const require=createRequire(import.meta.url),modules=[],ids=new Map();
+ function visit(filename){
+  if(ids.has(filename))return ids.get(filename);const id=modules.length;ids.set(filename,id);modules.push('');
+  let source=filename.endsWith('.css')?'':readFileSync(filename,'utf8');
+  if(/\.tsx?$/.test(filename))source=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+  source=source.replace(/require\(["']([^"']+)["']\)/g,(_,s)=>{
+   if(s==='../session')return '({useSession:()=>window.fixtureSession})';
+   if(s==='../shell')return '({useWorkspace:()=>({workspace:window.fixtureWorkspace})})';
+   if(s==='next/link')return '({__esModule:true,default:require('+visit(require.resolve('react'))+').forwardRef((p,r)=>require('+visit(require.resolve('react'))+').createElement("a",{...p,ref:r}))})';
+   const base=s.startsWith('@/')?path.join(root,'src',s.slice(2)):path.resolve(path.dirname(filename),s);
+   const target=s.startsWith('.')||s.startsWith('@/')?['','.ts','.tsx','.js','/index.js'].map(ext=>base+ext).find(existsSync):createRequire(filename).resolve(s);
+   if(!target)throw Error(`Cannot resolve ${s}`);return `require(${visit(target)})`;
+  });modules[id]=source;return id;
+ }
+ const pagePath=path.join(root,'src/components/inbox/page.tsx'),bellPath=path.join(root,'src/components/inbox/bell.tsx');
+ const entry=existsSync(pagePath)?visit(pagePath):null,bell=existsSync(bellPath)?visit(bellPath):null,react=visit(require.resolve('react')),dom=visit(require.resolve('react-dom/client'));
+ const bundle=`(()=>{const process={env:{NODE_ENV:'production'}},modules=[${modules.map(s=>`function(require,module,exports){${s}\n}`).join(',')}],cache={};function require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](require,m,m.exports);return m.exports;}return {page:${entry===null?'{}':`require(${entry})`},bell:${bell===null?'{}':`require(${bell})`},React:require(${react}),DOM:require(${dom})};})()`;
+ const css=['src/app/globals.css','src/components/inbox/inbox.css'].filter(p=>existsSync(path.join(root,p))).map(p=>readFileSync(path.join(root,p),'utf8')).join('\n');
+ const {createServer}=await import('node:http');const server=createServer((req,res)=>{
+  if(req.url==='/bundle.js'){res.setHeader('Content-Type','text/javascript');res.end(`const h=${bundle};window.fixtureSession={user:{id:'me'},loading:false};window.fixtureWorkspace={id:'fixture',kind:'brand',role:new URLSearchParams(location.search).get('role')||'owner'};const root=h.DOM.createRoot(document.getElementById('root'));const render=()=>root.render(h.React.createElement(h.React.Fragment,null,h.React.createElement(h.bell.InboxBell||(()=>null),{workspaceId:window.fixtureWorkspace.id,role:window.fixtureWorkspace.role,userId:window.fixtureSession.user.id}),h.React.createElement(h.page.InboxPage||(()=>h.React.createElement('p',null,'InboxPage missing')))));window.addEventListener('fixture-context',e=>{Object.assign(window.fixtureWorkspace,e.detail.workspace||{});if(e.detail.user)window.fixtureSession.user={id:e.detail.user};render();});render();`);return;}
+  res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><html lang="zh-CN"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><body><a href="/outside">全局项目</a><main id="root" style="max-width:1600px;margin:auto;padding:16px;min-width:0"></main><script src="/bundle.js"></script></body></html>`);
+ });await new Promise(r=>server.listen(0,'127.0.0.1',r));return {origin:`http://127.0.0.1:${server.address().port}`,close:()=>new Promise((r,j)=>{server.closeAllConnections();server.close(e=>e?j(e):r());})};
+}

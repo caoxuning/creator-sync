@@ -1,0 +1,4 @@
+# Exact top-level versions are declared in pyproject.toml.
+# requirements.lock additionally pins every resolved Windows/Python 3.12 dependency.
+-c requirements.lock
+-e .[test]

@@ -1,0 +1,1 @@
+export { PublicGovernancePage } from './page';

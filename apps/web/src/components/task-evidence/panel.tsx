@@ -1,0 +1,43 @@
+'use client';
+
+import {useEffect,useId,useRef,useState} from 'react';
+import {ChevronDown,ChevronRight,FileText,ImageIcon,Search} from 'lucide-react';
+import {createEvidenceReader,type EvidenceState} from './reader';
+import './evidence.css';
+
+export function TaskEvidencePanel({endpoint,sourceVersion}:{endpoint:string;sourceVersion:number}){
+  return <EvidenceContent key={`${endpoint}:${sourceVersion}`} endpoint={endpoint} sourceVersion={sourceVersion}/>;
+}
+function EvidenceContent({endpoint,sourceVersion}:{endpoint:string;sourceVersion:number}){
+  const uid=useId(),[expanded,setExpanded]=useState(false),[query,setQuery]=useState('');
+  const [state,setState]=useState<EvidenceState>({data:null,loading:false,error:null});
+  const reader=useRef<ReturnType<typeof createEvidenceReader>|null>(null);
+  useEffect(()=>{
+    const current=createEvidenceReader(endpoint,sourceVersion,setState);reader.current=current;
+    const expire=()=>{current.clear();setQuery('');setState({data:null,loading:false,error:'登录已失效，请重新登录。'});};window.addEventListener('bcp:unauthenticated',expire);
+    return()=>{current.dispose();reader.current=null;window.removeEventListener('bcp:unauthenticated',expire);};
+  },[endpoint,sourceVersion]);
+  function toggle(){
+    if(expanded){reader.current?.clear();setQuery('');}else void reader.current?.search('');
+    setExpanded(!expanded);
+  }
+  const data=state.data?.source_version===sourceVersion?state.data:null;
+  return <section className="task-evidence" aria-label="任务资料">
+    <h2 className="te-heading"><button type="button" className="te-toggle" aria-expanded={expanded} aria-controls={uid} onClick={toggle}>{expanded?<ChevronDown size={18} aria-hidden="true"/>:<ChevronRight size={18} aria-hidden="true"/>}任务资料检索</button></h2>
+    {expanded&&<div id={uid} className="te-body">
+      <p className="te-caption">文字与文件名检索</p>
+      <form className="te-search" role="search" aria-label="任务资料检索" onSubmit={event=>{event.preventDefault();void reader.current?.search(query);}}>
+        <label className="te-input"><Search size={16} aria-hidden="true"/><input aria-label="检索任务资料" value={query} maxLength={200} onChange={event=>{reader.current?.clear();setQuery(event.target.value);}} type="text"/></label>
+        <button type="submit" className="button secondary" aria-label="搜索资料" title="搜索资料"><Search size={16} aria-hidden="true"/>搜索资料</button>
+      </form>
+      <p className="te-status" role="status" aria-live="polite">{state.loading?'正在检索资料…':data?`来源 v${data.source_version} · 共 ${data.total} 条${data.total>data.items.length?`，显示 ${data.items.length} 条`:''}`:'当前来源 v'+sourceVersion}</p>
+      {state.error&&<p className="te-error" role="alert">{state.error}</p>}
+      {data&&data.items.length===0&&<p className="te-empty">未找到匹配资料</p>}
+      {data&&data.items.length>0&&<ul className="te-results">{data.items.map(item=><li key={item.id}>
+        <div className="te-item-heading">{item.kind==='text'?<FileText size={16} aria-hidden="true"/>:<ImageIcon size={16} aria-hidden="true"/>}<h3>{item.title}</h3></div>
+        <div className="te-provenance"><span>{item.kind==='text'?'任务文字资料':item.media_kind==='shared'?'共享参考图':'项目上传'}</span><span>来源 v{item.source_version}</span><span>资料编号：{item.id}</span>{item.media_id&&<span>文件编号：{item.media_id}</span>}</div>
+        <p className="te-text">{item.text}</p>
+      </li>)}</ul>}
+    </div>}
+  </section>;
+}

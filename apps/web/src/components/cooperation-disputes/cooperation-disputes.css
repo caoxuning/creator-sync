@@ -1,0 +1,12 @@
+.cooperation-disputes { min-width: 0; }
+.dispute-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.dispute-toolbar h2, .dispute-toolbar h3 { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dispute-toolbar h3 { font-size: 16px; }
+.dispute-compose { display: grid; gap: 8px; margin-block: 16px; }
+.dispute-compose textarea { width: 100%; min-width: 0; min-height: 88px; box-sizing: border-box; resize: vertical; }
+.dispute-compose > button { justify-self: start; }
+.dispute-record { padding-block: 20px; border-top: 1px solid var(--border); }
+.dispute-history { list-style: none; padding: 0; margin: 16px 0; }
+.dispute-history li { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.dispute-history p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dispute-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; font-size: 13px; }

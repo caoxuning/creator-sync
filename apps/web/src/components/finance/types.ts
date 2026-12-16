@@ -1,0 +1,11 @@
+import type {components} from '../../lib/generated-api';
+export type FinanceWorkspace=components['schemas']['FinanceWorkspace'];
+export type Project=FinanceWorkspace['project'];
+export type Budget=FinanceWorkspace['budget'];
+export type Entry=FinanceWorkspace['entries'][number];
+export type Category=Entry['category'];
+export type Settlement=Entry['settlements'][number];
+export type Summary=FinanceWorkspace['summary'];
+export type RequestOptions={method?:string;body?:unknown;active?:()=>boolean};
+export type Request=<T>(path:string,options?:RequestOptions)=>Promise<T>;
+export type Command={path:string;method:string;body:Record<string,unknown>;create:boolean;description:string;blocked?:boolean;error?:string};

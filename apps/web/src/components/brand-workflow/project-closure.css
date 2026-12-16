@@ -1,0 +1,7 @@
+.bw-delivery-editor { display: grid; gap: 16px; min-width: 0; }
+.bw-delivery-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 36px; gap: 12px; align-items: end; }
+.bw-delivery-fields label { display: grid; gap: 8px; min-width: 0; }
+.bw-delivery-fields input, .bw-delivery-fields select { min-width: 0; width: 100%; }
+.bw-delivery-fields .cat-icon { align-self: end; }
+.bw-delivery-editor + label { margin-top: 16px; }
+@media (max-width: 600px) { .bw-delivery-fields { grid-template-columns: minmax(0, 1fr) 36px; } .bw-delivery-fields > .cat-field { grid-column: 1; } .bw-delivery-fields .cat-icon { grid-column: 2; grid-row: 3; } }

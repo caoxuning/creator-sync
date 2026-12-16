@@ -1,0 +1,12 @@
+import 'server-only';
+import { createHandler } from '../_server/service';
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+const handle=createHandler();
+export const GET=handle;
+export const POST=handle;
+export const HEAD=handle;
+export const OPTIONS=handle;
+export const PUT=handle;
+export const PATCH=handle;
+export const DELETE=handle;

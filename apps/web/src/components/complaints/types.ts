@@ -1,0 +1,11 @@
+import type {components} from '@/lib/generated-api';
+export type PublicListing = components['schemas']['PublicListing'];
+export type ComplaintOut = components['schemas']['ComplaintOut'];
+export type ComplaintActionOut = components['schemas']['ComplaintActionOut'];
+export type ComplaintPage = components['schemas']['ComplaintPage'];
+export type ComplaintActionPage = components['schemas']['ComplaintActionPage'];
+export type ComplaintResult = components['schemas']['ComplaintResult'];
+export type ComplaintInput = components['schemas']['ComplaintInput'];
+export type ComplaintActionInput = components['schemas']['ComplaintActionInput'];
+export type Status = ComplaintOut['status'];
+export type Category = ComplaintOut['category'];

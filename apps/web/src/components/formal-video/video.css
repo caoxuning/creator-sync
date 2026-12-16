@@ -1,0 +1,5 @@
+.formal-video{display:grid;gap:16px;min-width:0;max-width:100%;padding-block:16px}
+.formal-video video{display:block;width:100%;max-height:480px;aspect-ratio:16/9;object-fit:contain;background:var(--surface-muted,#111);border-radius:4px}
+.formal-video select,.formal-video textarea{width:100%;min-width:0;max-width:100%}
+.formal-video strong{overflow-wrap:anywhere}
+.formal-video output{font-variant-numeric:tabular-nums}

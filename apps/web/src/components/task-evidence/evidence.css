@@ -1,0 +1,24 @@
+.task-evidence { min-width:0; border-top:1px solid var(--border); padding-top:24px; letter-spacing:0; }
+.task-evidence * { box-sizing:border-box; min-width:0; }
+.task-evidence .te-heading { margin:0; font-size:16px; }
+.te-toggle { display:flex; align-items:center; gap:8px; border:0; padding:8px 0; background:transparent; color:var(--foreground); font:inherit; font-weight:600; cursor:pointer; max-width:100%; text-align:left; }
+.te-toggle:hover { color:var(--foreground); text-decoration:underline; }
+.te-toggle:focus-visible { outline:2px solid var(--foreground); outline-offset:4px; }
+.te-body { display:flex; flex-direction:column; gap:16px; padding-top:8px; }
+.task-evidence p { margin:0; }
+.te-caption,.te-status,.te-provenance,.te-empty { font-size:13px; color:var(--secondary); }
+.te-search { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.te-input { display:flex; align-items:center; gap:8px; flex:1 1 200px; border:1px solid var(--border); border-radius:4px; padding:0 12px; height:42px; }
+.te-input:focus-within { outline:2px solid var(--foreground); outline-offset:2px; }
+.te-input input { width:100%; height:100%; padding:0; border:0; background:transparent; color:var(--foreground); font:inherit; font-size:14px; outline:none; box-shadow:none; }
+.te-search .button { min-height:42px; max-width:100%; }
+.te-status { height:20px; line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.te-results { list-style:none; padding:0; margin:0; }
+.te-results li { padding:16px 0; border-top:1px solid var(--border); }
+.te-item-heading { display:flex; align-items:flex-start; gap:8px; }
+.te-item-heading svg { flex-shrink:0; margin-top:3px; }
+.task-evidence h3 { margin:0; font-size:14px; line-height:1.5; }
+.te-provenance { display:flex; flex-wrap:wrap; gap:4px 16px; margin:8px 0; }
+.te-text { font-size:14px; line-height:1.7; white-space:pre-wrap; }
+.te-text,.te-provenance span,.task-evidence h3,.te-error { overflow-wrap:anywhere; }
+.te-error { color:var(--danger, #a12626); font-size:13px; line-height:1.6; }

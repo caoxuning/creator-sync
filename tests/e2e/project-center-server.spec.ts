@@ -1,0 +1,47 @@
+import {test,expect} from '@playwright/test';
+
+test('local development catalog serves actual admitted docs and refuses arbitrary paths or cross-site reads',async({request})=>{
+ const response=await request.get('/dev/project/data');expect(response.status()).toBe(200);
+ expect(response.headers()['cache-control']).toContain('no-store');
+ const data=await response.json();expect(data.roadmap.map((r:{code:string})=>r.code).join('')).toBe('ABCDEFGHIJKLMNOPQRS');expect(data.chains).toHaveLength(6);expect(data.chains.every((r:{status:string})=>r.status!=='verified')).toBe(true);
+ expect(data.documents.length).toBeGreaterThanOrEqual(62);expect(data.documents.some((d:{path:string})=>d.path.startsWith('planning/'))).toBe(true);
+ const guide=data.documents.find((d:{path:string})=>d.path==='docs/功能说明.md');
+ const document=await request.get('/dev/project/document?id='+guide.id);expect(document.status()).toBe(200);expect((await document.json()).content).toContain('任务资料检索');
+ expect((await request.get('/dev/project/document?id=../../.env')).status()).toBe(404);
+ expect((await request.get('/dev/project/document?id='+'a'.repeat(24))).status()).toBe(404);
+ expect((await request.get('/dev/project/data',{headers:{'Sec-Fetch-Site':'cross-site'}})).status()).toBe(404);
+ expect((await request.get('/dev/project/data',{headers:{Origin:'https://attacker.test'}})).status()).toBe(404);
+});
+
+test('N/O/P bounded acceptance retains host limitation and independent role status',async({request,page})=>{
+ const response=await request.get('/dev/project/data');expect(response.ok()).toBeTruthy();
+ const data=await response.json();
+ for(const code of ['J','K'])expect(data.roadmap.find((r:{code:string})=>r.code===code).status).toBe('verified');
+ for(const code of ['N','O','P'])expect(data.roadmap.find((r:{code:string})=>r.code===code).status).toBe('verified');
+ expect(data.roles.map((r:{completed:number})=>r.completed)).toEqual([0,0,0]);
+ const doc=data.documents.find((r:{path:string})=>r.path==='docs/acceptance/2026-11-21-NOP-completion.md');expect(doc).toBeTruthy();
+ const report=await request.get('/dev/project/document?id='+doc.id);expect(report.ok()).toBeTruthy();
+ expect((await report.json()).content).toContain('宿主符号链接安全项未验证');
+ await page.goto('/dev/project');
+ await page.waitForLoadState('networkidle');
+ await expect(page.getByRole('heading',{name:/N\/O\/P限定业务专项已通过/})).toBeVisible();
+ await page.getByRole('button',{name:'开发顺序',exact:true}).click();
+ await expect(page.getByRole('button',{name:'开发顺序',exact:true})).toHaveAttribute('aria-current','page');
+ await page.locator('[data-stage="P"]').click();
+ await expect(page.getByRole('region',{name:'阶段详情'})).toContainText('终止合作从当前逾期排除');
+ await page.locator('[data-stage="L"]').click();
+ await expect(page.getByRole('region',{name:'阶段详情'})).toContainText('本次业务专项通过');
+});
+
+test('existing local role toolbar exposes the project center without a role-switch write',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ const response=page.waitForResponse(r=>r.url().endsWith('/dev/creator-roles/session'),{timeout:10000});
+ await page.goto('/dev/creator-roles');
+ const session=await response;
+ expect(session.status(),errors.join(';')).toBe(200);
+ await expect(page.getByRole('link',{name:'项目进度中心',exact:true})).toHaveAttribute('href','/dev/project');
+ for(const width of [1024,390]){
+  await page.setViewportSize({width,height:900});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+ }
+});

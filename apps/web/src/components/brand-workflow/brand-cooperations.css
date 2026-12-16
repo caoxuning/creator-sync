@@ -1,0 +1,17 @@
+.brand-cooperation-list { margin: 0; padding: 0; list-style: none; }
+.brand-cooperation-list li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.brand-cooperation-list li>div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.brand-cooperation-pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+.brand-invite-form { display: grid; gap: 20px; }
+.brand-invite-form .field { display: grid; gap: 8px; min-width: 0; }
+.brand-invite-form input:not([type="checkbox"]),.brand-invite-form select { min-width: 0; width: 100%; }
+.brand-invite-sharing { margin: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--border); min-width: 0; }
+.brand-invite-sharing legend { font-weight: 600; padding-right: 12px; }
+.brand-invite-sharing p { font-size: 13px; color: var(--secondary); overflow-wrap: anywhere; margin-bottom: 16px; }
+.brand-invite-check { display: flex; gap: 8px; align-items: center; }
+.brand-invite-images { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.brand-invite-images label { min-width: 0; }
+.brand-invite-images img { display: block; width: 100%; height: 104px; object-fit: cover; border: 1px solid var(--border); border-radius: 4px; }
+.brand-invite-images span { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; font-size: 12px; margin-top: 8px; }
+.brand-invite-images input { flex: 0 0 auto; }
+@media(max-width:600px) { .brand-cooperation-list .cat-button { width: 100%; justify-content: center; } }

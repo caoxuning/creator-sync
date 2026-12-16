@@ -1,0 +1,40 @@
+.reporting{--report-ink:#252927;--report-muted:#656d68;--report-line:#dce2dd;--report-green:#28664b;color:var(--report-ink);background:#fff;min-width:0;width:100%;letter-spacing:0;font-size:14px}
+.reporting *{box-sizing:border-box;letter-spacing:0}
+.reporting h1{font-size:26px;line-height:1.3;margin:0;font-weight:650}
+.reporting h2{font-size:16px;margin:0;font-weight:600}
+.reporting h2 span{font-size:13px;color:var(--report-muted);font-weight:400;margin-left:8px}
+.reporting-heading,.reporting-table-heading,.reporting-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.reporting-heading p,.reporting-period{color:var(--report-muted);font-size:13px;margin:8px 0 0}
+.reporting button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;min-width:36px;padding:7px 12px;border:1px solid var(--report-line);border-radius:4px;background:#fff;color:var(--report-ink);font:inherit;cursor:pointer}
+.reporting button:hover:not(:disabled){background:#f2f6f3}
+.reporting button:disabled{opacity:.45;cursor:default}
+.reporting :is(button,input,a,[tabindex]):focus-visible{outline:2px solid var(--report-green);outline-offset:3px}
+.reporting-range{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:24px}
+.reporting-range label{display:grid;gap:6px;color:var(--report-muted);font-size:13px;min-width:0}
+.reporting-range input{height:38px;width:166px;max-width:100%;border:1px solid var(--report-line);border-radius:4px;padding:6px 9px;background:#fff;color:var(--report-ink);font:inherit}
+.reporting .reporting-apply{background:var(--report-green);border-color:var(--report-green);color:#fff;height:38px}
+.reporting .reporting-apply:hover:not(:disabled){background:#21543e}
+.reporting-period{margin:12px 0 24px;font-variant-numeric:tabular-nums}
+.reporting-tabs{display:flex;gap:20px;border-bottom:1px solid var(--report-line);flex-wrap:wrap}
+.reporting-tabs [role=tab]{border:0;border-radius:0;background:transparent;padding:12px 4px;border-bottom:2px solid transparent;min-width:42px}
+.reporting-tabs [aria-selected=true]{color:var(--report-green);border-bottom-color:var(--report-green);font-weight:600}
+.reporting-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin:0;padding:24px 0}
+.reporting-metrics dt{color:var(--report-muted);font-size:13px;line-height:1.6}
+.reporting-metrics dd{margin:8px 0 0;font-size:26px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.reporting-distribution{list-style:none;display:flex;flex-wrap:wrap;gap:12px 24px;margin:0 0 24px;padding:0;color:var(--report-muted);font-size:13px}
+.reporting-distribution strong{color:var(--report-ink);margin-left:8px;font-variant-numeric:tabular-nums}
+.reporting-table-heading{padding:16px 0;border-top:1px solid var(--report-line)}
+.reporting-table-scroll{max-width:100%;overflow-x:auto}
+.reporting table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:660px;font-size:13px}
+.reporting th,.reporting td{padding:14px 12px;text-align:left;border-bottom:1px solid var(--report-line);vertical-align:top;overflow-wrap:anywhere}
+.reporting th{font-weight:500;background:#f5f7f5;color:var(--report-muted)}
+.reporting th:first-child{width:36%}
+.reporting a{color:var(--report-green);text-decoration:underline;text-underline-offset:3px}
+.reporting .reporting-number{text-align:right;font-variant-numeric:tabular-nums}
+.reporting-date{font-variant-numeric:tabular-nums;white-space:nowrap}
+.reporting-footer{padding:16px 0;color:var(--report-muted);font-size:12px}
+.reporting-footer>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reporting-message{padding:32px 0;color:var(--report-muted)}
+.reporting [role=alert]{color:#9a352e;overflow-wrap:anywhere}
+.reporting [role=alert] button{margin-left:12px}
+@media(max-width:540px){.reporting h1{font-size:24px}.reporting-range label{flex:1 1 130px}.reporting-range input{width:100%}.reporting-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.reporting-metrics dd{font-size:23px}.reporting-footer{align-items:flex-start}}

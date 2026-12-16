@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "package": "A",
+  "scope": "design",
+  "decision": "accepted",
+  "verified_at": "2026-11-21T15:50:06.503Z",
+  "source_hash": "7daab1913664970fc1ff0399faff77ee4ca1a748d1f8d676aafa0b41c8b628e3",
+  "artifacts": {
+    "docs/architecture/00-current-architecture.md": "bbdad91564acc4dce660934f28f1b9504da4c52f49dc266a54119f3dc316e62d",
+    "docs/architecture/01-scope-trace.md": "282426f68a22776cf8cba513978594b4b7b15926e3c1367ff39a82b053b9f491",
+    "docs/architecture/features.json": "7ac6357abec4dc3aef26292ce53a375a360afdd424455af50eaf81073f846f34",
+    "docs/architecture/05-current-diagrams.md": "911f79036768de00e2b4ea7b9528275dd1cd616e4c6040a71d320c402d420d69",
+    "docs/architecture/06-user-journeys.md": "5aed86e037c96320d0260c58ef0f78678a90795a783f0dad166438ebb0dc5634",
+    "docs/architecture/07-decisions-and-differences.md": "f367164f5ffbb2dd84c50779913ef55215d2f1f0174838c2f4749ac714979a70",
+    "docs/architecture/generated/inventory.json": "748fba1c2bbe72e0491079d1a7274779030484dca0a27c6abe377a08f2bec9fb",
+    "docs/architecture/generated/02-page-map.md": "d162311f9b889f9b69e989f44ce29668798b61daa8f956e9644b5feb10a7c8f5",
+    "docs/architecture/generated/03-api-map.md": "df8c2bebb4a7dc6730407b45f3ef125f1284338a39ec8c3b7339a2116dcc7ea6",
+    "docs/architecture/generated/04-data-dictionary.md": "eecd65d75dcaa4f089b2419406b511a2fcd47a2e328703c5f53e36b3c5db921d",
+    "docs/architecture/generated/05-domain-er.md": "d469432c000eba8d03d041a5c08bfae79015265f1637b0044cca04cf6cf40d0f",
+    "docs/acceptance/2026-11-11-A-completion.md": "6e21c46f7dba7316c2dbd363232b7275b06890f6f17bd5db28d2c6895d5f327d"
+  }
+}

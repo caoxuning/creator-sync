@@ -1,0 +1,8 @@
+import { Suspense } from 'react';
+import { Briefs } from '@/components/brand-workflow/briefs';
+import { Loading } from '@/components/ui';
+import '@/components/catalog/catalog.css';
+import '@/components/brand-workflow/workflow.css';
+import '@/components/brand-workflow/workbench.css';
+
+export default function BriefsPage() { return <Suspense fallback={<Loading label="正在加载简报" />}><Briefs /></Suspense>; }

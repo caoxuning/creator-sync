@@ -1,0 +1,58 @@
+from typing import Literal
+from uuid import UUID
+
+from pydantic import AwareDatetime, BaseModel
+
+
+class PlatformCleanupItem(BaseModel):
+    id: UUID
+    created_at: AwareDatetime
+    attempts: int
+    error_code: Literal['storage_unavailable', 'unclassified'] | None
+
+
+class PlatformCleanupPage(BaseModel):
+    items: list[PlatformCleanupItem]
+    total: int
+    pending: int
+    failed: int
+
+
+class PlatformUsageUsers(BaseModel):
+    total: int
+    suspended: int
+
+
+class PlatformUsageWorkspaces(BaseModel):
+    total: int
+    client: int
+    creator: int
+
+
+class PlatformUsageListings(BaseModel):
+    total: int
+    draft: int
+    published: int
+    work: int
+    service: int
+    demand: int
+
+
+class PlatformUsageSource(BaseModel):
+    source: Literal['catalog', 'production', 'marketplace', 'finance_receipts', 'message_attachments']
+    records: int
+    bytes: int
+
+
+class PlatformUsageFiles(BaseModel):
+    records: int
+    bytes: int
+    sources: list[PlatformUsageSource]
+
+
+class PlatformUsage(BaseModel):
+    captured_at: AwareDatetime
+    users: PlatformUsageUsers
+    workspaces: PlatformUsageWorkspaces
+    listings: PlatformUsageListings
+    files: PlatformUsageFiles

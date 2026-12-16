@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-11-17T06:58:35Z",
+  "scope": "Dated L/M business-specialist acceptance only; no release, role, or chain certification.",
+  "report": "docs/acceptance/2026-11-17-J-P.md",
+  "packages": {
+    "L": {
+      "decision": "accepted",
+      "apiVerified": true,
+      "browserVerified": true,
+      "reviewed": true,
+      "artifacts": {
+        "apps/api/app/models.py": "7978eccf303236528aa4e58ceeafca1d95fcc37d297da3e01a8d410d7fc65826",
+        "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
+        "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
+        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "apps/api/app/services/resource_scheduling.py": "5ba2b13cf4edc0b0ccde8b014773d315230ef4f89d603f805ea6a8144345cd55",
+        "apps/api/app/routes/resource_scheduling.py": "db2ba8fdb6d7c81ede21fa7a54b02da3bdf75825d928fae3eb0c566899bc70bd",
+        "apps/web/src/components/resource-scheduling/booking-editor.tsx": "16784d915aa09df372c8b1884d8a388220b1d0ab51661ade9d5707c60e504f0a",
+        "apps/web/src/components/resource-scheduling/content.tsx": "006ba99b1eada489cd5c7474f38be27c3403cd6e00121bed822e935181232134",
+        "apps/web/src/components/resource-scheduling/resource-editor.tsx": "11b90b2f504042d8f4296f22f2f85265310480ce211595254846f9d21dc6ca02",
+        "apps/web/src/components/resource-scheduling/requests.ts": "489de08464ef167474eccf400d3e5cedb9e671692a8ef2eef947daac5a5762ae",
+        "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
+        "apps/api/app/services/brand_common.py": "2c6d43cbfe241b207646ef344d573de1e2ff4d564c27cf473a0133f43f294ea3",
+        "scripts/isolated-platform-api.py": "104d6adaf337c972e68d6b600deb97187c192e8ea7a854496b0e66c5ff396526",
+        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/test_catalog.py": "d0c71d30f9353f531835d2f34a4132950ccc97e000afce0f3ee3c1749a4cf7ef",
+        "apps/api/tests/test_brand.py": "9d247dd325929e0c896fdbfd725008f4ddcc05ab279b49bb668b77ae112accd6",
+        "apps/api/tests/test_cooperations.py": "543c3b7071bf537f81ae79aca4d8ae2da436fd33d3502865d66838e35909296a",
+        "apps/api/tests/test_creator_production.py": "cad57f55ddc2e189af883ebd5b1400b8b5c71d42ab370237af69d3bd0d694206",
+        "apps/api/app/resource_models.py": "3a9f5f8466e39e25251c0e1bcc17232dedebf9f69568ed8b648a23c77ea51d9b",
+        "apps/api/app/resource_schemas.py": "fe61c2f11a09fba5cfa6e44774287731cb13ad9e54e409d9dff9b9d2cf39cd41",
+        "apps/api/tests/test_resource_scheduling.py": "3e1d41001cfc149a8afa2bf3d6efdccd53cbb85752b55c679bff1eee2ed8dde4",
+        "apps/api/tests/test_acceptance_l_20261117.py": "d920b1fde7314cb3c89a91f769026655499c42eefa888d5cb3870a63d2b40f36",
+        "tests/e2e/acceptance-l-20261117.spec.ts": "bd6264941c02fd993c0683e9675e826ffe839680a5a37b89738072c81a0f8a5d"
+      }
+    },
+    "M": {
+      "decision": "accepted",
+      "apiVerified": true,
+      "browserVerified": true,
+      "reviewed": true,
+      "artifacts": {
+        "apps/api/app/models.py": "7978eccf303236528aa4e58ceeafca1d95fcc37d297da3e01a8d410d7fc65826",
+        "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
+        "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
+        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "apps/api/app/finance_models.py": "7de8810efec361a5c8f42f9b11f26fb8087efb76cf9785da5b067c540da5b6ee",
+        "apps/api/app/finance_schemas.py": "c5cb535ed71eb7e345fb9ecf975404b8693d33f8b7aa770d896983a930bca805",
+        "apps/api/app/services/finance.py": "fb1cd9e591e14fba18e06e3eda4452cd72e61649420199832a1347bd84c3187e",
+        "apps/api/app/services/finance_evidence.py": "fae1abe6eb6fdb5bc177989abd08675afb7bb99d29ffaef6dfe6e3ab1c018f4e",
+        "apps/api/app/routes/finance.py": "9ee9db821e4b0345cfe11ab81bd61f17dd0ae375efb3e12bbcea1a1d2a7f19ef",
+        "apps/web/src/components/finance/content.tsx": "f79a93e95100cbc4fb92cbc4b954c0befc59de427bfb561889a4a348f6f94c23",
+        "apps/web/src/components/finance/requests.ts": "0f6d241cf36d6a1bf38977cb6b639921cb79ae28395fc0ce5b19be05053b40ca",
+        "apps/web/src/components/finance-evidence/receipt-panel.tsx": "0ffc99b4eabcc380c1e76942f5eee69ddeb8c816d5a308699d172e9a4824d2b5",
+        "apps/web/src/components/finance-evidence/change-panel.tsx": "a4b5643402e3dc6c30e460d23b781a962038fb9ff43477947f083b3ed731613b",
+        "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
+        "apps/api/app/services/brand_common.py": "2c6d43cbfe241b207646ef344d573de1e2ff4d564c27cf473a0133f43f294ea3",
+        "scripts/isolated-platform-api.py": "104d6adaf337c972e68d6b600deb97187c192e8ea7a854496b0e66c5ff396526",
+        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/test_catalog.py": "d0c71d30f9353f531835d2f34a4132950ccc97e000afce0f3ee3c1749a4cf7ef",
+        "apps/api/tests/test_brand.py": "9d247dd325929e0c896fdbfd725008f4ddcc05ab279b49bb668b77ae112accd6",
+        "apps/api/tests/test_cooperations.py": "543c3b7071bf537f81ae79aca4d8ae2da436fd33d3502865d66838e35909296a",
+        "apps/api/tests/test_creator_production.py": "cad57f55ddc2e189af883ebd5b1400b8b5c71d42ab370237af69d3bd0d694206",
+        "apps/api/tests/test_finance.py": "826c806a461f7ce2bc119b6895209a99d99007813f1813a2ebc20f7d56e2c4a2",
+        "apps/api/tests/test_finance_evidence.py": "5fbf6cb57482f25339b029c000159fd2b69b9907471a2c5669827150bff6033b",
+        "apps/api/tests/test_acceptance_m_20261117.py": "c9aff207bdf90577890ea57e28570546773fbd42b36d40683a263b22ae61d0a7",
+        "tests/e2e/acceptance-m-20261117.spec.ts": "196436112f73f90216b5c0fb7527352508336cc2db30bfed9fd24e20976f00d0"
+      }
+    }
+  }
+}

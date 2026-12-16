@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-11-21T15:39:46.490Z",
+  "scope": "Bounded N/O/P business acceptance, not all roles/chains/security/release.",
+  "report": "docs/acceptance/2026-11-21-NOP-completion.md",
+  "packages": {
+    "N": {
+      "decision": "accepted",
+      "apiVerified": true,
+      "browserVerified": true,
+      "reviewed": true,
+      "limitations": [],
+      "artifacts": {
+        "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
+        "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
+        "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
+        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/_migration_head.py": "16829e40cef3d0d4092e321857817d402b7600bfd2a9b4d2b736d3e0f8583566",
+        "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
+        "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
+        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "apps/api/app/library_models.py": "afc1e6c917412de468d7ae61d0f0f673a29ced0c16271c771d8374a93a86a5c5",
+        "apps/api/app/services/accepted_library.py": "ff22aa8f863899eb9212c5b15dbaf10972d6f8a9e410704b0c31831975732162",
+        "apps/api/app/routes/accepted_library.py": "3b28cfb8ae4dd3c8b0ee3cc56dcdb6070724a22e452bd854a8d704d3bcb8fc1b",
+        "apps/web/src/components/accepted-library/content.tsx": "01ce8aad8a6f3d3872ae775bd9eba7419c5e9354e3b4041220e28ef6f89459a4",
+        "apps/web/src/components/accepted-library/domain.ts": "bb9ca7a205363cd7d942408f6e2c05b125c192c2ef6f63cbe82fe3e589ba1371",
+        "apps/api/tests/test_accepted_library.py": "c3cb56512d050d747b7cf21c91b89709811546f7f0a5e18efee84b5482ab8e30",
+        "apps/api/tests/test_acceptance_n_20261117.py": "4bcce6639035c0656a8ecccb1566ee74baa370bfe74955cf3fc9e0764c11b071",
+        "tests/e2e/acceptance-n-20261117.spec.ts": "9b588b0adaf6421b880b8d815745774b2ef2a8581b35ce862e0e304442fa7ac1"
+      }
+    },
+    "O": {
+      "decision": "accepted",
+      "apiVerified": true,
+      "browserVerified": true,
+      "reviewed": true,
+      "limitations": [
+        "One real host symlink test remains skipped for Windows1314; not security/release certification."
+      ],
+      "artifacts": {
+        "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
+        "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
+        "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
+        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/_migration_head.py": "16829e40cef3d0d4092e321857817d402b7600bfd2a9b4d2b736d3e0f8583566",
+        "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
+        "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
+        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "apps/api/app/messaging_models.py": "d015bc2cf75d7f416aed187f996179270f9688b2f15260f7eac2ce3a975aca37",
+        "apps/api/app/services/messaging.py": "46ffd36ad9c6d289d22c4e1e7d24c14ef53c03472c8f003fb0c667ffdd3287ed",
+        "apps/api/app/services/inbox.py": "0163790d751c971935e66f3b67a48589e68f5e3979feea27f2bd3796dd40ac06",
+        "apps/web/src/components/messaging/thread.tsx": "82f3a292381c4b59d536f00892147f6d8ceecee4b4516696209e6c1a398f24fc",
+        "apps/web/src/components/messaging/workbench.tsx": "ba23491f6452e94b58e20d172118eacabcc68e0f52a872b608e975b1a8d64307",
+        "apps/web/src/components/inbox/page.tsx": "1d6463fcec5b4d38cde147750104d46dfe59307890e5ef866984770660fb3813",
+        "apps/api/tests/test_messaging.py": "0d256e27229264385f8c2bd196904a6a384464b80b8ad3e8714f5044efef69a8",
+        "apps/api/tests/test_inbox.py": "6227b4d603fd886b670dadd125cc2d5b266fb0f4b0165cd89eaef0b299dc3d93",
+        "apps/api/tests/test_acceptance_o_20261117.py": "a0e28058ed318fd8f6dd59bc7c34c0e523084dd0593ae09bf53ac028509b663a",
+        "tests/e2e/acceptance-o-20261117.spec.ts": "8084cdcc7a8771c9fa685b73f9dda76c40ee03f0e886f821bf2682eb21a6fb1d"
+      }
+    },
+    "P": {
+      "decision": "accepted",
+      "apiVerified": true,
+      "browserVerified": true,
+      "reviewed": true,
+      "limitations": [],
+      "artifacts": {
+        "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
+        "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
+        "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
+        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/_migration_head.py": "16829e40cef3d0d4092e321857817d402b7600bfd2a9b4d2b736d3e0f8583566",
+        "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
+        "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
+        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "apps/api/app/services/reporting.py": "19f6169bf8681ae4d04716177ed9e1fafd3ceffc09a4962924eff1a4495acdd1",
+        "apps/api/app/services/platform_accounts.py": "7d0fcba845a9d49c75764ddb60ad9d6fad61a5601707cf4092c70ce2848f1810",
+        "apps/api/app/services/platform_operations.py": "dbad023904aad882eca516c04f6ad81494f22943cd7dff6a04b41620f99ee3c0",
+        "apps/api/app/services/public_governance.py": "8ef6d6bcc4f600e5350f6dcd64aa9a59b9dfc3ee4d9973a3fd399608025ffa53",
+        "apps/api/app/services/complaints.py": "6b85b998cac0e40ef4739b10663a00c3e0e8aaf08aebbef7e9abc33d8666e1e1",
+        "apps/web/src/components/reporting/page.tsx": "ae28f1a829076a23764ea7d5a05a10f43754039c82dbaac3fc75adc6551968a6",
+        "apps/api/tests/test_reporting.py": "af2530a6aa4e9ed9da1af00fbd4485e535e24d8add4e32eae28e64aaadf6d9f3",
+        "apps/api/tests/test_acceptance_p_20261117.py": "d5e5a8d292caa4fda118a09c6d92107bfa2a24dfff4b08831b454965a935de8c",
+        "tests/e2e/reporting-termination.spec.ts": "bbcc9322b6d8ee4339dde8a16e3dae75fd7fac3851329e94a7aae97f36c12b33",
+        "tests/e2e/acceptance-p-20261117.spec.ts": "caf4e40006d8a68cd9ab407b6ed77c392b583901351a2d05efc0452c4e8437df"
+      }
+    }
+  }
+}

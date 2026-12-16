@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "package": "B",
+  "scope": "runtime",
+  "decision": "accepted",
+  "verified_at": "2026-11-16T14:54:13.581Z",
+  "project": "bcp-full-stack-verify-01e4e05cac57",
+  "checks": {
+    "passed": true,
+    "coldBuild": true,
+    "apiWorkerVerified": true,
+    "browserVerified": true
+  },
+  "empty": {
+    "databaseTables": 0,
+    "redisKeys": 0,
+    "mediaFiles": 0,
+    "beforeMigrations": true
+  },
+  "artifacts": {
+    "package-lock.json": "1625549e10b3394af64d459628749ef050a3303da9cb96386510378d450c6a21",
+    "apps/api/requirements.lock": "ceb458103804dae2c2cf2ea4a4ac341d4610575355d264e527a1de2e13098f9f",
+    "apps/api/app/worker.py": "d5fde6da03b96646e198cf38f11bb09fada2016bf0fd3ae46601f2852ebc97e5",
+    "apps/api/app/worker_cli.py": "b43fdceafef7b6ad8a48de9935c2dead3869424b495b9a45eefc31e99d63d7a6",
+    "apps/api/app/services/worker_cleanup.py": "9a82f7c32e86b8cb505e4e211f93b32d708b9a8bb60aa23dd2f5200cc30d622a",
+    "apps/api/app/services/worker_runtime.py": "70485b63e477b1ad9d97ed8d099fd8552f358d6fdb005b9a177192df2b6ad621",
+    "apps/api/app/config.py": "f9e4767ae9d938b00363f4d2cd13d6ba9a5db0cd38fc153b2a7e777d359f0011",
+    "apps/api/app/main.py": "77b5ae60dc5393b642613ce83732f21315117c7ffd6562f1200229a0cceec428",
+    "apps/api/app/routes/catalog.py": "9ed84e599be55e552d7c345d2ace6264c73e0ecdb92c6de7f723889e420a8cc9",
+    "apps/api/app/services/catalog_media.py": "c5d35772e52242a39bb9b9934116399e6d5396806e22189a4424cfdd90873d5c",
+    "infra/api.Dockerfile": "dff1ce451b69cdb72177672db3d51c645058a07179cb4d6b844b48caf3049aa0",
+    "infra/web.Dockerfile": "1921cb37188c45577c65a3109569dbde979099efe5eced3ad5974a39e65c9f3c",
+    "infra/full-stack.compose.yaml": "7e7869efcda823c95061869c0a15b09408bb5a67a604705b068d51607ba090d7",
+    "infra/init-full-stack-db.sh": "101b3f557f64c67dc088b7a885237c771fe3e63386f5de99c314d358fab516c7",
+    ".dockerignore": "0c3ac98f07301086cb63d9d3d95c592f7d1dafd3ba061e3108d87de0213cb7ec",
+    "tests/infra-common.ps1": "3e65d0fd97c719f1b1a2915e0551c551faf8915842545611817515c3208f7eb5",
+    "scripts/start-full-stack.ps1": "2144e984c3d9523210cb78c96e4784c16e4c339a2655140eb17727f2e9be63fc",
+    "scripts/verify-full-stack.ps1": "2a1d73d609261484a8873e41c680dde2d36c2e0583cd70a3ea288f04312613a1",
+    "tests/e2e/full-stack-foundation.spec.ts": "c8f6fd632a941a68d5f2660d8a1d981bb5e82a2756ff6f52064c97d819796f6f"
+  }
+}

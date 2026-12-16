@@ -1,0 +1,38 @@
+name: B basic full-stack checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PLAYWRIGHT_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Locked browser test dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Bundled Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Script and safety contracts
+        shell: pwsh
+        run: ./tests/infra-contract.tests.ps1
+      - name: Cold locked build, empty migrations, API and independent worker
+        shell: pwsh
+        run: ./scripts/verify-full-stack.ps1
+      - name: Credential-free verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b-infra-evidence
+          path: |
+            .runtime/bcp-full-stack-verify-*.result.json
+            .runtime/bcp-full-stack-verify-*.empty.json
+          if-no-files-found: ignore

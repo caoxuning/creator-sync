@@ -1,0 +1,9 @@
+.page-artifact { gap:16px;min-width:0;max-width:100%; }
+.pa-heading { display:flex;flex-direction:column;gap:12px;min-width:0; }
+.pa-title { display:flex;align-items:flex-start;gap:8px;min-width:0; }
+.pa-title svg { flex:none;margin-top:2px; }
+.pa-title h3 { font-size:16px;line-height:1.5;overflow-wrap:anywhere; }
+.page-artifact .dp-preview { padding:8px 0 0; }
+.page-artifact .dp-page-title { font-size:18px;padding-bottom:16px; }
+.dp-submit-note { width:480px;max-width:100%;margin:16px 0; }
+.dp-submit-note textarea { min-height:72px; }

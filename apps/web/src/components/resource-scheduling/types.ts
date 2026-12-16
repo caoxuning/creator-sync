@@ -1,0 +1,10 @@
+import type {components} from '../../lib/generated-api';
+export type Resource=components['schemas']['ResourceOut'];
+export type TargetProject=components['schemas']['TargetProjectOut'];
+export type TargetTask=components['schemas']['TargetTaskOut'];
+export type Booking=components['schemas']['BookingOut'];
+export type Unavailability=components['schemas']['UnavailabilityOut'];
+export type Check=components['schemas']['CheckOut'];
+export type Page<T>={items:T[];total:number};
+export type Request=<T>(path:string,options?:{method?:string;body?:unknown;active?:()=>boolean})=>Promise<T>;
+export type Command={path:string;method?:string;body:Record<string,unknown>;label:string;description:string;create:boolean;validate?:()=>boolean;after:()=>void;recover?:(reason?:unknown)=>Promise<void>;blocked?:boolean;unknown?:boolean;error?:string};
