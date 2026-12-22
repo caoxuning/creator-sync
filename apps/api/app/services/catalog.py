@@ -1,4 +1,3 @@
-from uuid import UUID
 
 from sqlalchemy import exists, func, or_, select
 from sqlalchemy.exc import IntegrityError

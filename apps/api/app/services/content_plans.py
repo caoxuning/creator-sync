@@ -2,7 +2,7 @@ from sqlalchemy import delete, func, or_, select
 
 from app.content_plan_schemas import ContentPlanCalendarItem, ContentPlanItemOut, ContentPlanOut, ExecutionOut
 from app.errors import ApiError
-from app.models import Brand, BrandBrief, BrandProject, ContentPlan, ContentPlanItem, ContentPlanItemMedia, Media, Product, Sku, now
+from app.models import Brand, BrandBrief, ContentPlan, ContentPlanItem, ContentPlanItemMedia, Media, Product, Sku, now
 from app.services import catalog
 from app.services.common import access, audit, require_manager
 

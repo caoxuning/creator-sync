@@ -58,6 +58,7 @@ Approved scope: accounts, workspaces, members and invitations; all business data
 
 - `POST /auth/register` `{email,name,password}` -> User, sets session cookie (registration logs in).
 - `POST /auth/login` `{email,password}` -> User, sets cookie.
+- Credential throttling (2026-12-22): both endpoints are limited per client IP in a fixed window (defaults: login 20 / register 30 per 60s; `AUTH_LOGIN_LIMIT` / `AUTH_REGISTER_LIMIT` / `AUTH_THROTTLE_WINDOW`). Over-limit requests get `429 rate_limited` with `Retry-After` before any database or argon2 work. In-process counters for the single-process local topology; not a distributed limiter. Limiter state holds IPs only, never emails or passwords.
 - `POST /auth/logout` -> `{ok:true}`, revokes session and clears cookie.
 - `GET /auth/me` -> User; `PATCH /auth/me` `{name}` -> User. Email immutable in this module.
 - `GET /workspaces` -> `{items:Workspace[]}`.

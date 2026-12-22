@@ -18,6 +18,8 @@
 
 Windows + PowerShell 7、Node.js 24、Python 3.12、Docker Desktop Linux容器。数据库为PostgreSQL 17；不支持SQLite替代。
 
+macOS/Linux 开发另有对应的 `scripts/setup.sh`、`scripts/start.sh`、`scripts/stop.sh`（2026-12-22 新增，Windows 脚本不变）：要求本机 Python 3.12（可用 `PYTHON=/path/to/python3.12` 指定）、Node.js 24 与可用的 Docker。`apps/api/requirements.lock` 按生成平台锁定；POSIX 上锁定安装失败时 setup.sh 会从 pyproject 解析并重新生成本平台 lock，提交前需人工审阅差异。使用说明见[跨平台开发启动](docs/engineering/posix-development.md)。
+
 本地版本尚未验证邮箱归属，不包含邮件发送、找回密码、第三方登录、所有者转移及工作区删除。不要直接作为公网正式服务部署。
 
 ## 正常启动（Docker）
@@ -99,7 +101,7 @@ Docker安装曾被缺少VirtualMachinePlatform及管理员授权拦截，尚不�
 
 切换到Docker前，先运行`scripts/stop.ps1`和`scripts/stop-verification-database.ps1`释放验证服务端口，再运行正常setup/start。停止不会删除原数据；需要迁移数据时另行备份恢复，不自动合并。
 
-实际完成度、测试数量、截图和未完成项以`docs/verification.md`为准。`.env`、`.runtime`、截图及测试产物均不进入Git；没有推送任何远端仓库。
+实际完成度、测试数量、截图和未完成项以`docs/verification.md`为准。`.env`、`.runtime`、截图及测试产物均不进入Git。（2026-12-22 更正：仓库现托管于 https://github.com/caoxuning/creator-sync ；此前"没有推送任何远端仓库"为历史表述。本地验收凭据与私有夹具始终不入库。）
 
 ## 品牌内部闭环补齐（2026-10-29）
 

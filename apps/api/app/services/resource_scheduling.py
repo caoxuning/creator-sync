@@ -5,7 +5,7 @@ from sqlalchemy import delete, func, select
 
 from app import resource_schemas as s
 from app.errors import ApiError
-from app.models import Brand, BrandProject, BrandTask, Cooperation, CreatorProductionTask, Membership, User, Workspace, now
+from app.models import Brand, BrandProject, BrandTask, Cooperation, CreatorProductionTask, User, Workspace, now
 from app.resource_models import ResourceBooking, ResourceBookingItem, ResourceUnavailability, TeamResource
 from app.services.brand_common import bump, fields, pattern
 from app.services.common import access, audit, membership, require_manager

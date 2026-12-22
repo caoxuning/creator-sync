@@ -12,6 +12,7 @@ const statusMessages: Record<number, string> = {
   401: '登录已失效，请重新登录。', 403: '你没有执行此操作的权限。',
   404: '内容不存在或已无法访问。', 409: '当前状态已变化或记录已存在，请刷新后重试。',
   410: '邀请已失效，可能已过期或被撤销。', 422: '请检查填写的内容。',
+  429: '尝试次数过多，请稍等片刻再试。',
   503: '服务暂时不可用，请稍后重试。',
 };
 
@@ -138,6 +139,7 @@ const codeMessages: Record<string, string> = {
   invitation_email_mismatch: '当前账户邮箱与受邀邮箱不一致，请更换账户后重试。',
   inviter_permission_changed: '邀请人的权限已变更，此邀请无法接受，请联系工作区管理员。',
   invalid_input: '填写的内容不符合要求，请检查后重试。',
+  rate_limited: '尝试次数过多，请稍等片刻再试；连续失败会延长等待。',
   not_found: '内容不存在或已无法访问。',
   http_error: '请求未能完成，请稍后重试。',
   internal_error: '服务暂时出现异常，请稍后重试。',

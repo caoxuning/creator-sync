@@ -46,8 +46,12 @@ def login(db: Session, data: LoginInput):
     valid = verify_password(user.password_hash if user else _dummy_hash, data.password)
     if not user or not valid:
         raise ApiError(401, "invalid_credentials", "Email or password is incorrect")
+    verified_hash = user.password_hash
     user = db.scalar(select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True))
-    if not verify_password(user.password_hash, data.password):
+    # Enforce a password change committed while this login was in flight without
+    # paying for a second argon2 verification: argon2 salts each hash, so an
+    # unchanged hash string means an unchanged password.
+    if user.password_hash != verified_hash:
         raise ApiError(401, "invalid_credentials", "Email or password is incorrect")
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(data.password)

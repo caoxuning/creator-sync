@@ -1,0 +1,24 @@
+# Lint configuration introduced by the 2026-12-22 engineering upgrade (item 6).
+# Conservative baseline: correctness-focused rules only; no reformatting of the
+# existing codebase. Tighten rule selection incrementally with user approval.
+line-length = 120
+target-version = "py312"
+# build/ is a committed historical setuptools artifact snapshot, not live source.
+extend-exclude = ["build"]
+
+[lint]
+select = [
+  "F",      # pyflakes: undefined names, unused imports/variables
+  "E9",     # syntax errors
+  "B",      # bugbear: likely bugs (mutable defaults, zip strictness, ...)
+]
+ignore = [
+  "B008",   # FastAPI Depends()/File() in defaults is the framework idiom
+  "B905",   # zip(strict=) migration is a separate decision
+]
+
+[lint.per-file-ignores]
+# Tests intentionally re-import shared pytest fixtures (F811) and keep some
+# unused assignment results for readability (F841); fixture imports in __init__
+# re-exports also stay. These are established patterns, not defects to churn.
+"tests/*" = ["B011", "F811", "F401", "F841"]

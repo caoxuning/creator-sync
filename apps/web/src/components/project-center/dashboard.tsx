@@ -134,10 +134,10 @@ export function ProjectCenterDashboard({ initialData }: { initialData: ProjectCe
           <div className="pc-section-title"><div><h2>开发顺序</h2><p className="pc-muted">A—S · 原始规划工时与前置依赖</p></div><span className="pc-muted">{data.roadmap.length} 个阶段</span></div>
           <div className="pc-roadmap-layout">
             <div className="pc-roadmap" aria-label="开发阶段">{data.roadmap.map(item => <button key={item.code} data-stage={item.code} aria-pressed={stage?.code === item.code} onClick={() => chooseStage(item.code)}>
-              <span className="pc-stage-code">{item.code}</span><span className="pc-stage-title"><strong>{item.title}</strong><small>前置 {item.dependencies.join(' / ') || '无'} · {item.hours} 小时</small></span><Status value={item.status} /><ChevronRight size={14} />
+              <span className="pc-stage-code">{item.code}</span><span className="pc-stage-title"><strong>{item.title}</strong><small>前置 {item.dependencies.join(' / ') || '无'} · {item.hours === null ? '原估时见外部总规划' : `${item.hours} 小时`}</small></span><Status value={item.status} /><ChevronRight size={14} />
             </button>)}</div>
             {stage && <section ref={stageDetail} className="pc-stage-detail" aria-label="阶段详情">
-              <div className="pc-section-title"><h2>{stage.code} · {stage.title}</h2><Status value={stage.status} /></div><p className="pc-muted">原规划估时 {stage.hours} 小时</p>
+              <div className="pc-section-title"><h2>{stage.code} · {stage.title}</h2><Status value={stage.status} /></div><p className="pc-muted">{stage.hours === null ? '原始总规划不在本仓库，原估时不展示；标题取自仓库内验收文档' : `原规划估时 ${stage.hours} 小时`}</p>
               <div className="pc-dependencies"><span>前置阶段</span>{stage.dependencies.length ? stage.dependencies.map(code => <button key={code} aria-label={`前置 ${code}`} onClick={() => chooseStage(code)}>{code}<ArrowRight size={12} /></button>) : <span className="pc-muted">无</span>}</div>
               <div className="pc-covered"><h3>已有交付</h3>{bullets(stage.delivered, '尚未记录交付')}</div><div className="pc-missing"><h3>剩余缺口</h3>{bullets(stage.remaining, '未记录缺口，仍以验收证据为准')}</div>{evidence(stage.evidenceDocIds)}
             </section>}

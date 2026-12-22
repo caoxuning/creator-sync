@@ -1,0 +1,90 @@
+name: Nightly full browser regression
+on:
+  schedule:
+    - cron: '30 18 * * *'  # 02:30 Asia/Shanghai
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-random-not-a-deployment-secret
+          POSTGRES_DB: brand_content_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d brand_content_e2e"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci-only-random-not-a-deployment-secret@127.0.0.1:5432/brand_content_e2e
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:ci-only-random-not-a-deployment-secret@127.0.0.1:5432/brand_content_e2e
+      API_BASE_URL: http://127.0.0.1:9002
+      WEB_BASE_URL: http://127.0.0.1:9001
+      APP_ORIGINS: http://127.0.0.1:9001,http://localhost:9001
+      COOKIE_SECURE: 'false'
+      ENVIRONMENT: development
+      PLAYWRIGHT_CHANNEL: chromium
+      BCP_ISOLATED_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Locked dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          python -m pip install --upgrade pip
+          python -m pip install -r apps/api/requirements.lock
+          python -m pip install --no-deps -e apps/api
+          python -m pip check
+      - name: Bundled Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Migrate empty database
+        working-directory: apps/api
+        run: python -m alembic upgrade head
+      - name: Start real API and web preview
+        run: |
+          mkdir -p .runtime
+          (cd apps/api && nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 9002 --no-access-log > ../../.runtime/api-e2e.log 2>&1 &)
+          (nohup node node_modules/next/dist/bin/next dev apps/web --hostname 127.0.0.1 --port 9001 > .runtime/web-e2e.log 2>&1 &)
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:9002/health/ready >/dev/null && curl -fsS http://127.0.0.1:9001/login >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo 'Services did not become ready'; tail -50 .runtime/api-e2e.log .runtime/web-e2e.log; exit 1
+      - name: Warm dev-server lazy compilation
+        # Next dev compiles routes on first hit; a cold compile can exceed the 45s
+        # per-test timeout on the first specs touching a heavy route (observed on
+        # plans deep links). Warm the routes outside test time; this changes no
+        # business behavior and does not mask in-test loading regressions.
+        run: |
+          for path in /login /register /workspaces /design-lab /dev/project; do
+            curl -fsS -o /dev/null --max-time 120 "http://127.0.0.1:9001$path" || true
+          done
+      - name: Full browser regression
+        # Fixture-dependent specs (dev-roles, creator-dev-roles, c-demo, full-stack
+        # foundation) self-skip without their private fixtures; skips are reported
+        # as skips and never counted as passes. This job is a fresh-clone baseline,
+        # not the full acceptance workspace run.
+        run: npx --no-install playwright test
+      - name: Logs and traces on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-e2e-evidence
+          path: |
+            .runtime/api-e2e.log
+            .runtime/web-e2e.log
+            test-results/
+          if-no-files-found: ignore

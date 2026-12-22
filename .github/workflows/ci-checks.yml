@@ -1,0 +1,72 @@
+name: CI typecheck unit and real-PG tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Frontend unit tests
+        run: npm run test --workspace apps/web
+      - name: Architecture consistency (no database)
+        run: node scripts/check-architecture.mjs
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-random-not-a-deployment-secret
+          POSTGRES_DB: brand_content_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d brand_content_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:ci-only-random-not-a-deployment-secret@127.0.0.1:5432/brand_content_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Locked API dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # The committed lock is generated on Windows; Linux CI installs the same
+          # pinned set (pure-python/manylinux wheels). Fail loudly on any mismatch
+          # instead of silently resolving different versions.
+          python -m pip install -r apps/api/requirements.lock
+          python -m pip install --no-deps -e apps/api
+          python -m pip check
+      - name: Lint (correctness baseline)
+        working-directory: apps/api
+        run: |
+          python -m pip install ruff==0.17.8
+          python -m ruff check .
+      - name: Full real-PostgreSQL test suite
+        working-directory: apps/api
+        run: python -m pytest -q --junitxml=pytest-results.xml
+      - name: Test results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-pytest-results
+          path: apps/api/pytest-results.xml
+          if-no-files-found: ignore

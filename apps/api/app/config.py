@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     worker_enabled: bool = False
     redis_url: str = Field(default="redis://127.0.0.1:6379/0", repr=False)
     cleanup_interval: int = Field(default=60, ge=1, le=3600)
+    # Credential-endpoint throttling (per client IP, fixed window). Single-process
+    # limiter; see app/services/rate_limit.py. Raise limits only for controlled
+    # load tests, never to silence a real brute-force signal.
+    auth_login_limit: int = Field(default=20, ge=1, le=1000)
+    auth_register_limit: int = Field(default=30, ge=1, le=1000)
+    auth_throttle_window: int = Field(default=60, ge=1, le=3600)
     catalog_storage_dir: Path = Field(default=Path(__file__).resolve().parents[1] / ".private" / "catalog-media", repr=False)
     _finance_storage_dir: Path = PrivateAttr()
 
@@ -51,7 +57,10 @@ class Settings(BaseSettings):
 
     @property
     def redis_result_url(self) -> str:
-        return self.redis_url[:-1] + "1"
+        from urllib.parse import urlsplit, urlunsplit
+        parts = urlsplit(self.redis_url)
+        # Broker is validated to exactly DB 0; results live on DB 1.
+        return urlunsplit(parts._replace(path="/1"))
 
     @field_validator("catalog_storage_dir")
     @classmethod

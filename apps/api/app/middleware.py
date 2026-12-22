@@ -1,26 +1,78 @@
 from app.errors import error_response
+from app.services.rate_limit import FixedWindowLimiter, client_key
 
 import re
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class UploadPolicy:
+    """One upload endpoint family: pre-parser body budget + error code.
+
+    Single source of truth for CatalogUploadLimit and the multipart 400->422
+    mapping in main.http_error. Adding an upload route means adding one row
+    here; tests/test_upload_policy.py fails on drift in either direction.
+    """
+    pattern: re.Pattern
+    limit: int
+    size_code: str
+
+
+UPLOAD_POLICIES: tuple[UploadPolicy, ...] = (
+    UploadPolicy(re.compile(r"/api/v1/workspaces/[^/]+/catalog/media/?"), 11 * 1024 * 1024, "image_too_large"),
+    UploadPolicy(re.compile(r"/api/v1/workspaces/[^/]+/marketplace/uploads/?"), 11 * 1024 * 1024, "image_too_large"),
+    UploadPolicy(re.compile(r"/api/v1/workspaces/[^/]+/production/projects/[^/]+/uploads/?"), 11 * 1024 * 1024, "image_too_large"),
+    UploadPolicy(re.compile(r"/api/v1/workspaces/[^/]+/production/projects/[^/]+/tasks/[^/]+/videos/?"), 33 * 1024 * 1024, "video_too_large"),
+    UploadPolicy(re.compile(r"/api/v1/workspaces/[^/]+/finance/entries/[^/]+/settlements/[^/]+/receipts/?"), 11 * 1024 * 1024, "finance_receipt_too_large"),
+    UploadPolicy(re.compile(r"/api/v1/workspaces/[^/]+/messaging/conversations/[^/]+/files/?"), 6 * 1024 * 1024, "messaging_file_too_large"),
+)
+
+
+def match_upload(path: str) -> UploadPolicy | None:
+    for policy in UPLOAD_POLICIES:
+        if policy.pattern.fullmatch(path):
+            return policy
+    return None
+
+
+class AuthThrottle:
+    """Fixed-window per-IP throttling for /auth/login and /auth/register.
+
+    Runs before routing/database so a brute-force burst cannot spend argon2 CPU
+    or connection-pool time. Counters hold client IPs only, never credentials.
+    """
+
+    def __init__(self, app, login_limit: int, register_limit: int, window: int):
+        self.app = app
+        self.login = FixedWindowLimiter(login_limit, window)
+        self.register = FixedWindowLimiter(register_limit, window)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["method"] == "POST":
+            path = scope["path"].rstrip("/")
+            limiter = (self.login if path == "/api/v1/auth/login"
+                       else self.register if path == "/api/v1/auth/register" else None)
+            if limiter is not None:
+                retry_after = limiter.check(client_key(scope))
+                if retry_after is not None:
+                    response = error_response(429, "rate_limited", "Too many attempts; wait before retrying")
+                    response.headers["Retry-After"] = str(retry_after)
+                    return await response(scope, receive, send)
+        return await self.app(scope, receive, send)
 
 
 class CatalogUploadLimit:
-    """Buffer at most 11 MiB before any multipart parser sees the request."""
-
-    limit = 11 * 1024 * 1024
+    """Buffer at most the policy budget before any multipart parser sees the request."""
 
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        video = scope['type'] == 'http' and bool(re.fullmatch(r'/api/v1/workspaces/[^/]+/production/projects/[^/]+/tasks/[^/]+/videos/?', scope['path']))
-        if scope["type"] != "http" or scope["method"] != "POST" or not (video or re.fullmatch(r"/api/v1/workspaces/[^/]+/(catalog/media|marketplace/uploads|production/projects/[^/]+/uploads|finance/entries/[^/]+/settlements/[^/]+/receipts|messaging/conversations/[^/]+/files)/?", scope["path"])):
+        policy = match_upload(scope["path"]) if scope["type"] == "http" and scope["method"] == "POST" else None
+        if policy is None:
             return await self.app(scope, receive, send)
+        limit, size_code = policy.limit, policy.size_code
         lengths = [v for k, v in scope.get("headers", []) if k.lower() == b"content-length"]
-        messaging = '/messaging/' in scope['path']
-        limit = 6 * 1024 * 1024 if messaging else self.limit
-        size_code = 'messaging_file_too_large' if messaging else ('finance_receipt_too_large' if '/finance/entries/' in scope['path'] else 'image_too_large')
-        if video:
-            limit, size_code = 33 * 1024 * 1024, 'video_too_large'
         if lengths and (len(lengths) != 1 or not lengths[0].isdigit()):
             return await error_response(422, "invalid_input", "Request data is invalid")(scope, receive, send)
         if lengths and (len(lengths[0]) > 12 or int(lengths[0]) > limit):
@@ -73,7 +125,9 @@ class SecurityMiddleware:
 
         try:
             await self.app(scope, receive, safe_send)
-        except Exception:
+        except Exception as exc:
             # Never send exception text, request bodies, URLs or credentials to logs.
+            # The redacted correlation log carries type + raise location only.
             if not started:
-                await error_response(500, "internal_error", "An internal error occurred")(scope, receive, safe_send)
+                from app.errors import internal_error_response
+                await internal_error_response(scope.get("method", ""), exc)(scope, receive, safe_send)

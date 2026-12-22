@@ -11,22 +11,16 @@ from app.config import Settings
 from app.db import Database
 from app.dependencies import DB
 from app.errors import ApiError, error_response
-from app.middleware import CatalogUploadLimit, SecurityMiddleware
-from app.routes import auth, brand, catalog, content_plans, cooperations, creative_planning, detail_pages, invitations, marketplace, milestones, page_artifacts, production, resource_scheduling, submission_feedback, workspaces
+from app.middleware import AuthThrottle, CatalogUploadLimit, SecurityMiddleware
+from app.routes import (
+    accepted_library, auth, brand, catalog, complaints, content_plans,
+    cooperation_disputes, cooperation_terminations, cooperations, creative_planning,
+    detail_pages, finance, formal_videos, inbox, invitations, marketplace, messaging,
+    milestones, page_artifacts, platform_accounts, platform_operations, production,
+    public_governance, reporting, resource_scheduling, submission_feedback,
+    task_evidence, workspaces,
+)
 from app.schemas import ErrorOut, Ok
-from app.routes import finance
-from app.routes import accepted_library
-from app.routes import messaging
-from app.routes import inbox
-from app.routes import reporting
-from app.routes import platform_accounts
-from app.routes import platform_operations
-from app.routes import public_governance
-from app.routes import complaints
-from app.routes import task_evidence
-from app.routes import cooperation_terminations
-from app.routes import cooperation_disputes
-from app.routes import formal_videos
 
 
 def create_app(settings: Settings | None = None, database: Database | None = None):
@@ -53,6 +47,8 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
     api.state.settings = settings
     api.state.database = database
     api.add_middleware(CatalogUploadLimit)
+    api.add_middleware(AuthThrottle, login_limit=settings.auth_login_limit,
+                       register_limit=settings.auth_register_limit, window=settings.auth_throttle_window)
     api.add_middleware(SecurityMiddleware, origins=settings.origins)
 
     @api.exception_handler(ApiError)
@@ -65,8 +61,9 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
 
     @api.exception_handler(HTTPException)
     async def http_error(request, exc):
-        image_upload = request.url.path.endswith(("/catalog/media", "/marketplace/uploads")) or ("/production/projects/" in request.url.path and request.url.path.endswith("/uploads")) or ('/messaging/conversations/' in request.url.path and request.url.path.endswith('/files'))
-        if exc.status_code == 400 and request.method == "POST" and image_upload:
+        from app.middleware import match_upload
+        upload_policy = match_upload(request.url.path)
+        if exc.status_code == 400 and request.method == "POST" and upload_policy is not None:
             return error_response(422, "invalid_input", "Request data is invalid")
         return error_response(exc.status_code, "not_found" if exc.status_code == 404 else "http_error", "Request could not be processed")
 

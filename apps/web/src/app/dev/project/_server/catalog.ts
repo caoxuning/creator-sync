@@ -111,9 +111,17 @@ export async function projectData():Promise<ProjectCenterData>{
  const original=documents.find(d=>d.category==='原始总规划');
  const content=original?(await readDocument(root,original.id))?.content??'':'';
  const headings=[...content.matchAll(/^### ([A-S])\.\s*([^：\r\n]+)：(\d+)小时[^\r\n]*/gm)];
- if(headings.length!==19)throw Error('Original roadmap unavailable or changed; cannot infer stages');
- const roadmap:RoadmapItem[]=headings.map(([,code,title,hours])=>{
-  const row=definitions[code];return {code,title,hours:Number(hours),dependencies:row.dependencies,status:accepted[code]?'verified':code==='S'?'pending':'partial',delivered:row.delivered,remaining:accepted[code]?[]:code==='A'?['A设计验收记录缺失或产物已变化，请重新核查；不能据目录存在宣称放行']:row.remaining,evidenceDocIds:ids(row.sources)};
+ // The original roadmap lives outside this repository (graduation-project folder). A fresh
+ // clone must still render the stage list from documented in-repo titles; hours stay null
+ // because the original estimates are not copied into Git and must not be invented.
+ const fallbackTitles:Record<string,string>={
+  A:'业务范围与架构设计',B:'全栈工程与运行骨架',C:'账户、工作区与访问控制',D:'品牌与商品资料',E:'计划执行与正式终止',F:'公开门户与服务',G:'需求、申请邀请与报价确认',H:'项目、交付项与任务',I:'创意策划、脚本与分镜',J:'任务内详情页制作与离线导出',K:'详情页成品正式交付与版本反馈',L:'本团队资源与排期',M:'本方预算与收支基础台账',N:'已验收成果与本方复用',O:'业务会话、文件与通知',P:'经营统计、平台治理与投诉',Q:'任务资料与检索基线（RAG先导）',R:'性能、部署、容量与备份恢复',S:'论文、过程材料与学校交付',
+ };
+ const useOriginal=headings.length===19;
+ const stages:Array<[string,string,number|null]>=useOriginal?headings.map(([,code,title,hours])=>[code,title,Number(hours)]):Object.keys(definitions).sort().map(code=>[code,fallbackTitles[code],null]);
+ if(stages.length!==19)throw Error('Roadmap stage definitions incomplete; cannot infer stages');
+ const roadmap:RoadmapItem[]=stages.map(([code,title,hours])=>{
+  const row=definitions[code];return {code,title,hours,dependencies:row.dependencies,status:accepted[code]?'verified':code==='S'?'pending':'partial',delivered:row.delivered,remaining:accepted[code]?[]:code==='A'?['A设计验收记录缺失或产物已变化，请重新核查；不能据目录存在宣称放行']:row.remaining,evidenceDocIds:ids(row.sources)};
  });
  const chainNames=['品牌计划采购','创作者经营接单','团队策划制作','详情页创作返修','合作变更与费用核对','成果复用与新计划'];
  const covered=[
@@ -135,7 +143,7 @@ export async function projectData():Promise<ProjectCenterData>{
  const closureDocs=[['2026-12-19-U01-formal-closure-review','2026-12-19-U01-formal-closure-scope-decision'],['2026-12-18-U02-formal-closure-review','2026-12-18-U02-formal-closure-scope-decision'],['2026-12-19-U03-formal-closure-review','2026-12-19-U03-formal-closure-scope-decision'],['2026-12-19-U04-formal-closure-review','2026-12-19-U04-formal-closure-scope-decision'],['2026-12-19-U05-formal-closure-review','2026-12-19-U05-formal-closure-scope-decision'],['2026-12-19-U06-formal-closure-review','2026-12-19-U06-formal-closure-scope-decision']];
  const focus={
   title:'当前阶段：联调验收（RAG暂停）；U01—U06 六链范围限定正式关闭并完成收尾；B—M 复核通过；九角色关键流程范围限定交付，角色计数保持 0/4、0/4、0/1',
-  reason:'U02 于 2026-12-18、U01/U03/U04/U05/U06 于 2026-12-19 经独立复核按主控范围决策正式关闭（范围限定，非无限定全链 verified）；B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、artifacts 失配 0（GHI releaseReady 仍 false），并完成 U 收尾审计；round-129 当前源码完整 891 项 887 通过/0 失败/4 跳过（39.3 分钟），A 门禁已按当前源码重新校验；九角色关键流程已范围限定交付但非角色完成，完整容器栈已通过离线基础镜像冷构建复验（Docker Hub 本身仍不可达），NOP 旧限制文字与生产部署等遗留保留；当前阶段转入联调验收（RAG暂停），首批 P0 X-01 10 项 + B1 4 项共 14 项通过。',
+  reason:'U02 于 2026-12-18、U01/U03/U04/U05/U06 于 2026-12-19 经独立复核按主控范围决策正式关闭（范围限定，非无限定全链 verified）；B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、artifacts 失配 0（GHI releaseReady 仍 false），并完成 U 收尾审计；round-129 当前源码完整 891 项 887 通过/0 失败/4 跳过（39.3 分钟），A 门禁已按当前源码重新校验；九角色关键流程已范围限定交付但非角色完成，完整容器栈已通过离线基础镜像冷构建复验（Docker Hub 本身仍不可达），NOP 旧限制文字与生产部署等遗留保留；当前阶段转入联调验收（RAG暂停），首批 P0 X-01 10 项 + B1 4 项共 14 项通过。'+(useOriginal?'':'原始总规划不在本仓库（外部毕业设计目录），阶段标题取自仓库内验收文档，原规划估时不展示、不虚构；放回原文件后自动恢复原标题与估时。'),
   steps:['U01—U06 均为“范围限定正式整链关闭”：各链“范围边界与未宣称”保留未宣称事项与遗留项，不把模块/后端/组件等价证据写成同链真实页面覆盖。','九角色关键流程范围限定交付（非角色完成）：品牌端 0/4、创作者端 0/4、平台管理端 0/1；U01—U06 收尾审计完成，完整目标矩阵、角色级失败/并发/重放、完整转换矩阵与跨链权限失效仍待补。','当前源码 round-129 完整 891 项全量 887 通过/0 失败/4 跳过（39.3 分钟）；A 门禁已按当前源码重新校验；完整容器栈已完成当前源码冷构建复验：从可达镜像源导入官方 python:3.12-slim-bookworm 后以 -SkipPull 通过（passed=true、coldBuild=true、Worker 与真实浏览器通过，round-126）；Docker Hub 本身仍不可达，不宣称部署恢复或生产发布。','B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、required artifacts 失配 0（B/C/DEF/GHI/LM 兼容重签，J/K 0 失配保留）；GHI H 历史失配已关闭但 releaseReady 仍为 false；O 宿主符号链接 1 项跳过、平台管理员首次公共授权未完成等 NOP/平台遗留项保留。','联调验收首批 P0 已通过：X-01 跨链权限失效 10 项 + B1 团队角色转换/项目深链 4 项，共 14 项真实页面 + 真实 API/PG；下一步 U03-S05、U06 真实页面拒绝/取消/归档/政策与剩余角色组合。','RAG（Q）继续暂停；当前阶段为联调验收，按 U 链与九角色 backlog 分批执行；不宣称九角色完成、无限定全链 verified 或生产部署。'],
  };
  return {updatedAt:new Date().toISOString(),documents,roadmap,

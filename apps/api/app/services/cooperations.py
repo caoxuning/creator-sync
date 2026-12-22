@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import cooperation_schemas as s
 from app.errors import ApiError
-from app.models import Brand, BrandBrief, BrandBriefMedia, BrandPartner, BrandProject, BrandProposal, Cooperation, CooperationEvent, CooperationMedia, CooperationQuote, CreatorProfile, Media, Workspace, now
+from app.models import BrandBrief, BrandBriefMedia, BrandPartner, BrandProject, BrandProposal, Cooperation, CooperationEvent, CooperationMedia, CooperationQuote, CreatorProfile, Media, Workspace, now
 from app.services import catalog
 from app.services.brand_common import active_brand, bump, fields, find
 from app.services.common import access, audit, require_manager
