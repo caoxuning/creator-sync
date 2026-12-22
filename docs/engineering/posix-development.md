@@ -11,7 +11,7 @@
 ## 使用
 
 ```bash
-./scripts/setup.sh   # 依赖 + 随机本地口令 .env + PostgreSQL 容器 + 迁移
+./scripts/setup.sh   # 依赖 + 随机本地口令 + PostgreSQL 容器 + 迁移
 ./scripts/start.sh   # 本机 API/Web 开发进程，端口被占用时顺延
 ./scripts/stop.sh    # 只停止记录的 API/Web 进程；容器与数据卷保留
 ```

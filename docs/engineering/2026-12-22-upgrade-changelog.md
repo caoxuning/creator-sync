@@ -41,7 +41,7 @@
 
 **改动**：
 
-- 新增 `scripts/common.sh`、`scripts/setup.sh`、`scripts/start.sh`、`scripts/stop.sh`：与 PS1 等价的 POSIX 开发路径（随机口令 {{PASSWORD_ftrvprxz}}、0600 `.env`、本机绑定、端口顺延、只停记录进程、保留数据卷、无 Docker 明确报错不替代数据库）。进程记录独立为 `.runtime/processes-posix.json`，与 Windows `processes.json` 互不干扰。**未修改任何现有 .ps1**。
+- 新增 `scripts/common.sh`、`scripts/setup.sh`、`scripts/start.sh`、`scripts/stop.sh`：与 PS1 等价的 POSIX 开发路径（随机本地口令、0600 `.env`、本机绑定、端口顺延、只停记录进程、保留数据卷、无 Docker 明确报错不替代数据库）。进程记录独立为 `.runtime/processes-posix.json`，与 Windows `processes.json` 互不干扰。**未修改任何现有 .ps1**。
 - `apps/api/scripts/lock_dependencies.py`：lock 头部平台名改为 `platform.system()` 实际值（原硬编码 "Windows"，在 Linux 重新生成时会写出错误的平台标注）。
 - `README.md` 环境节：补 POSIX 路径一段。
 - 新增 `docs/engineering/posix-development.md`：使用说明与差异如实登记（PID 管理弱于 Windows 指纹校验；`-VerificationDatabase` 与完整栈 B 脚本无 POSIX 版）。
