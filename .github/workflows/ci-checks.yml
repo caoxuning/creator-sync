@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   web-checks:
     runs-on: ubuntu-latest
@@ -25,7 +28,9 @@ jobs:
         run: node scripts/check-architecture.mjs
   api-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The full real-PG suite exceeded 90 minutes on a 2-core hosted runner
+    # (run #1 cancelled at the job timeout); 180 gives headroom for a green run.
+    timeout-minutes: 180
     services:
       postgres:
         image: postgres:17
