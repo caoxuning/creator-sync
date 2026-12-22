@@ -1,5 +1,12 @@
 # 验证记录
 
+## 2026-12-22 macOS Docker POSIX 启动链路复验与 init-db 权限修复
+
+- 环境：macOS 26.7.3 arm64、Python 3.12.16、Node 24.24.0/npm 11.21.3、Docker Desktop 4.103.0（Engine 29.10.2 Linux/arm64）、PostgreSQL 17.12；证据目录 `.runtime/macos-verify-2026-12-22/`。
+- 首次 `setup.sh` 在 PostgreSQL 容器等待健康阶段失败：`init-db.sh` 的 `0600` 工作副本在 Docker Desktop bind mount 中为 root 所有 `0600`，`postgres` 用户无法读取/执行，日志报 `bad interpreter: Permission denied` 与 `role "bcp" does not exist`。先新增失败回归测试，再将 `infra/init-db.sh` 模式修为 `0755`（Git `100644 → 100755`）；`apps/api/tests/test_container_layout.py` 由 1 failed / 1 passed 变为 2 passed，并在全新一次性 PG17 容器中验证 `bcp` 角色、数据库与登录均成功。
+- 未删除本次新建失败卷；对其执行修正后的初始化脚本补齐角色/数据库后复跑：`setup.sh` 退出 0，lock 无回退且零 diff、`npm ci` 358 包、PostgreSQL healthy、Alembic `0034_cooperation_disputes (head)`；`start.sh` 退出 0，`/health/ready=200`、`/login=200` 且浏览器实际显示登录页；`stop.sh` 退出 0，API/Web PID 与 HTTP 均停止，数据库容器与数据卷保留。
+- 本次只运行定向回归与完整启动链路，未重跑后端全量/前端全量/Playwright 全量；`requirements.lock`、角色计数（品牌端 0/4、创作者端 0/4、平台管理端 0/1）、既有 .ps1 和验收门禁 JSON 均未改。
+
 ## 2026-12-22 RAG暂停，进入联调验收；首批 P0 通过（X-01 10 项 + B1 4 项）
 
 - **阶段切换**：用户要求 RAG（Q）暂时不做，先进入联调验收。当前基线 round-129 完整 891 项 887 通过/0 失败/4 跳过；U01—U06 范围限定关闭、B—M 全部复核通过、完整栈 c597 通过；角色计数保持 0/4、0/4、0/1。阶段入口 `docs/acceptance/2026-12-22-integration-acceptance-kickoff.md`，缺口清单 `docs/acceptance/2026-12-22-U01-U06-integration-backlog.md`、`docs/acceptance/2026-12-22-nine-role-integration-backlog.md`。

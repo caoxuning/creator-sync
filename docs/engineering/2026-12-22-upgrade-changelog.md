@@ -56,6 +56,8 @@
 
 **边界**：Docker 容器启动、Alembic 迁移到容器 PG17、浏览器预览未在沙箱执行（无 Docker）；需用户在带 Docker 的 macOS/Linux 机器复验。setup.sh 的平台回退分支（lock 安装失败→重新生成 lock）本轮未被真实触发，仅代码审阅。`.env` 为沙箱运行产物，已被 .gitignore 忽略，不入库。
 
+**macOS 复验（2026-12-22，用户机器）**：环境为 macOS 26.7.3 arm64、Python 3.12.16、Node 24.24.0/npm 11.21.3、Docker Desktop 4.103.0（Engine 29.10.2 Linux/arm64）、PostgreSQL 17.12。首次 `./scripts/setup.sh` 在 `docker compose up -d --wait db` 报告 `container brand-content-platform-db-1 is unhealthy`，未进入迁移；`docker logs` 显示 `/docker-entrypoint-initdb.d/10-init-bcp.sh: /usr/bin/env: bad interpreter: Permission denied`，随后 `FATAL: role "bcp" does not exist`。根因为 `infra/init-db.sh` 在 Git 中为 `100644`、本次 macOS 工作副本又是 `0600`，容器内呈 root 所有 `0600`，`postgres` 用户无法读取/执行初始化脚本。按 TDD 先新增 POSIX 权限回归测试 `apps/api/tests/test_container_layout.py::test_posix_db_init_script_is_readable_and_executable_by_container_postgres`（修复前 1 failed / 1 passed），再把脚本模式改为 `0755`（Git `100644 → 100755`，修复后 2 passed）；另用全新一次性 PostgreSQL 17 容器实测初始化后 `bcp` 角色、`bcp` 数据库及 `bcp|bcp` 登录均成功。为避免删除本次新建的数据卷，未执行 `docker compose down -v`，而是对本次失败新建卷执行修正后的初始化脚本补齐角色/数据库后重跑：`setup.sh` 退出 0，pip 直接使用 lock（未回退、`requirements.lock` 零 diff）、`npm ci` 358 包、`postgres:17` 容器 healthy、Alembic `0034_cooperation_disputes (head)`；`start.sh` 退出 0，`/health/ready=200`（`{"ok":true}`）、`/login=200`（标题“品牌内容工作台”，浏览器可见登录页，截图 `.runtime/macos-verify-2026-12-22/login-page.png`）；`stop.sh` 退出 0，记录的两个 PID 已停止、`curl` 均为 `000`，数据库容器与数据卷保留。执行工具会在普通非交互命令结束后回收后台子进程，因此实时端点检查使用持久 PTY 保持 `start.sh` 所记录的进程，随后由 `stop.sh` 正常停止。Docker 段缺口关闭；首次失败与修复过程保留在上文，不计作首次即通过。
+
 ## 2. 登录/注册限流与登录双重 argon2 校验修复（TDD）
 
 **动机**：`/auth/login`、`/auth/register` 无任何速率限制——argon2（64MB 内存/次）使登录既是暴力破解入口也是廉价 CPU/内存 DoS 入口；且 `accounts.login` 在 dummy-hash 抗时序校验后、行锁重读内又做一次完整 argon2 verify，每次登录成本翻倍。

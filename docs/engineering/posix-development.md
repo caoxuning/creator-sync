@@ -27,4 +27,4 @@
 
 ## 本轮实际验证边界
 
-见[工程升级变更记录](2026-12-22-upgrade-changelog.md)第 1 节：语法检查、Python/端口探测、setup.sh 走到 Docker 边界的行为、stop.sh 进程生命周期已在 Linux 沙箱实测；**Docker 容器启动、迁移与浏览器预览未在沙箱执行**（无 Docker），需在有 Docker 的 macOS/Linux 机器复验后才有资格宣称完整启动通过。
+见[工程升级变更记录](2026-12-22-upgrade-changelog.md)第 1 节：Linux 沙箱已完成语法、Python/端口探测及无 Docker 边界验证；2026-12-22 又在 macOS arm64 + Docker Desktop + PostgreSQL 17 上完成 `setup.sh → start.sh → /health/ready 与 /login → stop.sh` 全链路复验。复验首次暴露 `infra/init-db.sh` 的 `0600` 工作副本在容器内不可读的问题，已通过 POSIX 权限回归测试和 Git `0755` 模式修复；初始化脚本、Alembic 至 `0034`、API/Web 200、浏览器登录页和停止后不再连通均已实测。Windows 生成的 `requirements.lock` 在这台 macOS 上也直接安装成功，平台回退分支仍未被真实触发。
