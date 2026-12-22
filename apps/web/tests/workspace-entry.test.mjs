@@ -66,9 +66,10 @@ test('creator role homes expose authorized production pages without brand catalo
     const space = {...creator,role};
     const home = `/app/${creator.id}/${role==='member'?'work':'overview'}`;
     assert.equal(workspaceHome(space), home);
-    for (const section of ['catalog','briefs','assets','partners','plans','audit']) {
+    for (const section of ['catalog','briefs','assets','partners','plans']) {
       assert.equal(loginDestination([space],`/app/${creator.id}/${section}`), home);
     }
+    assert.equal(loginDestination([space],`/app/${creator.id}/audit`), ['owner','admin'].includes(role) ? `/app/${creator.id}/audit` : home);
     for (const section of ['profile','members','settings','projects','projects/44444444-4444-4444-8444-444444444444','cooperations/list','cooperations/44444444-4444-4444-8444-444444444444']) {
       const next = `/app/${creator.id}/${section}?from=overview`;
       assert.equal(loginDestination([space],next), next);
@@ -98,9 +99,10 @@ test('workspace switching drops resource ids and never routes creators to brand 
   for (const role of ['owner','admin','member','viewer']) {
     const space = {...creator,role};
     const home = workspaceHome(space);
-    for (const section of ['catalog','briefs/old','projects/old','assets','partners','plans','audit','overview','work']) {
+    for (const section of ['catalog','briefs/old','projects/old','assets','partners','plans','overview','work']) {
       assert.equal(workspaceSwitchDestination(space,`/app/${a.id}/${section}`),home);
     }
+    assert.equal(workspaceSwitchDestination(space,`/app/${a.id}/audit`), ['owner','admin'].includes(role) ? `/app/${creator.id}/audit` : home);
     assert.equal(workspaceSwitchDestination(space,`/app/${a.id}/cooperations/old?offset=24`),`/app/${creator.id}/cooperations/list`);
     assert.equal(workspaceSwitchDestination(space,`/app/${a.id}/members`),`/app/${creator.id}/members`);
     assert.equal(workspaceSwitchDestination(space,`/app/${a.id}/settings`),`/app/${creator.id}/settings`);

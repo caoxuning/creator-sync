@@ -543,30 +543,29 @@ def test_brand_roles_cannot_submit_private_page(client, page, register, role):
     assert send(client, dict(c, page=c['page'].replace(c['cw'], c['bw'])), vid, data).status_code in {403, 404}
 
 
-def test_migration_0016_empty_and_old_image_roundtrip_and_loss_refusal(client, page, database):
-    from alembic import command as migration
+def test_migration_0016_revision_body_empty_old_image_and_loss_refusal(client, page, database):
+    from _migration_head import current_head, run_revision
     from sqlalchemy import inspect
-    from test_multi_cooperation import migration_config
     from test_creator_production import save as image_save, send as image_send
     c = page
-    for has_old in (False, True):
-        if has_old:
-            t = ok(client.get(c['p']))['tasks'][0]
-            t = ok(image_send(client, c, ok(image_save(client, c, t, [ok(picture(client, c), 201)], 1))))
-            assert t['submissions'][0]['artifact'] is None
-        with database.engine.begin() as conn:
-            migration.downgrade(migration_config(conn), '0015_detail_pages')
-            assert 'page_artifacts' not in inspect(conn).get_table_names()
-            migration.upgrade(migration_config(conn), 'head')
-            from _migration_head import current_head
-            assert conn.scalar(text('SELECT version_num FROM alembic_version')) == current_head()
-        if has_old:
-            ok(review(client, c, t, 'changes_requested', 'Use a page'))
+    with database.engine.begin() as conn:
+        run_revision(conn, '0016_page_artifacts', 'downgrade')
+        assert 'page_artifacts' not in inspect(conn).get_table_names()
+        run_revision(conn, '0016_page_artifacts', 'upgrade')
+        assert conn.scalar(text('SELECT version_num FROM alembic_version')) == current_head()
+    t = ok(client.get(c['p']))['tasks'][0]
+    t = ok(image_send(client, c, ok(image_save(client, c, t, [ok(picture(client, c), 201)], 1))))
+    assert t['submissions'][0]['artifact'] is None
+    with database.engine.begin() as conn:
+        run_revision(conn, '0016_page_artifacts', 'downgrade')
+        assert 'page_artifacts' not in inspect(conn).get_table_names()
+        run_revision(conn, '0016_page_artifacts', 'upgrade')
+        assert conn.scalar(text('SELECT version_num FROM alembic_version')) == current_head()
+    ok(review(client, c, t, 'changes_requested', 'Use a page'))
     t = ok(send(client, c, prepared(client, c)))
     with database.engine.begin() as conn:
         with pytest.raises(RuntimeError, match='Page artifact data exists'), conn.begin_nested():
-            migration.downgrade(migration_config(conn), '0015_detail_pages')
-        from _migration_head import current_head
+            run_revision(conn, '0016_page_artifacts', 'downgrade')
         assert conn.scalar(text('SELECT version_num FROM alembic_version')) == current_head()
     assert client.get(bases(c, t)[0] + '/export/zip').status_code == 200
 

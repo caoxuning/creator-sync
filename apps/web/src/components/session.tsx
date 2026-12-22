@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -26,30 +27,37 @@ const SessionContext = createContext<Session | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setSessionUser] = useState<User | null>(null);
   const [signedOut, setSignedOut] = useState(false);
-  const setUser = useCallback((value: User | null) => {
-    setSignedOut(value === null);
-    setSessionUser(value);
-  }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const explicitlySignedOut = useRef(false);
+  const authCheck = useRef(0);
+  const setUser = useCallback((value: User | null) => {
+    explicitlySignedOut.current = value === null;
+    authCheck.current += 1;
+    setSignedOut(value === null);
+    setLoading(false);
+    setSessionUser(value);
+  }, []);
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     const controller = new AbortController();
+    const check = ++authCheck.current;
     setLoading(true);
     setError(null);
     api<User>("/auth/me", { signal: controller.signal }).then(
       (value) => {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && check === authCheck.current) {
+          explicitlySignedOut.current = false;
           setSessionUser(value);
           setSignedOut(false);
           setLoading(false);
         }
       },
       (reason) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || check !== authCheck.current) return;
         setSessionUser(null);
-        setSignedOut(false);
+        setSignedOut(explicitlySignedOut.current);
         if (!(reason instanceof ApiError && reason.status === 401))
           setError(errorMessage(reason));
         setLoading(false);
@@ -59,6 +67,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [version]);
   useEffect(() => {
     const expire = () => {
+      if (explicitlySignedOut.current) return;
+      authCheck.current += 1;
       setSessionUser(null);
       setSignedOut(false);
       setLoading(false);

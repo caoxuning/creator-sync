@@ -3,15 +3,15 @@
   "package": "C",
   "scope": "accounts",
   "decision": "accepted",
-  "verified_at": "2026-11-17T00:28:23.164Z",
+  "verified_at": "2026-12-21T13:32:23.845Z",
   "policy": "team-shared-2026-10-28",
   "core": {
     "stage": "passed",
     "browserVerified": true,
-    "checkedUtc": "2026-11-17T00:00:32.3719605Z",
+    "checkedUtc": "2026-12-21T13:31:22Z",
     "apiTests": 157,
     "package": "C",
-    "run": "c-package-verify-4fd11c509098",
+    "run": "c-package-compat-20261221T1331Z",
     "passed": true,
     "apiVerified": true,
     "nodeVerified": true,
@@ -21,7 +21,7 @@
   "productionVerified": true,
   "productionScope": "development-route-guards-only",
   "artifacts": {
-    "apps/api/app/models.py": "7978eccf303236528aa4e58ceeafca1d95fcc37d297da3e01a8d410d7fc65826",
+    "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
     "apps/api/app/schemas.py": "346cb01204764c4bed7fff537fbbc3f8c450e57c1a7045ef658f275e69db7251",
     "apps/api/app/policies.py": "13104aa3551a4b771620592545a7fdd0ce595de735ce731c143fa1333c3e0f2f",
     "apps/api/app/security.py": "4507296bc39a4cd08d87eec386e172377c3f975cfe62179595eb940d601e2324",
@@ -39,7 +39,7 @@
     "apps/web/src/components/ui.tsx": "1cdd2149a7cb7e592bacdcd5ce26b57c365d2150ec401896815c1cb2affae9ec",
     "apps/web/src/lib/domain.ts": "d5df0999ccf0f984ffd9a04ca19e2ea8e4b09eabec7ba800c27aece18373d233",
     "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
-    "apps/web/src/lib/generated-api.d.ts": "9fa7469fec15c6000ba137b0e78467dd7b2f5b17fba1cfb8ffe4fed05bd74ae8",
+    "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
     "scripts/verify-c-package.ps1": "575d88067e965a68b3c9fdce15b5dcb92fe4c5ad70e07018789b7141ad9a3e23",
     "tests/e2e/invitation-decline.spec.ts": "63a794be0ea6bcf861a606b06aac6f06232e7222c97897128b3d6cb8d928520f",
     "scripts/start-c-demo.ps1": "e44eae78b8707eac1888876b31c42064e7ab2265533ba815c179148850b247e9",
@@ -56,5 +56,44 @@
     "apps/web/src/app/dev/c-accounts/selector.css": "69ae262263d52b9e6f136e7e2e12f98f4f7b6cd5aaef3f07bf9bb493e4c90bd1",
     "apps/web/tests/c-accounts.test.mjs": "fad01f613e0342e3e2b0568a5bdc8c04a64e1ee06b08bb674a809abee0437c33",
     "tests/e2e/c-demo-accounts.spec.ts": "bc9d4ba7b74c89bfbc419e8a4447c8adb18b62aba58cb8831ecfc34f428cc6a7"
+  },
+  "previous_verified_at": "2026-11-17T00:28:23.164Z",
+  "compatibility_recheck": {
+    "report": "docs/acceptance/2026-12-21-C-account-review.md",
+    "date_utc": "2026-12-21T13:32:23Z",
+    "summary": "Required-artifact drift was limited to shared apps/api/app/models.py and apps/web/src/lib/generated-api.d.ts; C-specific routes, services, policies, migration 0027, required C test artifacts, web components, demo scripts and production guards were unchanged. Current-source C package checks were rerun directly (157 PostgreSQL API tests, 96 Node tests, 6 real-browser tests; 0 skipped) after the canonical verify-c-package.ps1 rejected WebUrl port 3000 and executed no tests. Compatibility re-sign only; not new C scope, role completion or release acceptance. demoVerified and productionVerified are retained from original evidence and were not re-executed in this round.",
+    "updated_artifacts": [
+      "apps/api/app/models.py",
+      "apps/web/src/lib/generated-api.d.ts"
+    ],
+    "previous_core": {
+      "run": "c-package-verify-4fd11c509098",
+      "checkedUtc": "2026-11-17T00:00:32.3719605Z",
+      "apiTests": 157,
+      "apiSkipped": 0
+    },
+    "evidence": {
+      "api": {
+        "tests": 157,
+        "skipped": 0,
+        "passed": true,
+        "log": ".runtime/long-task/round-128/c-package-api.log",
+        "junit": ".runtime/long-task/round-128/c-package-api.xml"
+      },
+      "node": {
+        "tests": 96,
+        "skipped": 0,
+        "passed": true,
+        "log": ".runtime/long-task/round-128/c-package-node.log"
+      },
+      "browser": {
+        "tests": 6,
+        "skipped": 0,
+        "passed": true,
+        "log": ".runtime/long-task/round-128/c-package-browser.log"
+      },
+      "run_result": ".runtime/long-task/round-128/c-package-verify-result.json",
+      "canonical_script_attempt": ".runtime/long-task/round-128/c-package-verify.log"
+    }
   }
 }

@@ -1,6 +1,6 @@
 # 决定与旧方案差异索引
 
-核对日期：2026-11-11，11月16—17日按实际实现与验收维护。本文件记录既有批准、实现差异和待交付，不新增可见性、终止、支付或模型政策。CHG 编号是稳定差异标识，不是本轮用户批准新功能的凭证。A设计产物可记录尚未实现范围，不要求在A提前实现B–Q，也不能删减原范围以宣称设计完成。
+核对日期：2026-11-11，11月16—17日按实际实现与验收维护，12月17日按 G/K 实现与专项验收维护。本文件记录既有批准、实现差异和待交付，不新增可见性、终止、支付或模型政策。CHG 编号是稳定差异标识，不是本轮用户批准新功能的凭证。A设计产物可记录尚未实现范围，不要求在A提前实现B–Q，也不能删减原范围以宣称设计完成。
 
 ## 来源与时间
 
@@ -23,13 +23,13 @@
 | CHG-04 pgvector与图像索引 | 原Q及旧 `07-offline-indexing.puml`、`08-online-rag.puml` 设计视觉编码、vector/halfvec、版本索引和来源授权。 | PostgreSQL业务库已使用；pgvector向量索引、真实图像编码、离线图文解析管线尚未实现。旧候选2048维/模型名称不是当前已冻结配置或已安装组件。 | S00-14 planned；Q资源/模型/索引版本须实际先导后冻结，不在A训练/调用模型。证据 `apps/api/app/services/task_evidence.py`、`docs/开发顺序与联调放行.md`。 |
 | CHG-05 Q1基线与完整RAG | 原Q与旧 `08-online-rag.puml` 还包括条件覆盖、近重复控制、生成、引用、多轮显式状态及六配置评估。 | 2026-11-10 Q1只有允许任务资料、文本/文件名词项检索、来源指纹与冲突检查；图片候选依文件名，不编码像素。不包含视觉RAG、模型生成或已完成实验。 | D05-08 implemented（仅限定检索）；S00-15 planned（生成与人工采用）。U04人工编辑/导出独立可用；未来模型失败人工继续是后续要求，不捏造已执行模型失败测试。证据 `apps/api/app/services/task_evidence.py::get`、`apps/api/tests/test_task_evidence.py`、`docs/开发顺序与联调放行.md`。暂停新增Q，先核基础链。 |
 | CHG-06 财务业务台账与真实支付 | 原D08/M为预算/应收应付/部分收付/凭据，不接银行托管；旧 `17-system-functions-report.puml` 的费用核对标简化，真实支付清分为预留。 | 当前已有本方预算、费用、固定精度收付登记、凭据和变更关联。登记收款不代表银行到账；没有自动转账、托管、税务总账。旧“费用尚未实现”的历史文字不再代表最新模块事实。 | D08-01–D08-06；U05。证据 `apps/api/app/services/finance.py`、`apps/api/app/services/finance_evidence.py`、`docs/功能说明.md` 第32/33节；整链和私账隔离仍需核验，不以模块已实现关闭整链。 |
-| CHG-07 视频边界 | 原K明确视频时间点反馈，Q范围含按业务需要抽帧/播放；旧 `17-system-functions-report.puml` 将视频脚本与时间点反馈列简化。 | 内容计划可记录video，脚本/分镜可写视频策划；现有制作与批注重点为图片/详情页。不能据video字段或图片区域坐标宣称视频上传播放、时间点反馈、抽帧或专业剪辑完成。 | D04-16 planned；U03/U04。证据 `docs/开发顺序与联调放行.md`、`docs/角色权限与进度.md`、`apps/api/app/services/submission_feedback.py`。保留K缺口，不擅自缩小为只做图片；专业剪辑不是计划承诺。 |
-| CHG-08 正式取消与争议 | 原K含取消和争议记录；旧 `06d-change-states.puml` 提到取消与变更并发；旧功能图仅简化争议，不是自动仲裁。 | 11月11日正式终止缺口已于11月16日E补齐：对活跃未完成且数量核对的订单，双方当前管理者双签，保留已验收和历史分配，仅释放未履行量；有待审/变更/活动排期先处理。邀请revoke仍仅确认前撤销。公开投诉不等于私有履约争议；不自动退款、重聘、重开归档单。 | D04-14、D02-06 implemented；D04-15仍planned，U01/U05整链仍partial。证据 `apps/api/app/services/cooperation_terminations.py`、`docs/acceptance/2026-11-16-DEF-completion.md`。E补齐必要取消路径，不冲销K视频/争议或L/M验收。 |
+| CHG-07 视频边界 | 原K明确视频时间点反馈，Q范围含按业务需要抽帧/播放；旧 `17-system-functions-report.puml` 将视频脚本与时间点反馈列简化。 | 内容计划可记录video，脚本/分镜可写视频策划；专业剪辑、抽帧和完整音视频语义理解仍不在当前实现范围。K 专项另实现独立视频上传、正式版本关联、鉴权播放/Range、毫秒时间点批注和真实解码限制。录制视频字段或图片区域批注仍不能替代正式版本视频反馈。 | D04-16 implemented；U03/U04整链仍partial。证据 `apps/api/app/services/formal_videos.py`、`apps/api/app/services/submission_feedback.py`、`tests/e2e/formal-video.spec.ts`。不提供专业剪辑/转码，不擅自缩小原视频反馈范围。 |
+| CHG-08 正式取消与争议 | 原K含取消和争议记录；旧 `06d-change-states.puml` 提到取消与变更并发；旧功能图仅简化争议，不是自动仲裁。 | 11月11日正式终止缺口已于11月16日E补齐：对活跃未完成且数量核对的订单，双方当前管理者双签，保留已验收和历史分配，仅释放未履行量；有待审/变更/活动排期先处理。合作争议已由 K 专项实现双方管理者记录、追加历史、未解决阻止新归档和处理结果留痕；不提供自动仲裁、自动退款、重聘或重开归档单。邀请revoke仍仅确认前撤销。 | D04-14、D02-06、D04-15 implemented；U01/U05整链仍partial。证据 `apps/api/app/services/cooperation_terminations.py`、`apps/api/app/services/cooperation_disputes.py`、`tests/e2e/cooperation-disputes.spec.ts`。 |
 | CHG-09 两条获客采购入口 | 原A/F/G要求公开需求与服务套餐两入口；旧需求发现主干未完整包含八域扩展。 | 2026-11-01明确授权本地公开快照：A为套餐选项→私有咨询→定制需求/邀请；B为公开需求→申请/筛选→邀请。两者均复用cooperations与报价确认，再生成独立BrandProject，套餐标价不是自动成交。独立公开图片不复用私有资料授权。 | D03-01–06、D04-03–05；U01/U02。证据 `docs/superpowers/specs/2026-11-01-marketplace-design.md`、`apps/api/app/services/marketplace.py`、`tests/e2e/acceptance-af.spec.ts`。不得因入口子链已有实证宣称全部F完成。 |
 | CHG-10 八域、19工作包与实现模块 | 原规划第2节是8业务域，第5节是A–S共19工作包；旧 `04-module-boundaries.puml`、`17-system-functions-report.puml` 的9类功能框不是后来八域ID。 | 当前追踪保持D01品牌与商品、D02内容计划、D03服务与供需、D04合作与项目、D05策划与制作、D06资源与排期、D07成果资产、D08预算与费用，另S00支撑。现有catalog/marketplace/finance等众多实现模块不改变原编号。“当前19项”指工作包口径，不得混称19个原业务域或19项全完成。 | 全78功能；A–S仍19包，详见 `docs/architecture/01-scope-trace.md` 和 `apps/web/src/app/dev/project/_server/catalog.ts` 原规划19标题检查。图中职责分组须对齐原八域，不能把预算并到资源域或消息平台塞入D08。 |
 | CHG-11 总体项目、单笔单与同路由投影 | 原A/H区分项目、合作单、交付项、任务；旧 `05-core-er.puml` 是拟定ER，不是当前表字典。 | 现行engagements聚合多需求/多单；cooperations为邀请报价上下文，confirmed后对应brand_projects单笔履约。双方共用 `/app/[workspaceId]/projects/[projectId]`，但workspace.kind决定品牌/创作组件与API授权投影。 | D04-01/05/07/09/13；词汇详见追踪文档。证据 `apps/api/app/services/engagements.py::projection`、`apps/api/app/models.py`、`apps/web/src/components/creator-production/boundary.tsx::WorkspaceProjectDetail`。不得虚构/creator/projects新路由或把旧图实体名直接当现有表名。 |
 | CHG-12 公共展示与成员拒绝缺项 | 原C要求成员接受/拒绝；原F要求公开品牌、完整创作者展示、独立服务分类。 | 11月11日缺项已于16日补齐：成员decline独立于合作respond；public_profiles显式草稿/发布快照与service_categories独立分类，不复制私有档案。 | S00-04、D03-07/08/09 implemented；分别见 `docs/acceptance/2026-11-16-C-completion.md`、`docs/acceptance/2026-11-16-DEF-completion.md`。原public平台管理员仍未自动授权。 |
-| CHG-13 代码、模块、链与角色验收 | 原A/R区分设计、代码、模块、整链与角色；11月16—17日按顺序推进B—I。 | implemented仅指限定操作；六链仍partial，九角色0/4、0/4、0/1不变。B冷栈、C账户、D/E/F人工业务、G/H/I接单制作策划分别有证据，不等同工程发布或整角色。 | 最新结论见16日C/DEF及 `docs/acceptance/2026-11-17-GHI-completion.md`，逐包固定快照；GHI报告另列依赖安全风险和生产构建状态。 |
+| CHG-13 代码、模块、链与角色验收 | 原A/R区分设计、代码、模块、整链与角色；11月16—17日按顺序推进B—I。 | implemented仅指限定操作；六链仍partial，九角色0/4、0/4、0/1不变。全量统一用例通过不等同整链或整角色闭环；当前源码完整栈仍受 Docker Hub 阻塞。 | 最新结论见 `docs/acceptance/2026-12-18-U01-U06-nine-role-reaudit.md`，其确认六链 partial 与九角色固定计数；A 门禁已按 2026-12-18 源码重签。 |
 
 ## 已只读核对的旧图
 
@@ -47,9 +47,8 @@
 
 ## 尚需后续决定或验证
 
-- 不在A新增业务政策：工作区可见性沿用批准基准；显式公开资料及正式终止已在F/E中实现，争议仍待K，不凭架构索引提前授权。
+- 不在A新增业务政策：工作区可见性沿用批准基准；显式公开资料及正式终止已在 F/E 实现，履约争议留痕与视频时间点反馈已在 K 专项实现，不凭架构索引提前授权。
 - D有效资料与商品侧导航已完成限定验收；同一需求分给两个独立创作者已有正向证据。H沿用逐单独立结项及项目级授权成果复用，不引入第二套任务或DAG。
 - G于11月17日补齐报价独立valid_until、结构化line_items、同需求候选比较及授权列表筛选；邀请expires_at仍独立。历史null/[]不推断回填；新非空咨询来源选项须在报价明确包含或排除，确认固定协商明细与service_source。旧版、过期、未处理来源项拒绝；重复确认不重新立项。证据见当日GHI报告，不据G完成推定整条U02通过。
 - B已有独立Linux冷栈、Worker重试恢复与重启持久化证据；仍不等于公网TLS、容量或灾备恢复。R性能/备份恢复/部署与S论文/正式材料按原包独立验收。
 - 本目录不改变业务权限或业务状态；最新A结论见 `docs/acceptance/2026-11-11-A-completion.md`，其他工作包仍按各自验收结论判断。
-

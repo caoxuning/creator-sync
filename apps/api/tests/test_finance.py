@@ -293,13 +293,14 @@ def test_finance_migration_roundtrip_and_data_guard(client, ledger, database):
         assert set(inspect(conn).get_table_names()) == tables | {'alembic_version', 'finance_budgets', 'finance_entries', 'finance_settlements'}
         assert list(conn.execute(text('SELECT extname, extversion FROM pg_extension ORDER BY extname'))) == extensions
         assert conn.scalar(text('SELECT version_num FROM alembic_version')) == '0019_finance_ledger'
+        command.upgrade(migration_config(conn), 'head')
     add(client, p)
     with database.engine.begin() as conn:
+        from _migration_head import current_head, run_revision
         with pytest.raises(RuntimeError, match='Finance data exists'), conn.begin_nested():
-            command.downgrade(migration_config(conn), '0018_resource_scheduling')
-        assert conn.scalar(text('SELECT version_num FROM alembic_version')) == '0019_finance_ledger'
+            run_revision(conn, '0019_finance_ledger', 'downgrade')
+        assert conn.scalar(text('SELECT version_num FROM alembic_version')) == current_head()
         assert conn.scalar(text('SELECT count(*) FROM finance_entries')) == 1
-        command.upgrade(migration_config(conn), 'head')
 
 
 @pytest.mark.parametrize('field,value', [('title', ''), ('title', ' '), ('title', 'x'*121), ('notes', 'x'*2001),

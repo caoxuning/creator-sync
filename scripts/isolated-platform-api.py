@@ -68,7 +68,7 @@ def run():
         private = root / '.runtime/platform-browser' / schema
         private.mkdir(parents=True)
         settings = Settings(database_url=url, environment='test', app_origins=os.environ.get('PLATFORM_BROWSER_ORIGIN', 'http://127.0.0.1:9001'), cookie_secure=False, catalog_storage_dir=private)
-        server = uvicorn.Server(uvicorn.Config(create_app(settings=settings, database=database), log_level='critical', access_log=False))
+        server = uvicorn.Server(uvicorn.Config(create_app(settings=settings, database=database), log_level='critical', access_log=False, timeout_keep_alive=60))
         thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
         thread.start()
         deadline = time.monotonic() + 20

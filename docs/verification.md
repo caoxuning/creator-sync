@@ -1,5 +1,611 @@
 # 验证记录
 
+## 2026-12-22 RAG暂停，进入联调验收；首批 P0 通过（X-01 10 项 + B1 4 项）
+
+- **阶段切换**：用户要求 RAG（Q）暂时不做，先进入联调验收。当前基线 round-129 完整 891 项 887 通过/0 失败/4 跳过；U01—U06 范围限定关闭、B—M 全部复核通过、完整栈 c597 通过；角色计数保持 0/4、0/4、0/1。阶段入口 `docs/acceptance/2026-12-22-integration-acceptance-kickoff.md`，缺口清单 `docs/acceptance/2026-12-22-U01-U06-integration-backlog.md`、`docs/acceptance/2026-12-22-nine-role-integration-backlog.md`。
+- **首批 P0 结果**：新增独立真实页面验收 spec `tests/e2e/integration-cross-chain-permissions.spec.ts`（X-01，10 项）与 `tests/e2e/integration-role-transitions.spec.ts`（B1，4 项），合并复跑 **14 passed / 0 failed（2.8 分钟，退出 0）**，日志 `.runtime/long-task/round-131/first-batch-combined-rerun.log`。真实页面 + 隔离真实 PG/API，无 route mock、无伪造成功；仅修正新用例 1 处严格模式定位器，并处理 1 次 Edge worker 偶发退出（单独/完整复跑均通过）。未发现真实授权或页面越权缺陷，未改业务代码、既有门禁/测试；角色计数不变。详见 `docs/acceptance/2026-12-22-integration-acceptance-first-batch.md`。
+- **覆盖**：X-01 覆盖 U01/U03/U04/U05/U06 的移除/降级后真实 403/404、旧页刷新/重试、私数据清空或只读、旧写被拒与重新登录落点；B1 覆盖品牌/创作者 owner 任命/移除管理员、角色转换、混合类型/角色多工作区与 owner/member/viewer 项目深链。U02 已有 `u02-role-permissions.spec.ts` 不在本批重复。
+- **限制**：本轮仅跑新增首批 14 项，未重跑完整 890/891；round-129 的 891 项为当前已跑完整基线，新增 spec 后全量套件将为 905 项，后续需完整回归。X-01 每链取代表性页面，未覆盖全部页面/角色组合；九角色完整矩阵与平台管理员首次公共授权等仍需用户政策决定或后续批次；RAG 保持暂停，不宣称角色完成、无限定全链 verified 或生产发布。
+- **记录同步**：项目中心焦点已切换为联调验收（RAG暂停）+ 首批 P0 通过；A 门禁按当前页面重新校验并重签为 `05fe1c0f2122a434aa76a02c68a210399355d41868fde1ff2f3a1b0660a88468`；项目中心单测 5、e2e 9、typecheck 通过（`.runtime/long-task/round-131/project-center-e2e-phase.log`）。
+
+## 2026-12-21 U01—U06 收尾与 B—M 全部复核（当前源码 891 全量通过）
+
+- **U 收尾**：U01—U06 六链均已有主控范围决策与独立正式关闭复核，结论为“范围限定正式整链关闭”，没有未关闭 U 链；独立收尾审计见 `docs/acceptance/2026-12-21-U01-U06-closure-consolidation.md`。A 门禁已按当前源码重新生成并重签：`sourceHash=05fe1c0f2122a434aa76a02c68a210399355d41868fde1ff2f3a1b0660a88468`，`export_architecture.py --check` 退出 0、`check-architecture.mjs` errors 为空。角色计数保持品牌端 0/4、创作者端 0/4、平台管理端 0/1，不宣称无限定全链或九角色完成。
+- **B—M 全部复核**：B、C、D、E、F、G、H、I、J、K、L、M 十二包全部完成独立复核，当前门禁均为 `accepted`，required artifacts 与当前工作树失配均为 0（B 19、C 35、D 19、E 27、F 15、G 26、H 19、I 10、J 28、K 46、L 23、M 25）。B/C/D/E/F/G/H/I/L/M 按当前源码与现有包级测试兼容重签；J/K 原有门禁保持 accepted 并做定向复验。详见总表 `docs/acceptance/2026-12-21-B-M-full-review.md` 与各包 `2026-12-21-*-review.md`。
+- **本轮实跑**（未新增/修改测试或业务代码，未跑完整 890 之外的任何删减替代）：C 157 PostgreSQL API / 96 Node / 6 浏览器；D/E/F 42 后端 / 25 浏览器；G/H/I 28 后端；J/K 浏览器 104 项、`test_page_artifacts` 57 项、J Node 13 项；L acceptance 19 + resource 31；M acceptance 36 + finance 52 + finance_evidence 68；B 沿用 c597 完整栈并核对 19 项 artifacts，单位读门禁通过。日志在 `.runtime/long-task/round-128/`。
+- **当前源码终验**：round-129 完整 891 项 = **887 通过、0 失败、4 跳过（39.3 分钟，退出 0）**，日志 `.runtime/long-task/round-129/full-e2e-current.log`。之前 round-123 的 891 失败为本地旧 PostgreSQL 实例共享内存权限故障；本轮重启验证库/服务后重跑通过，不再以环境失败作为当前源码结论。最新完整通过全量口径更新为 round-129 891（887/0/4）。
+- **保留限制**：B 仍为 Docker Hub 不可达下的离线基础镜像 `-SkipPull` 冷构建，非默认在线冷构建；GHI `releaseReady` 仍为 false；C 固定四方演示/生产守卫未重跑；J/K required 清单仍有未列文件；生产发布、备份恢复、性能容量、完整角色矩阵、平台管理员完整授权和受限多模态 RAG 仍未完成。
+
+## 2026-12-22 项目中心前端页面刷新（A 重新绑定页面源码，定向验证通过）
+
+- 更新 `/dev/project` 总览焦点、双端主线、U 链证据链接与阶段摘要：显示 **U01—U06 收尾、B—M 十二包全部复核、round-129 完整 891 项 887 通过/0 失败/4 跳过、完整栈 c597、范围限定与角色计数 0/4、0/4、0/1**；修正 GHI H 历史失配已关闭但 `releaseReady` 仍 false 的表述。
+- 页面不再硬编码 A 门禁哈希，避免“改文案导致 A 哈希变化”的自指过期；随后 A 按页面源码重新生成并重签为 `sourceHash=05fe1c0f2122a434aa76a02c68a210399355d41868fde1ff2f3a1b0660a88468`，`export_architecture.py --check` 退出 0、`check-architecture.mjs` errors 为空。
+- 定向验证：项目中心 Node 单元 5 项通过；`project-center.spec.ts` + `project-center-server.spec.ts` e2e 9 项通过（33.3 秒）；`npm --workspace apps/web run typecheck` 通过；实际页面文本与截图核对通过（截图 `.runtime/long-task/round-130/project-center-final.png`，e2e 日志 `.runtime/long-task/round-130/project-center-e2e-final.log`）。
+- 本次仅改项目中心只读数据/展示（`catalog.ts`、`dashboard.tsx`），业务代码与测试未变；未重跑完整 891，完整 891 基线仍为 2026-12-21 的 round-129（887/0/4）。B—M 门禁 required artifacts 不含项目中心页面文件，未因此改变接受结论。
+
+## 2026-12-19 当前源码完整容器栈 B 复验通过（离线导入官方基础镜像，-SkipPull 冷构建）
+
+- 阻塞与处置：Docker Hub 仍不可达（`registry-1.docker.io` 连接被重置/超时，`auth.docker.io` 超时）；宿主机 Python 可访问 `public.ecr.aws` 的 Docker 官方镜像命名空间。通过 `.runtime/solve-docker/import_python_base.py` 获取 `docker/library/python:3.12-slim-bookworm` linux/amd64，校验 OCI index `sha256:44cf1793...`、amd64 manifest `sha256:1475c4f5...`、config `sha256:f4a31709...` 及逐层 digest/diff_id 后生成 load tar，`docker load` 得到本地标签 `python:3.12-slim-bookworm`（Python 3.12.16）。未改 Dockerfile，未用旧 verify 镜像替代当前源码。
+- 实测命令：`pwsh -NoProfile -File ./scripts/verify-full-stack.ps1 -SkipPull`，退出码 **0**；`passed=true`、`stage=passed`、`coldBuild=true`、`skipPull=true`、`apiWorkerVerified=true`、`browserVerified=true`，项目 `bcp-full-stack-verify-c597654c6d54`；空库/空卷/空媒体检查、Worker 重试恢复、重启持久化和真实浏览器均通过，验收容器与一次性卷已自动移除。日志 `.runtime/long-task/round-126/full-stack-cold-verify.log`、结果 `.runtime/bcp-full-stack-verify-c597654c6d54.result.json`。
+- 另一次非冷构建复验（`-SkipColdBuild -SkipPull`）同样退出 0：项目 `bcp-full-stack-verify-b618e567270e`，日志 `.runtime/long-task/round-119/verify-skip-pull.log`。导入日志 `.runtime/solve-docker/import_python_base.log`、校验与镜像 tar 记录 `.runtime/solve-docker/README.md`。
+- 边界：Docker Hub 网络本身未修复，默认 `--pull` 路径仍会失败；本次通过可达镜像源导入官方 digest 对应的基础镜像后完成当前源码冷构建复验。B 通过不等于生产公网部署、备份恢复、性能容量或正式发布验收。
+
+## 2026-12-19 项目中心同步、A 重签与当前源码 891 全量环境失败
+
+- 项目中心同步完成：六条 U 链在 `/dev/project` 改为 `scoped` 状态（“范围限定正式关闭”），更新六链覆盖/边界/证据与九角色非完成焦点，保持角色计数 0/4、0/4、0/1；单元测试 394 pass、项目中心 e2e 9 pass、typecheck 通过；日志 `.runtime/long-task/round-120/`。
+- 因 `catalog.ts` 变更，主控重新生成架构产物并重签 A：`export --check=0`、sourceHash `08da411b542d4c08a436ac453dba2a1fb209f4a1d522a4f1d2863082a41cf93d`、`check-architecture` errors 为空。
+- 当前源码 891 项全量尝试（round-123）：**843 通过、39 失败、4 跳过、5 未运行（36.1 分钟）**。前几项失败为页面显示“数据库暂时不可用”，随后隔离平台 API 启动即退出；单独复跑同样失败。本地 PostgreSQL 日志持续报 `could not open shared memory segment "Global/PostgreSQL.1198807396": Permission denied`，且该实例由旧会话启动、`pg_ctl status` 不识别（进程 3180，数据目录 `.runtime/verification-pg-data`），导致新连接/新隔离 API 不可用；不是项目中心断言回归。当前源码 891 全量证据待重启本地 DB 后复跑；最新完整通过全量仍是旧源码 round-117 890 项。
+
+## 2026-12-19 当前源码生产构建与生产模式冒烟（部署环节通过，完整容器栈仍阻塞）
+
+- 临时停止 3000 开发服务后执行 `npm run build`：Next.js 16.5.2 Turbopack 编译成功（2.9s）、TypeScript 通过（14.5s）、17 个静态页面生成完成；生产私有追踪检查 59 份、私有文件违规 0、开发文档违规 0；退出码 0。日志 `.runtime/long-task/round-119/current-web-build.log`。
+- 生产模式 `next start` 临时监听 3100，`/login` 返回 **200**（6973 字节）；日志 `.runtime/long-task/round-119/prod-web-start.log`。随后停止生产服务并恢复 3000 开发服务，`/login` 返回 200；U04 真实流程复测 **1 passed（25.9 秒）**，日志 `.runtime/long-task/round-119/u04-post-build-smoke.log`。
+- 边界：本项只证明当前源码的本地生产构建与生产模式登录页冒烟通过；完整容器栈仍因缺 `python:3.12-slim-bookworm`、Docker Hub TLS 不可达而未通过（round-118 `verify-skip-pull.log` 退出 1），不宣称 B 或部署恢复完成。
+
+## 2026-12-19 九角色关键流程范围限定交付独立复核通过（非角色完成）
+
+- 独立复核 `docs/acceptance/2026-12-19-nine-role-key-flow-delivery-review.md` 接受“九角色关键流程范围限定交付（非角色完成）”；角色计数保持品牌端 0/4、创作者端 0/4、平台管理端 0/1，九角色仍“进行中”。
+- 依据：round-117 完整 890 项 886 通过/0 失败/4 跳过（23.6 分钟），含 roles-home-navigation、roles-platform-admin、roles.spec、role-layout、role-workspace-lifecycle（4 项）、role-invitation-continuation（3 项）、u02-role-permissions（2 项）与平台账户/运营/公开治理/投诉模块用例；六条 U 链已范围限定关闭。
+- 可宣称：八团队角色单工作区首页/导航、无/多工作区与移除回落、邀请/登录/合作深链续作、U02 部分移除/降级、U 链关闭中的角色授权边界；平台管理员隔离 fixture 与平台模块关键流程。
+- 不宣称：任何角色完成或计数上调、完整目标矩阵/角色级全量失败并发重放、完整转换矩阵/混合工作区、跨 U01/U03/U04/U05/U06 权限失效旧页、owner/member/viewer 项目深链全角色覆盖、邀请过期/短畸形 token 页面、平台管理员首次公共授权/完整平台矩阵/安全日志。
+- 范围决策见 `docs/acceptance/2026-12-19-nine-role-key-flow-scope-decision.md`；预审见 `docs/acceptance/2026-12-19-nine-role-key-flow-preaudit.md`。
+
+## 2026-12-19 离线完整容器栈复验尝试（失败，未计 B 通过）
+
+- 环境：Docker 29.9.2 可用；本地有 `node:24-bookworm-slim`、`postgres:17-bookworm`、`redis:7-bookworm` 与旧 `bcp-full-stack-verify-*` 镜像；Docker Hub `registry-1.docker.io` HEAD 失败、`auth.docker.io` 超时；本地无 `python:3.12-slim-bookworm`（BuildKit 缓存记录无对应 tag/digest 可解析）。
+- 最小改造：`scripts/start-full-stack.ps1` 新增可选 `-SkipPull`（默认仍 `build --pull`，行为不变）；`scripts/verify-full-stack.ps1` 透传 `-SkipPull`，结果增加 `skipPull=true`；PowerShell 解析 0 错误。未改业务/测试/门禁，未删镜像或改系统设置。
+- 实测命令：`pwsh -NoProfile -File ./scripts/verify-full-stack.ps1 -SkipColdBuild -SkipPull`；退出码 **1**，`stage=start`，项目 `bcp-full-stack-verify-854dc8074ef7` 未创建任何容器/卷/网络；`apiWorkerVerified=false`、`browserVerified=false`。日志：`.runtime/long-task/round-118/verify-skip-pull.log`、`preconditions.log`、`environment-probes.log`、`task-31-summary.md`。
+- 最小阻塞：`python:3.12-slim-bookworm` 缺失，BuildKit 即使不 pull 仍需解析该 tag 元数据，访问 Docker Hub 失败。未用旧 verify 镜像替代当前源码，不宣称 B 通过；恢复需恢复该基础镜像（镜像源/代理/离线导入）或经评审改 Dockerfile 基线。
+
+## 2026-12-19 U01/U03/U06 正式整链关闭（范围限定）独立复核通过
+
+- 独立复核报告：`docs/acceptance/2026-12-19-U01-formal-closure-review.md`、`docs/acceptance/2026-12-19-U03-formal-closure-review.md`、`docs/acceptance/2026-12-19-U06-formal-closure-review.md`。三条链均判定可按主控范围决策正式关闭（**范围限定**）；不是无限定全链 `verified`，不表示九角色完成；角色计数保持品牌端 0/4、创作者端 0/4、平台管理端 0/1。
+- 证据：round-117 完整 890 项 **886 通过、0 失败、4 跳过（23.6 分钟，退出 0）**；U01 在日志第 906—908 行、U03 第 912 行、U06 第 915 行通过；A 门禁重签后 source hash `9867a958...`、`export --check=0`。
+- U01 范围：品牌计划采购主链、品牌侧市场真实页面与角色边界；S01—S03 失败分支、S07 报价比较/有效期/并发、S08 全终止/归档只读/再采购、线下报价、角色生命周期采用模块/后端等价证据（`docs/acceptance/2026-12-19-U01-formal-closure-scope-decision.md`）。
+- U03 范围：组合证据（统一隔离 API 主链 + creative-planning/resource-scheduling/creator-production 模块真实页面 + 全局角色生命周期）；S05 为 API+组件契约，来源冻结按边界；不宣称统一链同链真实页面闭环（`docs/acceptance/2026-12-19-U03-formal-closure-scope-decision.md`）。
+- U06 范围：真实页面登记/申请/批准/下载/元数据修订/丢失响应重放/目标跳转由 `accepted-library.spec.ts` 与 `acceptance-n-20261117.spec.ts` 承载；拒绝/取消/归档/政策修改与来源失效次级分支按组件+API/后端等价证据；创作者 viewer 下载/导出采用共享 viewer/后端等价边界（`docs/acceptance/2026-12-19-U06-formal-closure-scope-decision.md`）。
+- 记录同步：`docs/architecture/06-user-journeys.md` 已更新六条链的范围限定关闭与 U06 测试源；`docs/开发顺序与联调放行.md` 顶部与 U01/U03/U06 行、`docs/中期前持续推进规划.md` 顶部同步；A 门禁因架构旅程变更重签（errors 为空、source hash `9867a958...`、`export --check=0`）。六条 U 链现均为范围限定正式关闭；九角色、GHI H 历史失配、Docker Hub 完整栈仍待完成。
+
+## 2026-12-19 U05 正式整链关闭（范围限定）独立复核通过
+
+- 独立复核 `docs/acceptance/2026-12-19-U05-formal-closure-review.md`：**U05 可按主控范围决策正式关闭，状态为“U05 正式整链关闭（范围限定）”**；不是无限定全链 `verified`，不表示 U01—U06 或九角色完成；角色计数保持品牌端 0/4、创作者端 0/4、平台管理端 0/1。
+- 证据：round-117 完整 890 项 **886 通过、0 失败、4 跳过（23.6 分钟，退出 0）**；U05 当前 409 行（SHA-256 `e041361a...`）在日志第 914 行通过；A 门禁已按当前源码/架构文档重签（source hash `9867a958...`、`export --check=0`）。
+- 范围决策 `docs/acceptance/2026-12-19-U05-formal-closure-scope-decision.md` 接受七类等价边界：英文版变更、U05-S02 新范围任务关联、终止更多阻断/旧确认/终止后写入、财务失败/并发/凭据 UI、争议完整生命周期、变更差额凭据组合、角色生命周期阶段一/二。不得宣称这些均已在 U05 同链真实页面逐项覆盖。
+- U05 同链已覆盖：双边变更与双方确认、费用台账/部分收付/凭据/作废/CSV、私密争议、双边终止、双边项目自身成功收尾/归档及归档后写入拒绝；两端真实财务页面由既有模块专项承载。
+- 记录同步：`docs/architecture/06-user-journeys.md`、`docs/开发顺序与联调放行.md`、`docs/中期前持续推进规划.md` 已更新 U02/U04/U05 范围限定关闭；A 门禁再次重签。
+
+## 2026-12-19 U04 正式整链关闭（范围限定）独立复核通过
+
+- 独立复核 `docs/acceptance/2026-12-19-U04-formal-closure-review.md`：**U04 可按主控范围决策正式关闭，状态为“U04 正式整链关闭（范围限定）”**；不是无限定全链 `verified`，不表示 U01—U06 或九角色完成；角色计数保持品牌端 0/4、创作者端 0/4、平台管理端 0/1。
+- 证据基线：round-117 完整 890 项 **886 通过、0 失败、4 跳过（23.6 分钟，退出 0）**；当前 U04 436 行（SHA-256 `49f422cf...`）在日志第 913 行通过。日志 `.runtime/long-task/round-117/full-e2e-current.log`。
+- 范围决策 `docs/acceptance/2026-12-19-U04-formal-closure-scope-decision.md` 接受：合作确认后来源冻结、U04-S10 视频时间点独立 formal-video 专项、图片区域反馈模块/专项证据、全局角色生命周期阶段一/二。不得宣称双边合法来源修订、U04 主链视频/图片区域完整生命周期、U04 专属旧页面权限失效或角色计数上调。
+- 记录同步：`docs/architecture/06-user-journeys.md` 的 U04 状态/关闭边界、`docs/开发顺序与联调放行.md` 顶部与 U04 行、`docs/中期前持续推进规划.md` 顶部已更新；A 门禁因架构旅程变更再次重签（errors 为空、source hash `9867a958...`、`export --check=0`）。
+- 依据 U05 预审 `docs/acceptance/2026-12-19-U05-formal-closure-preaudit.md`，U05 也具备进入正式关闭复核的基线，待主控范围决策后继续。
+
+## 2026-12-19 U02 正式整链关闭（范围限定）独立复核通过
+
+- 独立复核 `docs/acceptance/2026-12-18-U02-formal-closure-review.md` 明确：**U02 可按主控批准的范围决策正式关闭，状态为“U02 正式整链关闭（范围限定）”**；不是无限定全链 `verified`，不表示 U01—U06 或九角色完成；品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）保持不变。
+- 全量证据：round-117 完整 890 项 **886 通过、0 失败、4 跳过（23.6 分钟，退出 0）**，包含当前 535 行 U02、邀请/登录续作 3 项、U02 角色权限 2 项与阶段一 4 项；日志 `.runtime/long-task/round-117/full-e2e-current.log`。
+- 可宣称边界：U02 公开内容/咨询邀请/报价/品牌确认退修/真实下架/下架后业务影响/申请通知/角色工作区生命周期；邀请过期、真实双页面并发确认、U02-S01/S02/S03/S06 若干失败分支按 `docs/acceptance/2026-12-18-U02-formal-closure-scope-decision.md` 接受后端/模块等价证据，**不得**写成同链真实页面覆盖。
+- 记录同步：`docs/architecture/06-user-journeys.md` 的 U02 状态与关闭边界、`docs/开发顺序与联调放行.md` 顶部与 U02 行、`docs/中期前持续推进规划.md` 顶部更新为 round-117/890 与 U02 关闭结论；因架构旅程变更，A 门禁再次重签：errors 为空、source hash `9867a958...`、`export_architecture.py --check` 退出 0。
+- 关闭后的下一步：其余 U 链继续从范围限定模块交付/partial 升级；九角色、GHI H 历史失配、Docker Hub 完整栈仍未完成。
+
+## 2026-12-18 890 项全量首跑 worker 崩溃与重跑
+
+- round-115 完整 890 项：**885 通过、1 失败、4 跳过（23.3 分钟）**。唯一失败 `acceptance-af.spec.ts:84` 在 0ms 报 `worker process exited unexpectedly (code=3221226505)`，属于 worker 进程异常退出，非断言失败；该项在上一轮 885 全量中通过。新增的 `role-invitation-continuation` 3 项、`u02-role-permissions` 2 项与 U01—U06 用例均通过。日志：`.runtime/long-task/round-115/full-e2e-current.log`。
+- 失败项单独复跑：`acceptance-af.spec.ts:84` **1 passed（10.9 秒）**，日志 `.runtime/long-task/round-116/acceptance-af-single.log`。
+- 第 2 次完整 890 项（round-117）**干净通过：886 通过、0 失败、4 跳过（23.6 分钟，退出 0）**；包含新增 5 项、U01—U06 统一用例与当前 535 行 U02。日志：`.runtime/long-task/round-117/full-e2e-current.log`。U02 正式关闭复核已据此发起。
+
+## 2026-12-18 U02 正式关闭范围决策、架构旅程同步与 A 重签
+
+- 主控接受独立预审给出的等价证据边界并写入 `docs/acceptance/2026-12-18-U02-formal-closure-scope-decision.md`：邀请过期、真实并发报价确认、U02-S01/S02/S03/S06 若干失败分支采用后端/模块等价证据并保留边界；阶段一/二角色证据接受，但不提升九角色计数。U02 尚未正式关闭，需 890 全量通过、文档同步与独立正式关闭复核。
+- 已同步 `docs/architecture/06-user-journeys.md` 的 U02 摘要与测试源，以及 `docs/开发顺序与联调放行.md` 的 U02 行；因架构旅程为 A 门禁产物，已重新执行 `node scripts/check-architecture.mjs --record`：errors 为空，sourceHash 仍为 `9867a958...`；`export_architecture.py --check` 退出 0。
+- 已启动含新增 5 项的 **890 项完整全量**，日志 `.runtime/long-task/round-115/full-e2e-current.log`；写入本记录时仍在运行，不作通过宣称。正式关闭复核待全量结果后发起。
+
+## 2026-12-18 U02 正式关闭前预审与角色生命周期阶段二独立复核
+
+- **U02 正式整链关闭前预审**（`docs/acceptance/2026-12-18-U02-formal-closure-preaudit.md`）：当前不具备立即进入正式关闭复核的条件，U02 仍 `partial`，计数不变。已关闭项：品牌确认/退修、作品/服务/资料下架真实页面；邀请续作/撤销/错误邮箱/无效；角色权限移除/降级；阶段一生命周期；顺序确认冲突/重放与下架后业务影响。硬阻断：① 含新 5 项的 **890 项完整全量尚未运行**；② 邀请过期无 U02 同链 E2E（仅后端与无合法时间入口）；③ 真实并发报价确认仅后端；④ U02-S01/S02/S03/S06 若干失败分支仍只在模块/后端（旧资料版本冲突、来源无权/内容受限、服务可选项、超量分配/撤销邀请拒绝等）；⑤ `docs/开发顺序与联调放行.md`、`docs/architecture/06-user-journeys.md` U02 摘要待同步。若主控接受后端/模块等价证据并写明边界，可在 890 全量通过并同步文档后提交正式关闭复核；否则需补最小同链测试并再次全量。
+- **角色生命周期阶段二独立复核**（`docs/acceptance/2026-12-18-role-lifecycle-phase2-review.md`）：三份新增/回归证据成立，隔离真实、无 route mock，可作为角色生命周期增量接受；**角色计数仍为品牌端 0/4、创作者端 0/4、平台管理端 0/1**。剩余九角色缺口：角色转换矩阵只覆盖 creator admin→viewer；权限失效只在 U02 同链；多工作区仅同类型；项目深链只覆盖 admin；邀请过期/短畸形 token、邀请人失权后的页面路径；平台管理员首次授权与完整流程；全局加载/失败/冲突/重放未逐角色统一。
+- 当前完整全量仍是 round-113 的 885 项；新增 5 项与 U02 535 行改动尚未进入完整全量，下一轮需运行 890 项。A 门禁已于同轮按当前源码重签；GHI H 与 Docker Hub 完整栈仍未处理。
+
+## 2026-12-18 U02 品牌侧真实页面/下架升级与角色生命周期阶段二定向补证（890 全量待跑）
+
+- U02 spec 由 458 行增至 535 行（SHA-256 `3cd7f0fe...`）：品牌侧退修与确认由真实页面执行并断言弹窗/状态/项目形成；作品、服务、公开资料下架改走真实页面确认，保留下架后匿名 404 与既有业务影响断言。U02 单文件 1 passed（23.7 秒），U01—U06 合并 8 passed（1.8 分钟）。日志：`.runtime/long-task/round-114/u02-single.log`、`u01-u06-unified-8.log`。
+- 新增 `tests/e2e/role-invitation-continuation.spec.ts`（364 行）：品牌/创作者 admin/member/viewer 已注册账号登出后打开邀请→登录→回到邀请接受/拒绝；错误邮箱/撤销/无效邀请拒绝；八团队角色 U02 合作深链登录续作、管理员项目深链续作、跨工作区/移除后回退。3 passed（49.2 秒）；与 invitation-decline、role-workspace-lifecycle、roles-home-navigation 合并回归 10 passed（1.5 分钟）。日志：`.runtime/long-task/round-114/role-invitation-continuation.log`、`role-invitation-continuation-regressions.log`。
+- 新增 `tests/e2e/u02-role-permissions.spec.ts`（439 行）：品牌 admin/member/viewer 移除后旧合作/通知/写入口真实 404/403、陈旧确认失败、重新登录落点；创作者 viewer 移除、creator admin 降级后只读/写拒绝/输入保留/通知清空；真实 404 加载失败重试与陈旧 403。2 passed（31.8 秒，run2/run3）；U02+roles-home 回归 2 passed（40.2 秒）。日志：`.runtime/long-task/round-114/u02-role-permissions-run2.log`、`u02-role-permissions-run3.log`、`u02-role-permissions-regression.log`。
+- **当前完整全量仍为 round-113 的 885 项（881/0/4，22.1 分钟）**，尚未包含上述新增 5 项；下一次完整全量预计为 **890 项**。新增证据只算定向通过，不宣称 890 全量已通过；U02 正式关闭与角色计数仍待独立复核。
+
+## 2026-12-18 U04 详情页人工主链模块交付（范围限定）与当前 885 项全量通过
+
+- 独立交付复核：`docs/acceptance/2026-12-18-U04-delivery-review.md` 判定，按主控收口范围，**U04 可作为“详情页人工主链模块交付”验收**；这不是正式整链/九角色 `verified`，U04 仍为 `partial`，品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）不变。
+- 交付范围：合作确认后来源冻结/直接来源更新 409 边界；详情页真实编辑/保存、版本比较/载入、HTML/ZIP 版本导出、任务资料检索、真实正式提交、品牌+创作者双向区块批注、处理/解决/重新打开/再解决、真实双页面 409 并发、品牌管理员退回、品牌所有者验收；角色工作区生命周期阶段一八角色无工作区/多工作区记忆/移除后登录落点。图片区域反馈按模块/专项证据、视频时间点按独立 formal-video 专项，均不计入 U04 主链；不得宣称 U04-S01—S10 全部通过。
+- 定向证据：round-111 U04 单文件 1 passed（23.8 秒）、U01—U06 合并 8 passed（1.7 分钟）；round-110 U02 补证单文件与合并 8 项通过；round-112 新角色生命周期 spec 4 passed（49.9 秒）且 roles-home-navigation 回归 1 passed。证据：`.runtime/long-task/round-110/u02-single.log`、`u01-u06-unified-8.log`、`round-111/u04-single-run1.log`、`u01-u06-combined.log`、`round-112/role-workspace-lifecycle.log`、`roles-home-navigation.log`。
+- 当前完整 E2E（round-113）：**885 项中 881 通过、0 失败、4 跳过**（22.1 分钟）。4 项跳过为环境条件跳过；本次完整运行包含新角色生命周期 4 项与最新 U02/U04 断言。日志：`.runtime/long-task/round-113/full-e2e-current.log`。
+- 全局未闭环：U01—U06 仍无正式整链关闭；A 门禁已于 2026-12-18 完成重生成与重签（`export_architecture.py --check` 为 0，source hash `9867a958...`；N 门禁仍成立），GHI H 历史清单失配仍在；Docker Hub 仍阻塞当前源码完整栈复验。
+
+## 2026-12-18 U01/U02/U03/U05/U06 范围限定模块交付独立复核
+
+- 在 U04 模块交付口径之后，五个模块分别完成独立交付复核；均判定**可作为范围限定模块交付**，均**不是**正式整链/九角色 `verified`，角色计数保持品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）。
+- 交付范围：
+  - **U01 品牌计划采购主链模块**：公开需求/服务采购入口、申请/邀请/报价确认、确认重放、计划回写、双签终止释放、品牌市场真实页面与角色边界、阶段一角色生命周期。报告：`docs/acceptance/2026-12-18-U01-delivery-review.md`。
+  - **U02 创作者经营接单模块**：公开资料/作品/服务真实页面、咨询/邀请/接受/拒绝、报价修订与正式提交、确认冲突/重放、下架后既有业务影响与旧邀请失败、申请/通知/成员移除、阶段一角色生命周期。报告：`docs/acceptance/2026-12-18-U02-delivery-review.md`。
+  - **U03 团队策划制作模块（组合证据，主控接受）**：策划/分镜、制作任务、资源排期/改期/取消、交付/退回/验收由模块真实页面专项承载，U03 统一链承载 API 主链；不宣称单一统一链内全部真实页面。报告：`docs/acceptance/2026-12-18-U03-delivery-review.md`。
+  - **U05 双边合作变更、费用、争议与终止模块**：双边变更、私密财务、争议、终止、双边项目自身成功收尾/归档与归档后写入拒绝、阶段一角色生命周期。报告：`docs/acceptance/2026-12-18-U05-delivery-review.md`。
+  - **U06 已验收成果库与复用模块**：成果登记/申请/批准/下载、元数据修订、真实来源失效与重新登记拒绝、复用/重新登记来源校验及后端 59 项证据；部分拒绝/取消/归档表单仍为组件模拟 + API 证据。报告：`docs/acceptance/2026-12-18-U06-delivery-review.md`。
+- 统一基线：round-113 当前工作树完整 E2E 为 **885 项中 881 通过、0 失败、4 跳过（22.1 分钟）**，包含 U01—U06 统一用例、U03/U05/U06 相关模块用例与阶段一角色生命周期；本轮复核未新增测试。
+- 仍不得宣称：任一 U 链正式整链 `verified`、U01—U06 全部步骤关闭、九角色完成或角色计数上调；A 门禁已按当前源码重签（`9867a958...`），GHI H 历史失配仍在；Docker Hub 完整栈仍阻塞。正式升级项见各模块报告与 `docs/acceptance/2026-12-18-U01-U06-nine-role-closure-review.md`。
+
+## 2026-12-18 A 门禁源码漂移处理与重签
+
+- 独立审计 `docs/acceptance/2026-12-18-A-gate-source-drift-audit.md` 判定：漂移仅来自 N 包 `apps/api/app/services/accepted_library.py`、`apps/api/app/routes/accepted_library.py` 的既有两个源码文件，A 可重新生成并重签；N 门禁仍成立，无需重跑/重签 N；H 清单历史失配不由 A 重签恢复。
+- 执行：`.venv\Scripts\python.exe scripts\export_architecture.py`（退出 0）→ `--check`（退出 0）→ `node scripts/check-architecture.mjs`（errors 为空，sourceHash `9867a95806d9f3adc13da86901a50f0dd30e68e49a912fae6aa3140360467b2f`）→ `--record`（退出 0）→ 复核（退出 0）。A 门禁 `decision=accepted`，source hash 已绑定当前源码。
+- 生成物仍为 50 页面、284 API（282 业务/2 健康）、82 表、916 字段、229 外键、78 功能，无 API/页面/模型语义变化；仅生成物 Content SHA256/source hash 与 A 绑定更新。完整容器栈仍受 Docker Hub 阻塞。
+
+## 2026-12-18 U02 服务咨询真实邀请页面后的 881 项全量全通过
+
+- 当前测试树包含 U02 服务咨询真实页面确认邀请，以及 U02 申请/咨询/报价修订/作品/服务套餐/公开资料真实页面、U01 多申请人筛选/不采纳、U01 品牌公开需求与申请处理页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（25.5 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U02/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-107/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U02 公开需求申请真实页面后的 881 项全量全通过
+
+- 当前测试树包含 U02 公开需求申请真实页面提交，以及 U02 服务咨询/报价修订/作品/服务套餐/公开资料真实页面、U01 多申请人筛选/不采纳、U01 品牌公开需求与申请处理页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（25.1 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U02/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-105/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U02 服务咨询真实页面后的 881 项全量全通过
+
+- 当前测试树包含 U02 服务咨询真实页面发起，以及 U02 报价修订/作品/服务套餐/公开资料真实页面、U01 多申请人筛选/不采纳、U01 品牌公开需求与申请处理页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（25.0 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U02/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-103/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U02 报价修订真实页面后的 881 项全量全通过
+
+- 当前测试树包含 U02 报价修订真实页面保存与正式提交，以及 U02 作品、服务套餐和公开资料真实页面、U01 多申请人筛选/不采纳、U01 品牌公开需求与申请处理页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（24.6 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U02/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-101/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U02 作品真实页面后的 881 项全量全通过
+
+- 当前测试树包含 U02 作品真实页面新建/上传/保存与发布，以及 U02 服务套餐和公开资料真实页面、U01 多申请人筛选/不采纳、U01 品牌公开需求与申请处理页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（24.3 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U02/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-099/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U02 服务套餐真实表单后的 881 项全量全通过
+
+- 当前测试树包含 U02 服务套餐真实页面新建/保存/发布，以及 U02 公开资料真实页面、U01 多申请人筛选/不采纳、U01 申请处理与品牌公开需求页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（24.4 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U02/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-097/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U02 公开资料真实表单后的 881 项全量全通过
+
+- 当前测试树包含 U02 公开资料真实页面保存/发布，以及 U01 多申请人筛选/不采纳、U01 品牌公开需求与申请处理页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（24.2 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U02/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-095/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U02 公开资料真实页面保存与发布
+
+- 创作者所有者在真实市场页“公开资料”填写公开名称、公开介绍和专业领域，确认“保存草稿”；创作者管理员打开同一页面点击“发布已保存草稿”并确认“确认公开”；API 读到资料已发布，匿名公开资料返回相同名称，成员/只读成员原有 API 写拒绝继续通过。U02 文件通过（11.4 秒，总耗时 12.7 秒）；U01—U06 合并 8 项通过（1.6 分钟）。证据：`.runtime/long-task/round-094/u02-public-profile-ui.log`、`u01-u06-with-u02-profile-ui.log`。该断言已纳入 round-095 的 881 项全量复跑。
+- U02 服务套餐真实页面：创作者管理员在“服务套餐”页新建套餐，填写标题、公开说明、内容类型、数量、价格、周期、修改次数和截止日期，保存草稿后勾选权利确认并发布；API 读到已发布版本，后续咨询、报价和权限拒绝继续通过。U02 文件通过（13.6 秒，总耗时 14.9 秒）；U01—U06 合并 8 项通过（1.6 分钟）。证据：`.runtime/long-task/round-096/u02-service-ui.log`、`u01-u06-with-u02-service-ui.log`。该断言已纳入 round-097 的 881 项全量复跑。
+- U02 作品真实页面：创作者成员在作品表单填写标题、说明、内容类型、数量、价格、周期、修改次数和截止日期，通过真实文件输入上传 JPEG 图片并保存草稿；成员发布接口返回 403，由创作者管理员在真实作品列表确认权利并发布。U02 文件通过（14.1 秒，总耗时 15.3 秒）；U01—U06 合并 8 项通过（1.6 分钟）。证据：`.runtime/long-task/round-098/u02-work-ui.log`、`u01-u06-with-u02-work-ui.log`。该断言已纳入 round-099 的 881 项全量复跑。
+- U02 报价修订真实页面：品牌要求修改后，创作者成员在合作详情“新一版方案”中填写报价金额与方案说明并保存草稿；成员提交接口返回 403，创作者管理员在真实页面点击“正式提交报价”并确认提交。U02 文件通过（16.3 秒，总耗时 17.8 秒）；U01—U06 合并 8 项通过（1.7 分钟）。证据：`.runtime/long-task/round-100/u02-quote-revision-ui.log`、`u01-u06-with-u02-quote-revision.log`。该断言已纳入 round-101 的 881 项全量复跑。
+- U02 服务咨询真实页面：品牌所有者打开公开服务页，点击“发起定制需求”，选择所属品牌、填写需求标题、定制要求和截止日期，确认创建；API 读到咨询已创建且未自动成立合作，后续邀请、报价与权限拒绝继续通过。U02 文件通过（16.7 秒，总耗时 18.1 秒）；U01—U06 合并 8 项通过（1.7 分钟）。证据：`.runtime/long-task/round-102/u02-consultation-ui.log`、`u01-u06-with-u02-consultation-ui.log`。该断言已纳入 round-103 的 881 项全量复跑。
+- U02 公开需求申请真实页面：创作者管理员打开公开需求详情，点击“申请承接”，填写数量与说明，核对并确认提交；API 重放同一请求仍返回原申请，修改说明返回 409，成员/只读申请与另一创作者隔离继续通过。U02 文件通过（18.6 秒，总耗时 20.0 秒）；U01—U06 合并 8 项通过（1.7 分钟）。证据：`.runtime/long-task/round-104/u02-application-ui.log`、`u01-u06-with-u02-application-ui.log`。该断言已纳入 round-105 的 881 项全量复跑。
+- U02 服务咨询邀请真实页面：品牌所有者在真实“服务咨询”列表点击“邀请报价”、确认“确认邀请报价”；API 读到咨询已建立合作邀请，后续创作者接受、通知跳转与报价流程继续通过。U02 文件通过（20.1 秒，总耗时 21.4 秒）；U01—U06 合并 8 项通过（1.8 分钟）。证据：`.runtime/long-task/round-106/u02-consultation-invite-ui.log`、`u01-u06-with-u02-invite-ui.log`。该断言已纳入 round-107 的 881 项全量复跑。
+- U02 合作邀请接受真实页面：创作者管理员打开真实合作详情，点击“接受邀请”、在弹窗确认“确认接受”；API 成功返回合作，后续通知、报价修订与确认流程继续通过。U02 文件通过（22.2 秒，总耗时 23.5 秒）；U01—U06 合并首次出现 U01/U04 worker 进程异常退出（0ms，非断言失败），重跑 8 项全部通过（1.8 分钟）。证据：`.runtime/long-task/round-108/u02-invitation-accept-ui.log`、`u01-u06-with-u02-accept-ui.log`。该断言在 round-107 全量之后加入，最新 881 项全量待重跑。
+
+## 2026-12-18 U01 多申请人筛选与不采纳后的 881 项全量全通过
+
+- 当前测试树包含 U01 多申请人筛选/不采纳真实页面，以及 U01 品牌公开需求与申请处理页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（24.1 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-093/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U01 品牌申请处理真实页面后的 881 项全量全通过
+
+- 当前测试树包含 U01 品牌申请处理真实页面确认邀请报价，以及 U01 公开需求真实页面、U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.8 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-091/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U01 品牌公开需求真实页面后的 881 项全量全通过
+
+- 当前测试树包含 U01 品牌公开需求真实页面创建/发布/下架，以及 U04 批注重开/只读写入拒绝、U04 所有者验收、U06 重新登记来源校验、N 门禁与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.5 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U01/U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-089/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U01 品牌公开需求真实页面创建/发布/下架
+
+- 品牌所有者在真实市场页创建关联新需求简报的公开需求草稿，确认保存、点击发布并确认，再从页面下架；API 分别读到 published 与 draft。U01 文件通过（首条 13.1 秒，全文件 3 项通过 27.8 秒）；U01—U06 合并 8 项通过（1.5 分钟）。证据：`.runtime/long-task/round-088/u01-brand-marketplace-page.log`、`u01-u06-with-u01-brand-marketplace-page.log`。该断言已纳入 round-089 的 881 项全量复跑。
+- U01 申请处理真实页面：创作者对页面发布的公开需求提交申请后，品牌打开申请处理页，看到申请人并点击“邀请报价”、确认“确认邀请报价”；API 读到该申请已关联合作邀请。U01 文件通过（首条 13.8 秒，全文件 3 项通过 28.6 秒）；U01—U06 合并 8 项通过（1.5 分钟）。证据：`.runtime/long-task/round-090/u01-brand-application-invite.log`、`u01-u06-with-u01-application-invite.log`。该断言已纳入 round-091 的 881 项全量复跑。
+- U01 多申请人筛选与不采纳：同一公开需求产生两位候选人，品牌申请处理页同时显示两行申请；按候选名称筛选后另一行消失，清空筛选后对第二位申请人确认“不采纳申请”，API 状态变为 declined。U01 文件通过（首条 14.1 秒，全文件 3 项通过 28.4 秒）；U01—U06 合并 8 项通过（1.6 分钟）。证据：`.runtime/long-task/round-092/u01-applications-filter-decline.log`、`u01-u06-with-u01-filter-decline.log`。该断言已纳入 round-093 的 881 项全量复跑。
+
+## 2026-12-18 U04 批注重新打开与只读写入拒绝后的 881 项全量全通过
+
+- 当前测试树包含 U04 批注“解决→重新打开→再解决”和创作者只读成员页面/API 写入拒绝，以及 U04 所有者验收、U06 重新登记来源校验、N 门禁和全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.3 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-087/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U04 品牌管理员真实退回与品牌所有者验收后的 881 项全量全通过
+
+- 当前测试树包含 U04 品牌管理员真实页面退回、品牌所有者真实页面验收，以及 U06 重新登记来源校验、N 门禁重签和全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.2 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U04/U06 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-085/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U04 真实详情页正式提交后的 881 项全量全通过
+
+- 当前测试树包含 U04 v1/v2 真实详情页正式提交，以及 U06 重新登记来源校验、N 门禁重签和全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.3 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U06/U04 与 U01—U06 合并及既有角色、模块用例均通过。证据：`.runtime/long-task/round-083/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁仍 verified。
+
+## 2026-12-18 U06 重新登记来源校验后的 881 项全量全通过
+
+- 当前测试树包含 U06 来源失效后的重新登记拒绝断言，以及此前的来源失效预览/旧批准下载/新复用/待审批拒绝、U05 双边成功收尾/归档、N 门禁重签与全部既有最新断言；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.0 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U06/U01—U06 合并与既有角色、模块用例均通过。证据：`.runtime/long-task/round-081/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；A/J/K/N/O/P 门禁当前均为 verified。
+
+## 2026-12-18 U06 来源失效后新复用/审批校验与 N 门禁重签后的 881 项全量全通过
+
+- 当前测试树包含 U06 来源失效后的新复用/待审批拒绝与取消清理、来源失效的真实浏览器断言、N 后端与浏览器重验证及 N 门禁重签；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.2 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U06/U01—U06 合并与既有角色、模块用例均通过。证据：`.runtime/long-task/round-079/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞；N 门禁已为 verified，O/P 未变，GHI 未重签。
+
+## 2026-12-18 N 门禁来源校验改动后的重验证与重签
+
+- N 门禁因 `accepted_library` 服务、路由与测试散列变化转为 `partial`。独立只读复核 `docs/acceptance/2026-12-18-N-source-revalidation-review.md` 结论为：后端校验可保留，修正功能说明中的前端提示表述并声明 U06 浏览器证据来源后，N 可按原限定范围重签；未新增永久撤销、角色、跨团队授权或迁移。
+- 已修正 `docs/功能说明.md` 第 34.3 节：新建复用 503 保留输入并提示结果未知/仅重试原请求，待审批批准 503 提示当前版本或范围已变化，只有预览/旧批准下载显示对应来源不可用错误。
+- 本轮 N 重验证证据：`n-gate-backend.log` 61 passed（3 警告）为 `test_accepted_library.py` 59 项加 `test_acceptance_n_20261117.py` 2 项；`n-gate-browser.log` N 浏览器 1 passed；`u06-reuse-source-loss.log` U06 来源失效浏览器 1 passed；`u01-u06-with-u06-reuse-source-loss.log` U01—U06 合并 8 passed。N 自身浏览器用例未新增来源失效断言，该行为浏览器证据明确来自 U06 用例。
+- 已按独立复核重签 `docs/acceptance/NOP-closure-gate.json` 的 N 三项产物散列并记录 `source_revalidation`；N 恢复 verified，O/P 产物未变且仍 verified，GHI 未重签。最近 881 项全量结束于本次后端改动之前，不能充当新断言证据。`apps/api/build/lib` 仍是旧副本，不在 N 门禁产物中，发布打包前需另行核对。
+
+## 2026-12-18 U05 双边成功收尾与 U06 真实源文件失效后的 881 项全量全通过
+
+- 当前测试树包含 U05 双边合作项目自身成功收尾/归档与归档后双方写入拒绝，以及 U06 同一隔离上下文中真实删除发布源文件后的预览/旧批准下载失败与真实页面反馈；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（22.7 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U05/U06 与 U01—U06 合并用例均通过。证据：`.runtime/long-task/round-077/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞。
+
+## 2026-12-18 独立关闭复核：没有可正式关闭的链或角色
+
+- 新独立只读复核报告：`docs/acceptance/2026-12-18-U01-U06-nine-role-closure-review.md`（SHA-256 `240ff7fd757bb0274fe587c6e428d59b92889725080978d485bd1b964f8b13a8`）。结论确认 U01—U06 全部仍为 `partial`，品牌端 0/4、创作者端 0/4、平台管理端 0/1 不变，不存在可上调的链或角色。
+- 关闭复核特别指出：U05“成功收尾/归档”是另建独立内部图片项目，不是本链双边合作项目自身的收尾/归档；U04 内部来源更新同样是独立内部项目，未落到本链双边合作项目自身；U06 来源文件失效目前是后端 `test_accepted_library.py` 集成证据，未进入统一浏览器链。三者均不能替代整链闭环。
+- 本轮最新全量仍为 881 项中 **877 通过、0 失败、4 跳过**（22.8 分钟）；源码绑定与 A 门禁 source hash 记录见新报告第 7 节，当前 A 门禁仍为 verified，但不代表链或角色关闭。
+
+## 2026-12-18 U04 反馈处理与 U06 真实成果库页面后的 881 项全量全通过
+
+- 当前测试树包含 U04 真实反馈处理（创作者标记已处理、品牌解决批注）与 U06 真实成果库页面（创作者复用详情/下载入口、品牌归档视图与既有项目复用），以及全部既有最新断言，全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（22.8 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U04/U06 与 U01—U06 合并用例均通过。证据：`.runtime/long-task/round-073/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞。
+
+## 2026-12-18 U04 真实验收/批注创建后的 881 项全量全通过
+
+- 当前测试树包含 U04 真实页面最终验收、真实 UI 区块批注创建以及全部既有最新断言，全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（22.5 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U04 与 U01—U06 合并使用例均通过。证据：`.runtime/long-task/round-070/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞。
+
+## 2026-12-18 U04 UI 保存与 U05 创作者变更/真实页面后的 881 项全量全通过
+
+- 当前测试树包含 U04 真实 UI 保存草稿、U05 创作者侧变更提议/拒绝、U05 真实变更/争议/终止页面以及全部既有最新断言，全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（22.1 分钟）。
+- 4 项跳过为环境条件跳过，未计为通过；U04、U05 与 U01—U06 合并均为 8 项通过。证据：`.runtime/long-task/round-067/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 阻塞。
+
+## 2026-12-18 P3 加固与 U04/U05 最新断言后的 881 项全量全通过
+
+- 当前测试树包含消息 P3 时序加固、U04 真实版本比较/载入本地、U05 成功收尾/归档等全部最新断言，全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（22.3 分钟）。
+- 本次运行中：messaging-ui P3 读游标用例通过；U04 真实版本比较/载入通过；U05 成功收尾/归档通过。4 项跳过为环境条件跳过，未计为通过。证据：`.runtime/long-task/round-063/full-e2e-current.log`。
+- 上一轮 round-061 的 P3 时序失败、定位与中间验证记录保留在下方历史中；当前源码完整栈复验仍因 Docker Hub 阻塞。
+
+## 2026-12-18 消息 P3 读游标时序加固（含上一轮全量失败记录）
+
+- U04 版本比较/载入与 U05 成功收尾/归档断言并入后的完整 881 项运行（round-061）结果：**876 通过、1 失败、4 跳过**（25.1 分钟）；失败为 `messaging-ui.spec.ts` P3“同范围旧读响应不得把显示游标从 3 退回 1”等待会话列表刷新超时。证据：`.runtime/long-task/round-061/full-e2e-current.log`。
+- 根因：15 秒轮询更新消息后，已读标记通过 `requestAnimationFrame` 调度；页面使用虚拟时钟时，只推进一次 15 秒不保证轮询后的 rAF 已执行。另确认 `MessagingTransport.read` 有 20 秒超时，不能靠反复推进多个 15 秒来等待（会造成旧读请求超时，出现“读取失败”）。
+- 最终加固：在 15 秒轮询后先让真实事件循环推进 50ms，使响应和 React 更新完成，再推进 50ms 虚拟时钟触发 rAF（总虚拟时间 15.1 秒，仍小于 20 秒超时）；保留原始旧读响应与列表刷新断言。
+- 最终验证：P3 重复 8 次全部通过（`.runtime/long-task/round-062/messaging-p3-nudge-repeat.log`）；整个 `messaging-ui.spec.ts` 49 项全部通过（`.runtime/long-task/round-062/messaging-ui-full.log`）。
+- 本轮只修改测试的时钟/等待方式，不改业务代码；加固后的完整 881 项全量尚待重跑，当前最近一次全绿仍是 24.2 分钟的上一测试树。
+
+## 2026-12-18 UI 时序加固后的 881 项全量全通过
+
+- 当前测试树包含品牌列表返回等待、消息分页回执渲染+底部滚动加固，以及 U04 内部来源、U05 阻断/只读等全部最新断言，全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（24.2 分钟）。
+- 两处曾偶发失败的测试在完整运行中均通过；4 项跳过仍为环境条件跳过，未计为通过。证据：`.runtime/long-task/round-058/full-e2e-current.log`。
+- 该完整运行验证了测试加固与全部最新业务断言，但当前源码完整栈复验仍受 Docker Hub 阻塞。
+
+## 2026-12-18 长全量 UI 时序失败的加固
+
+- 针对上一轮长全量偶发的两处 UI 时序失败：`brand.spec.ts` 在点击项目后先等待详情标题，再执行浏览器后退；`messaging-ui.spec.ts` 分页回执在断言已读 103 前先确认目标回执已渲染，并模拟滚至底部（产品要求底部才自动标记已读）。
+- 加固前品牌用例 3 次重复通过；消息 pages 案例在仅补“推进假时钟轮询”、尚未补“确认目标回执渲染并滚到底部”时的一次 3 次重复中仍有 1 次停在 101（保留失败记录 `.runtime/long-task/round-057/affected-hardened-repeat.log`），随后补上该等待并重复 5 次全部通过。
+- 最终加固后的定向重复结果：品牌筛选 5/5 通过（`.runtime/long-task/round-057/brand-filter-hardened-repeat.log`）；消息 pages 5/5 通过（`.runtime/long-task/round-057/messaging-pages-hardened-repeat.log`）。
+- 本轮只修改测试等待/滚动条件，未修改业务代码；架构校验仍通过且 source hash 未变。加固后的测试树尚未重跑完整 881 项。
+
+## 2026-12-18 U04 内部来源与 U05 阻断/只读断言后的 881 项全量复跑
+
+- 首次完整运行：881 项中 **875 通过、2 失败、4 跳过**（24.3 分钟）。两失败为既有 `brand.spec.ts:449` 项目列表筛选返回与 `messaging-ui.spec.ts:75` 分页发送确认的时序等待；失败上下文显示元素/序号尚未完成，不涉及本轮新增业务代码。证据：`.runtime/long-task/round-056/full-e2e-current.log`。
+- 定向复跑：上述两个 spec 的受影响 6 项 **全部通过**（9.0 秒）。证据：`.runtime/long-task/round-056/affected-rerun-1.log`。
+- 随后同一测试树完整复跑：881 项中 **877 通过、0 失败、4 跳过**（23.9 分钟），包含 U04 内部来源更新、U05 阻断/终止后只读、U06 创作者复用/归档下载与 A 引用/项目中心同步。证据：`.runtime/long-task/round-056/full-e2e-current-rerun.log`。
+- 该结果保留两处间歇性 UI 时序失败的记录；不能把第一次失败隐去，也不能把定向通过等同于全量通过。当前源码完整栈复验仍被 Docker Hub 阻塞。
+
+## 2026-12-18 U06 最新断言后的 881 项全量全通过
+
+- 当前测试树包含 U06 创作者侧复用与归档后旧批准复用下载、A 引用同步、项目中心更新、U04/U05 最新断言，全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（23.5 分钟）。4 项跳过为环境条件跳过，未计为通过。
+- U06 创作者复用/归档下载、U01—U06 合并与生产构建均已通过；该全量仍不能替代当前源码容器完整栈验收。证据：`.runtime/long-task/round-052/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 网络超时受阻。
+
+## 2026-12-18 当前源码类型检查、生产构建与前端单元测试
+
+- 当前工作树运行 `npm run typecheck` 通过；`npm run build`（Next.js 16.5.2 生产构建 + 生产私有痕迹扫描）通过，输出 59 条生产痕迹检查、私有文件违规 0、开发文档违规 0。
+- `npm run test --workspace apps/web`：**394 通过、14 跳过、0 失败**（408 项）。此前项目中心测试仍断言旧 U04 缺口文案，已改为当前“内部来源变更/版本比较”表述后通过。
+- 架构校验再次通过，source hash 仍为 `d993e12e...`，A 门禁保持 `verified`。证据：`.runtime/long-task/round-051/typecheck.log`、`production-build.log`、`web-unit.log`、`arch-check-after-unit.log`。
+- 该结果验证当前源码的非容器生产构建，不等同于容器完整栈验收；Docker Hub 仍阻塞。
+
+## 2026-12-18 A 引用同步后的 881 项全量全通过
+
+- 当前测试树包含 A 架构引用同步、项目中心六链摘要更新、U04/U05 最新断言等全部改动，全量 E2E 运行结果：**881 项中 877 通过、0 失败、4 跳过**（23.2 分钟）。4 项跳过为环境条件跳过，未计为通过。
+- A 门禁重签后的 source hash 为 `d993e12e2ecc1a07e29eb9400ebab5700e894ef251a3a78df432ef1a906aac32`；A 门禁与本轮全量均通过，但仍不代表六链/九角色正式闭环。证据：`.runtime/long-task/round-049/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 网络超时受阻。
+
+## 2026-12-18 独立只读复核（角色与 U 链计数不变）
+
+- 独立只读复核报告：`docs/acceptance/2026-12-18-U01-U06-nine-role-reaudit.md`。结论：品牌端-角色 **0/4**、创作者端-角色 **0/4**、平台管理端-角色 **0/1** 均不能上调；U01—U06 六条链仍为 partial，未达正式闭环。
+- 复核依据：当前 881 项全量 E2E 为 877 通过、0 失败、4 跳过（23.0 分钟，`.runtime/long-task/round-047/full-e2e-current.log`）；统一用例通过不等于整链/整角色闭环，U02—U06 真实页面表单流程、异常/失效/重放和平台管理员完整流程仍有缺口。
+- 复核同时发现并已修正角色矩阵误归属：品牌所有者/创作者所有者的 U03 策划确认改由品牌/创作者管理员证据承载；创作者成员的 U03 批注处理移除（U04 批注处理保留）；创作者只读成员的 U04 批注拒绝移除。固定分母与九角色计数未变。A 门禁已重签且仍为 `verified`。
+
+## 2026-12-18 U04 来源边界与 U05 争议/终止后的 881 项全量全通过
+
+- 当前测试树包含 U04 来源更新拒绝/source_version 防护、U05 私密争议与双边终止等最新断言，全量 E2E 运行结果：**881 项中 877 通过、0 失败、4 跳过**（23.0 分钟）。4 项跳过仍为环境条件跳过，未计为通过。
+- U04/U05 及 U01—U06 合并用例均通过；全量包含此前的 A 门禁文档修复、U06 跨范围/过期目标、真实页面检查与 keep-alive 修复后的 O 验收。证据：`.runtime/long-task/round-047/full-e2e-current.log`。
+- 当前源码完整栈复验仍因 Docker Hub 网络超时受阻，不能以浏览器全量通过替代容器栈验收。
+
+## 2026-12-18 U04 任务证据/版本历史与 U06 跨范围/过期目标后的 881 项全量全通过
+
+- 当前测试树新增 U04 任务资料检索与版本历史保留断言，此前 U06 跨范围/过期目标断言也并入；全量 E2E 结果：**881 项中 877 通过、0 失败、4 跳过**（22.9 分钟）。4 项跳过仍为环境条件跳过，未计为通过。
+- U04 文件通过（7.7 秒，总耗时 8.7 秒）；U01—U06 合并 8 项通过（1.1 分钟）；全量 881 项通过（22.9 分钟）。证据：`.runtime/long-task/round-043/u04-evidence-history.log`、`u01-u06-with-u04-evidence.log`、`full-e2e-current.log`。
+- 此后 U04 又补外部合作来源更新拒绝与 `page_source_conflict` 保护：来源更新返回 `409 bilateral_change_required`，不匹配 source_version 保存草稿返回 `409 page_source_conflict`；U04 文件通过（8.5 秒，总耗时 9.7 秒），U01—U06 合并 8 项通过（1.2 分钟），随后已在最新 881 项全量复跑中通过（877/0/4，23.0 分钟）。证据：`.runtime/long-task/round-044/u04-source-change.log`、`u01-u06-with-u04-source-guard.log`、`.runtime/long-task/round-047/full-e2e-current.log`。
+- U04 内部来源更新：内部项目来源版本 1→2，当前来源商品切换到新商品，立项 `scope_snapshot` 保持不变；外部合作来源拒绝路径仍在同一用例中验证。该内部项目不是本链详情页合作项目本身，二者不能互相替代。U04 文件通过（8.1 秒，总耗时 10.0 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-055/u04-internal-source.log`、`u01-u06-with-u04-internal-source.log`。
+- U04 真实页面版本比较/载入：创作者成员打开真实详情页编辑器，选择 v1/v2 在“版本比较”区域显示两版标题，选择 v1 并“载入此版”确认后标题回到 v1，服务器文档版本未变。U04 文件通过（9.8 秒，总耗时 11.1 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-059/u04-history-compare-restore.log`、`u01-u06-with-u04-history.log`。
+- U04 真实 UI 保存草稿：真实编辑器载入旧版后修改标题，经确认保存，API 读到页面版本递增且草稿标题为 `U04 detail page v2 via UI`；后续 v2 正式提交与验收继续通过。U04 文件通过（9.6 秒，总耗时 10.7 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-066/u04-ui-draft-edit.log`、`u01-u06-with-u04-ui-draft.log`。
+- U04 真实页面最终验收：品牌管理员打开带任务深链的项目页，看到正式交付标题 `U04 detail page v2`，点击“验收通过”并确认“确认验收”；随后 API 读到任务 accepted、交付验收数量 1。U04 文件通过（10.9 秒，总耗时 11.9 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-068/u04-acceptance-ui.log`、`u01-u06-with-u04-acceptance-ui.log`。
+- U04 真实详情页正式提交：创作者管理员打开详情页编辑器，选择已保存版本 v1/v2，点击“正式提交详情页”并确认“确认正式提交”；等待提交响应后从任务读取品牌任务和提交编号，后续反馈处理、品牌退回、第二版修订和页面验收都继续通过。U04 文件通过（16.7 秒，总耗时 18.0 秒）；U01—U06 合并 8 项通过（1.5 分钟）。证据：`.runtime/long-task/round-082/u04-ui-formal-submit.log`、`u01-u06-with-u04-ui-formal-submit.log`。该断言已纳入 round-083 的 881 项全量复跑。
+- U04 真实 UI 批注创建：品牌成员在真实项目任务页打开“批注与处理”，选择目标区块、填写 `U04 brand member feedback`，点击“添加批注”并确认，等待反馈 POST 完成后可见反馈；随后创作者与品牌处理状态继续通过。U04 文件通过（12.4 秒，总耗时 13.5 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-069/u04-feedback-ui.log`、`u01-u06-with-u04-feedback.log`。
+- U04 真实页面品牌退回与所有者验收：品牌管理员在真实任务页打开 v1 细节交付，点击“退回修改”、填写审核意见并确认；后续创作者提交 v2 后，品牌所有者在真实项目页点击“验收通过”并确认“确认验收”，API 读到验收数量 1。U04 文件通过（18.7 秒，总耗时 19.9 秒）；U01—U06 合并 8 项通过（1.5 分钟）。证据：`.runtime/long-task/round-084/u04-owner-acceptance-admin-return.log`、`u01-u06-with-u04-owner-acceptance.log`。该断言已纳入 round-085 的 881 项全量复跑。
+- U04 真实 UI 反馈处理：创作者在真实任务页填写处理说明并确认“标记已处理”，展开处理记录后可见说明；品牌成员在真实任务页确认“解决批注”；API 分别读到 `addressed` 与 `resolved`。U04 文件通过（14.5 秒，总耗时 15.7 秒）；U01—U06 合并 8 项通过（1.3 分钟）。证据：`.runtime/long-task/round-071/u04-feedback-status-ui.log`、`u01-u06-with-u04-feedback-status.log`。
+- U04 批注重新打开与只读写入拒绝：品牌成员在真实任务页完成“解决→重新打开→再解决”，事件序列为 addressed/resolved/open/resolved；创作者只读成员在真实页面不显示“添加批注”或“标记已处理”，API 状态写入返回 403。U04 文件通过（20.1 秒，总耗时 21.4 秒）；U01—U06 合并 8 项通过（1.5 分钟）。证据：`.runtime/long-task/round-086/u04-feedback-reopen-viewer.log`、`u01-u06-with-u04-feedback-reopen.log`。该断言已纳入 round-087 的 881 项全量复跑。
+- U05 私密争议：品牌管理员发起、创作者管理员追加记录、品牌管理员解决；双方成员/只读写入返回 403，成员可读且 `can_write=false`，争议版本与条目一致。U05 文件通过（8.4 秒，总耗时 9.6 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-045/u05-private-dispute.log`、`u01-u06-with-u05-dispute.log`。
+- U05 双边终止：品牌管理员发起终止，品牌管理员确认本方，创作者成员/只读确认返回 403，创作者管理员确认后状态为 `terminated`。U05 文件通过（8.7 秒，总耗时 9.8 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-046/u05-termination.log`、`u01-u06-with-u05-termination.log`。
+- U05 阻断与终止后只读：待确认变更时终止返回 `409 termination_pending_work`，项目归档阻断项含 `pending_changes`；未解决争议时含 `pending_disputes`，解决后移除；终止后新争议返回 `409 dispute_read_only`，争议页 `can_write=false`。U05 文件通过（9.9 秒，总耗时 11.3 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-054/u05-blockers-log.log`、`u01-u06-with-u05-blockers.log`。
+- U05 成功收尾/归档：同工作区内部图片项目上传证明并验收 1 张，项目归档阻断项为空，品牌所有者归档成功。该内部项目不是本条 U05 双边合作项目本身；后续已另补双边合作项目自身的成功收尾/归档（见下条）。U05 文件通过（9.5 秒，总耗时 10.8 秒）；U01—U06 合并 8 项通过（1.3 分钟）。证据：`.runtime/long-task/round-060/u05-closeout-archive.log`、`u01-u06-with-u05-closeout.log`。
+- U05 双边合作项目成功收尾/归档：另建一条真实双边合作，完成创作者制作提交与品牌验收后，品牌归档先因缺少创作者收尾被拒（`project_incomplete`）；创作者管理员在真实项目页确认本方收尾，品牌项目归档阻断项清空；品牌所有者在真实项目页归档，创作者页显示“合作已归档”且无新建制作任务按钮；归档后品牌新建任务返回 `409 project_archived`，创作者侧项目只读且新建任务返回 `409 project_locked`。U05 文件通过（13.9 秒，总耗时 14.9 秒）；U01—U06 合并 8 项通过（1.3 分钟）。证据：`.runtime/long-task/round-075/u05-bilateral-closeout.log`、`u01-u06-with-u05-bilateral-closeout.log`。该断言已纳入 round-079 的 881 项全量复跑。
+- U05 创作者侧变更提议：创作者成员发起变更，品牌成员拒绝返回 403，品牌管理员说明理由拒绝后状态为 `rejected`，项目金额保持 20000 不变。U05 文件通过（9.0 秒，总耗时 10.1 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-064/u05-creator-change.log`、`u01-u06-with-u05-creator-change.log`。
+- U05 真实变更/争议/终止页面：变更记录显示合作变更已生效、创作者提议已拒绝及拒绝原因；合作详情争议区显示“已记录解决”和双方历史；终止区显示“已双边确认终止”及原因。U05 文件通过（11.0 秒，总耗时 12.2 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-065/u05-real-pages.log`、`u01-u06-with-u05-real-pages.log`。
+- 同轮再次探测 Docker Hub：`docker pull python:3.12-slim-bookworm` 仍在 `registry-1.docker.io:443` 连接超时失败（`.runtime/long-task/round-043/docker-python-pull.log`）；当前源码完整栈复验继续受阻。
+
+## 2026-12-18 A 架构文档修复与 A 门禁重签
+
+- 修复 A 门禁架构文档中的陈旧实现状态：`00-current-architecture.md`、`01-scope-trace.md`、`06-user-journeys.md`、`07-decisions-and-differences.md` 更新 D04-15/16、功能计数（75 implemented、1 partial、2 planned）、U02 报价有效期/服务分类、U04 视频、U05 争议等描述，不改变功能 ID/范围与角色分母。
+- 重新生成架构清单（页面/接口/数据字典/ER），`node scripts/check-architecture.mjs` 校验无错误，随后 `--record` 重签 A 设计门禁；source hash 更新为 `fc2f3d97596d9002340300152f7a448725f537c3a3e22541feae4bcb321c38bf`，已验证时间为 2026-12-17T16:45:52.763Z。
+- 复验：`architecture-center.spec.ts`、`project-center-server.spec.ts`、`project-center.spec.ts` 共 11 项通过（40.7 秒）；A 门禁 Node 单元测试 1 项通过；项目中心读取 A 门禁状态为 `verified`。证据：`.runtime/long-task/round-041/a-architecture-check.log`、`architecture-export.log`、`a-record-inventory.log`、`a-gate-browser.log`、`a-gate-unit.log`。
+- 该修复只处理架构设计与门禁产物，不替代 U01—U06/九角色正式复核，不改角色计数。
+- 后续同步：将六条统一测试源加入架构旅程、更新 U01—U06 partial 摘要和 CHG-13 当前指针，并更新项目中心六链覆盖/缺口与焦点步骤；重新生成架构清单并再次重签 A 门禁，source hash 为 `d993e12e2ecc1a07e29eb9400ebab5700e894ef251a3a78df432ef1a906aac32`。架构校验无错误；11 项浏览器与 1 项 Node 单元测试通过（`.runtime/long-task/round-048/`）。角色/整链计数不变。
+
+## 2026-12-18 U02 申请/权限与 U03 来源断言后的 881 项全量全通过
+
+- 当前测试树包含 U02 公开需求申请重复/跨申请人、权限失效页面通知，以及 U03 非法来源引用拒绝等最新断言，全量 E2E 运行结果：**881 项中 877 通过、0 失败、4 跳过**（23.7 分钟）。4 项跳过仍为固定 C 演示账号 2 项、`dev-roles` 无就绪私有夹具 1 项、完整栈专用 B 用例 1 项，未计为通过。
+- U01—U06、U02/U03 最新分支、角色边界、真实页面检查、keep-alive 修复后的 O 验收及其他全部用例均通过。证据：`.runtime/long-task/round-039/full-e2e-current.log`。此后又加入 U06 跨范围/过期目标断言，U06 单跑与 U01—U06 合并 8 项通过，随后已在最新 881 项全量复跑中通过（877/0/4，23.0 分钟）。
+- 当前源码完整栈复验仍因 Docker Hub 基础镜像拉取超时受阻，不能用当前全量浏览器通过替代容器栈验收。
+
+## 2026-12-18 U03 最新断言后的 881 项全量全通过
+
+- 当前测试树包含 U03 策划退回修订、正式交付验收，以及 U02/U06 此前新增断言，全量 E2E 运行结果：**881 项中 877 通过、0 失败、4 跳过**（22.2 分钟）。4 项跳过仍为固定 C 演示账号 2 项、`dev-roles` 无就绪私有夹具 1 项、完整栈专用 B 用例 1 项，未计为通过。
+- U01—U06、U03 新分支、角色边界、真实页面检查、keep-alive 修复后的 O 验收及其他全部用例均通过。证据：`.runtime/long-task/round-035/full-e2e-current.log`。此后又加入 U03 非法来源引用拒绝、U02 公开需求申请边界与权限失效页面通知断言，U03/U02 单跑与 U01—U06 合并 8 项通过，随后已在 2026-12-18 最新全量复跑中通过（877/0/4，23.7 分钟）。
+- 当前源码完整栈复验仍因 Docker Hub 基础镜像拉取超时受阻，不能用当前全量浏览器通过替代容器栈验收。
+
+## 2026-12-17 最新断言后的 881 项全量全通过
+
+- 当前测试树在加入 U02 报价退回修订/公开内容下架、U06 复用拒绝/取消、成员移除失效、项目目标复用与归档断言后，全量 E2E 再次运行：**881 项中 877 通过、0 失败、4 跳过**（22.4 分钟）。4 项跳过仍为固定 C 演示账号 2 项、`dev-roles` 无就绪私有夹具 1 项、完整栈专用 B 用例 1 项，未计为通过。
+- U01—U06 统一用例、U02/U06 新分支、之前的角色边界与真实页面检查、keep-alive 修复后的 O 验收及其他全部用例均通过。证据：`.runtime/long-task/round-032/full-e2e-current.log`。此后又加入 U03 策划退回修订与正式交付验收断言，U03 单跑和 U01—U06 合并 8 项通过，随后已在 2026-12-18 全量复跑中通过（877/0/4，22.2 分钟）。
+- 当前源码完整栈复验仍因 Docker Hub 基础镜像拉取超时受阻，不能用当前全量浏览器通过替代容器栈验收。
+
+## 2026-12-17 隔离 API keep-alive 修复与当时 881 项全量全通过
+
+- 复现与修复：全量中 O 验收用例偶发 `route.fetch: read ECONNRESET`。隔离测试 API 使用 Uvicorn 默认 5 秒 keep-alive，长流程空闲后 Node 端可能复用服务端已关闭的连接；将 `scripts/isolated-platform-api.py` 的 `timeout_keep_alive` 设为 60 秒。该脚本仅用于测试隔离 API，不改变生产服务配置。
+- 复验：O 验收连续运行 5 次全部通过（1.6 分钟）；J/K/N/O/P 与平台相关 51 项门禁浏览器批次全部通过（3.0 分钟）。J/K 证书已更新脚本散列并记录 `isolated_api_recheck`；NOP 证书产物清单未列入该脚本，已记录该门禁定义局限，O/N/P 用例实际复跑通过；LM 仍为 partial。
+- 该次运行时点的测试树全量 E2E：**881 项中 877 通过、0 失败、4 跳过**（22.3 分钟）。4 项跳过为固定 C 演示账号 2 项、`dev-roles` 无就绪私有夹具 1 项、完整栈专用 B 用例 1 项；未计为通过。U01—U06、角色、真实页面检查、keep-alive 修复后的 O 验收及全部其他用例均通过。此后补入的 U02 报价退回修订/公开内容下架、U06 复用拒绝/取消、成员移除失效、项目目标复用与归档断言已并入最新全量复跑并通过（877/0/4，22.4 分钟）。
+- 证据：`.runtime/long-task/round-026/o-keepalive-repeat5.log`、`.runtime/long-task/round-026/gate-browser-after-keepalive.log`、`.runtime/long-task/round-026/full-e2e-final.log`。当前源码完整栈复验仍因 Docker Hub 基础镜像拉取超时失败；不能以当前全量 E2E 全通过替代容器栈验收。
+
+## 2026-12-17 独立证据审计与 U01 需求下架补测
+
+- 独立只读子代理审阅了 U01—U06、角色用例、放行规则、角色矩阵、验证记录与架构映射。结论：固定计数（0/4、0/4、0/1）与项目“全文验收”规则一致，六条链和九角色仍未闭环。审计摘要（含证据边界、各链/各角色缺口、文档不一致项）见 `docs/acceptance/2026-12-17-U01-U06-nine-role-independent-audit.md`。本轮只记录审计结论，不将角色或链改为完成。
+- 审计后补充 U01 明确缺口：新增“公开需求下架后，旧公开详情不可访问，待处理申请邀请被拒且不建立合作”的回归，位于 `tests/e2e/u01-procurement-unified.spec.ts`。新用例通过（6.3 秒，命令总耗时 37.4 秒）；U01 文件 3 项全部通过（25.1 秒）。日志：`.runtime/long-task/round-021/u01-demand-withdrawal.log`、`u01-full.log`。
+- 修正文档：`docs/角色权限与进度.md` 不再把创作者成员的作品/报价草稿证据归给品牌成员；新增审计摘要并在 `docs/开发顺序与联调放行.md` 顶部记录当前仍未正式闭环。角色计数保持 0/4、0/4、0/1。
+- U02 跨角色补充：品牌管理员、品牌成员和品牌只读成员均可读取公开作品与创作者资料；管理员和成员可发起套餐咨询并生成私有需求草稿；只读成员发起咨询返回 403 `forbidden`。U02 文件通过（7.6 秒）。证据：`.runtime/long-task/round-021/u02-full.log`。
+- U03 跨角色补充：品牌管理员、品牌成员、品牌只读成员可读取策划；品牌成员/只读成员确认策划返回 403，品牌管理员完成确认；创作者管理员完成正式送审，创作者成员/只读成员送审返回 403。U03 文件通过（8.1 秒）。证据：`.runtime/long-task/round-021/u03-full.log`。
+- U03 策划退回修订：品牌成员/只读成员要求修改返回 403；品牌管理员要求修改后未确认；创作者成员修改草稿、创作者管理员再次送审；品牌成员/只读成员再次确认返回 403；品牌管理员确认最终版本后用该版本完成任务关联。U03 文件通过（8.8 秒，总耗时 10.0 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-033/u03-creative-return.log`、`u01-u06-with-creative-return.log`。
+- U03 正式交付验收：创作者成员上传图片并保存草稿，成员直接提交返回 403；创作者管理员正式提交；品牌成员/只读成员验收返回 403；品牌管理员验收后任务状态变为已验收、项目交付数量增加。U03 文件通过（8.9 秒，总耗时 10.0 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-034/u03-formal-delivery.log`、`u01-u06-with-production-delivery.log`。
+- U03 来源引用拒绝：草稿引用不在项目共享来源内的图片返回 `409 creative_reference_invalid`，随后合法草稿、退回修订和正式交付流程继续通过。U03 文件通过（8.9 秒，总耗时 10.0 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-036/u03-source-reference.log`、`u01-u06-with-source-reference.log`。
+- U04 跨角色补充：创作者管理员执行详情页正式提交，成员/只读提交返回 403；品牌管理员完成最终验收；品牌成员反馈、品牌管理员/成员/只读读取与最终流程保持通过。U04 文件通过（7.6 秒）。证据：`.runtime/long-task/round-024/u04-full.log`。
+- U05 跨角色补充：品牌管理员更新预算并确认本方变更，创作者管理员确认本方变更；双方成员/只读确认变更返回 403；成员/只读读取私有账本返回 403，管理员可读账本。U05 文件通过（7.7 秒）。证据：`.runtime/long-task/round-024/u05-full.log`。
+- U06 跨角色补充：品牌管理员登记成果并批准复用，品牌成员发起复用，品牌只读成员登记/复用拒绝；创作者管理员登记本方成果，创作者成员/只读可读但登记被拒。U06 文件通过（7.6 秒）。证据：`.runtime/long-task/round-024/u06-full.log`。
+- U06 复用异常：同一资产/目标/政策的重复申请返回 `409 library_duplicate`；品牌管理员拒绝复用，拒绝后状态为 `rejected`、不可下载；品牌成员取消本人待处理申请成功，品牌只读成员取消被 403 拒绝；拒绝/取消后的下载均返回 `409 library_locked`。U06 文件通过（7.8 秒，总耗时 8.8 秒）。证据：`.runtime/long-task/round-029/u06-reuse-branches.log`。
+- U06 成员移除失效：移除品牌成员和创作者成员后，他们访问对应成果库、成果和复用详情均返回 404；仍在团队的只读成员保持可读。U06 文件通过（8.6 秒，总耗时 9.7 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-029/u06-member-revocation.log`、`u01-u06-with-member-revocation.log`。
+- U06 项目目标复用与归档：品牌成员对项目目标发起复用、品牌管理员批准，目标链接为真实项目；品牌只读成员归档成果返回 403，品牌管理员归档后默认资产列表隐藏、归档列表可见，归档成果再次发起复用返回 409。U06 文件通过（8.0 秒，总耗时 9.0 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-031/u06-project-archive.log`、`u01-u06-with-project-archive.log`。
+- U06 跨范围与过期目标：跨渠道复用返回 `409 library_scope_conflict`；目标更新后使用旧目标版本复用返回 `409 library_version_conflict`。U06 文件通过（8.6 秒，总耗时 9.7 秒）；U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-040/u06-scope-stale.log`、`u01-u06-with-scope-stale.log`。
+- U06 创作者侧复用与归档下载：创作者成员申请项目目标复用，创作者只读申请被拒，创作者管理员批准并取得受控 ZIP；品牌成果归档后既有已批准项目复用仍可下载，新复用仍被 409 锁定。U06 文件通过（9.4 秒，总耗时 10.6 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-050/u06-creator-archive-reuse.log`、`u01-u06-with-creator-archive-reuse.log`。
+- U06 后端存储边界：`test_accepted_library.py` **58 通过**（3 分 24 秒），覆盖原始存储链接拒绝、存储助手错误映射 `library_storage_unavailable`、损坏/不匹配来源拒绝、空/并发/授权与归档保留已批准包等。仅旧 Starlette/httpx 与 Pydantic 字段告警，0 失败/跳过。证据：`.runtime/long-task/round-053/accepted-library-pytest.log`。
+- U06 真实成果库页面：创作者管理员打开成果库，切到“复用记录”，看到用途并打开“查看用途”，详情显示已批准且可下载用途包；品牌管理员归档后默认列表隐藏成果，勾选“已归档”后可见，复用记录显示既有项目复用。U06 文件通过（10.0 秒，总耗时 11.2 秒）；U01—U06 合并 8 项通过（1.3 分钟）。证据：`.runtime/long-task/round-072/u06-library-pages.log`、`u01-u06-with-u06-library-pages.log`。
+- U06 真实源文件失效：在隔离 platform schema 的媒体根目录中，提交前后快照定位本次正式发布源文件并删除；随后品牌/创作者资产真实预览返回 `503 library_storage_unavailable`，品牌归档资产与创作者资产的既有已批准复用下载均返回同一错误；创作者真实成果库页显示“预览不可用”，打开已批准复用并下载时显示 `操作未完成：library_storage_unavailable`。U06 文件通过（10.7 秒，总耗时 11.9 秒）；U01—U06 合并 8 项通过（1.4 分钟）。证据：`.runtime/long-task/round-076/u06-source-loss.log`、`u01-u06-with-u06-source-loss.log`。来源失效后的新复用申请与重新登记来源校验仍待补。
+- U06 来源失效后的新复用与待审批批准：后端新增回归 `test_source_loss_blocks_new_and_pending_reuse_but_allows_cancel`，`test_accepted_library.py` 现 **59 项通过**（200.59 秒）；统一 U06 用例在来源有效时建立待审批复用与专用目标，删除发布源文件后，新复用申请与待审批批准均返回 `503 library_storage_unavailable`，待审批取消成功，真实页面仍显示预览不可用和下载错误。U06 文件通过（11.4 秒，总耗时 12.7 秒）；U01—U06 合并 8 项通过（1.4 分钟）。证据：`.runtime/long-task/round-078/accepted-library-pytest.log`、`u06-reuse-source-loss.log`、`u01-u06-with-u06-reuse-source-loss.log`。该断言与后端改动已纳入 round-079 的 881 项全量复跑；重新登记来源校验见下条。
+- U06 来源失效后的重新登记校验：在同一隔离上下文中另建品牌内部已验收但未登记的来源，删除其目录源文件后，品牌管理员尝试登记成果返回 `503 library_storage_unavailable`，且未生成对应资产；U06 文件通过（11.9 秒，总耗时 13.1 秒）；U01—U06 合并 8 项通过（1.4 分钟）。证据：`.runtime/long-task/round-080/u06-rereg-source-loss.log`、`u01-u06-with-u06-rereg-source-loss.log`。该断言已纳入 round-081 的 881 项全量复跑。
+- U01—U06 合并复跑：8 项全部通过（58.7 秒）；当前全量套件共 881 项，尚未重跑全部文件。证据：`.runtime/long-task/round-024/u01-u06-full.log`。
+- U03—U06 真实页面检查：U03 品牌管理员看到“策划与分镜”页；U04 创作者只读成员打开详情页编辑器；U05 品牌管理员看到“财务台账”页、品牌成员看到权限提示；U06 品牌管理员在“成果资产”页看到登记成果和“查看 U06 accepted image”入口。U01—U06 合并含真实页面检查后 8 项全部通过（1.0 分钟）。证据：`.runtime/long-task/round-024/u01-u06-ui-full.log`。
+- U02 报价退回修订：品牌所有者退回报价；品牌成员/只读退回返回 403；创作者成员修订草稿、提交被 403；创作者管理员重新提交；品牌管理员确认。U02 文件通过（7.7 秒，总耗时 8.7 秒）。证据：`.runtime/long-task/round-027/u02-quote-revision.log`。
+- U02 公开内容下架：创作者成员/只读下架作品返回 403；创作者只读下架公开资料返回 403；创作者管理员下架作品、服务和公开资料后匿名公开入口均返回 404。U02 文件通过（7.7 秒，总耗时 8.8 秒）。U01—U06 合并 8 项通过（1.1 分钟）。证据：`.runtime/long-task/round-027/u02-withdrawal.log`、`u01-u06-latest.log`。
+- U02 公开需求申请边界：品牌准备并发布需求；创作者管理员申请成功；完全相同重试返回原申请，修改内容返回 `409 marketplace_application_exists`；创作者成员/只读申请返回 403；另一创作工作区看不到该申请，尝试撤回返回 `404 marketplace_not_found`。U02 文件通过（8.7 秒，总耗时 9.9 秒）；U01—U06 合并 8 项通过（1.2 分钟）。证据：`.runtime/long-task/round-037/u02-application-branches.log`、`u01-u06-with-application-branches.log`。
+- U02 权限失效页面：成员移除前通知页可见通知，移除后刷新通知页无通知行、旧合作详情不再显示。U02 文件通过（9.8 秒，总耗时 11.0 秒）；U01—U06 合并 8 项通过（1.3 分钟）。证据：`.runtime/long-task/round-038/u02-permission-page.log`、`u01-u06-with-permission-page.log`。
+- 当前 881 项全量复跑：**876 通过、1 失败、4 跳过**（21.5 分钟）。U01—U06 与角色用例全部通过；唯一失败为 `acceptance-o-20261117` 的隔离 API `route.fetch: read ECONNRESET`（GET milestones），属传输层抖动；该用例单独重跑通过（18.1 秒）。证据：`.runtime/long-task/round-024/full-e2e-current.log`、`acceptance-o-rerun.log`。仍未取得当前 881 项全量全通过。
+- 完整栈网络重试：再次执行 `docker pull python:3.12-slim-bookworm` 仍因连接 `registry-1.docker.io:443` 超时失败；当前源码容器栈仍不能复验。日志 `.runtime/long-task/round-021-python-base-pull.log`。
+- 当前全量套件新增本 U01 用例后为 881 项；上一次全量全绿结果 876 通过/0 失败/4 跳过对应新增前的 880 项，尚未重跑全量。新增 U01 用例和 U01 整套已单独通过，不能把旧全量计数直接当作新树结果。
+
+## 2026-12-17 全量 E2E 全通过；当前完整栈重跑受网络阻塞
+
+- 平台隔离夹具清理修复：`tests/e2e/helpers/platform-api.ts` 关闭上下文前执行 `unrouteAll({behavior:'ignoreErrors'})`。此前的 AF、D 两项 `route.fetch: Request context disposed` 在单独复跑和门禁浏览器批次 51 项中不再出现；该测试夹具文件属于 J/K/LM/NOP 证书产物，已按复验结果追加更新 J/K/N/O/P 散列，LM 仍为 partial。项目中心与门禁浏览器 8 项复验通过，J/K/N/O/P 状态均为 verified。
+- 修复后全量 E2E：880 项中 **876 通过、0 失败、4 跳过**，20.9 分钟。4 项跳过为明确的环境条件跳过：固定 C 演示账号 2 项、`dev-roles` 无就绪私有夹具 1 项、完整栈专用 B 用例 1 项；未计入通过。压力重复中曾出现一次 Edge worker 进程退出（3221226505，无业务断言失败），最终全量运行未再出现。
+- 前端复验：Node 408 项中 394 通过、14 跳过、0 失败；类型检查、生产构建通过。证据（`.runtime/long-task/round-020/`）：`platform-close-fix-repeat5.log`（10 次压力中 9 通过、1 次 Edge worker 崩溃）、`platform-close-fix-rerun.log`（AF/D 2 项通过）、`gate-browser-after-fixture-fix.log`（51 项通过）、`project-center-after-fixture.log`（8 项通过）、`full-e2e-final.log`（876 通过/0 失败/4 跳过）、`web-unit-after-fixture.log`。
+- 当前源码完整栈重跑尝试：启动 Docker Desktop 后执行 `scripts/verify-full-stack.ps1 -KeepRunning` 在 `stage=start` 失败，Docker BuildKit 拉取基础镜像元数据时连接 `registry-1.docker.io:443` 超时；记录为 `passed=false`、`apiWorkerVerified=false`、`browserVerified=false`，诊断见 `.runtime/b-infra-cbd40235323a464ba477c4f2bba47ecc.diagnostic.json`，记录 `.runtime/bcp-full-stack-verify-ccb396dd6ba0.json`，日志 `.runtime/long-task/round-020/full-stack-current.log`。本轮前期 round-015 的完整栈通过基于修复退出竞态前的源码，不能冒充当前最终源码的容器复验；当前开发服务、生产构建与浏览器回归通过不等于容器栈已复验。
+
+## 2026-12-17 退出登录竞态修复与全量复跑
+
+- 复现与根因：在 `/members` 刷新后点击退出，`/auth/logout` 返回 200 的同时，两个后台请求的迟到 401 触发 `bcp:unauthenticated`；会话过期处理把显式退出标记清掉，受保护路由随后重定向到 `/login?next=/app/.../members`。重复运行原账户用例 20 次失败 1 次；调试记录见 `.runtime/long-task/round-019/logout-debug-repeat30-reload.log`。
+- 修复：`apps/web/src/components/session.tsx` 增加显式退出标记和 `/auth/me` 检查代次；显式退出后忽略迟到的 `bcp:unauthenticated`，旧 `/auth/me` 响应不得改写新状态；`setUser` 同时结束加载状态。新增 `accounts.spec.ts` 的迟到过期回归用例。
+- 回归：修复前带刷新的迟到用例重复 10 次失败 1 次；修复后两个退出用例各重复 20 次，共 40/40 通过（`.runtime/long-task/round-019/logout-race-green.log`）。前端 Node 408 项中 394 通过、14 跳过、0 失败；类型检查与生产构建通过。
+- 修复后全量 E2E：880 项中 **874 通过、2 失败、4 跳过**（20.4 分钟）。失败项为 `acceptance-af.spec.ts` 的 AF 目录/计划用例和 `package-d.spec.ts` 的 D 媒体用例，均为 `platformFixture` 关闭上下文时后台请求尚未完成导致的 `route.fetch: Request context disposed`，不是业务断言；两项单独复跑通过（22.6 秒）。因此退出登录竞态已解决，但尚未取得全量全通过。
+- 证据：`.runtime/long-task/round-019/logout-race-red3.log`、`logout-race-green.log`、`logout-debug-repeat30-reload.log`、`full-e2e-final.log`、`fixture-close-rerun.log`、`web-unit.log`、`web-typecheck.log`、`web-build.log`。
+
+## 2026-12-17 J/K/N/O/P 证书兼容复验与显式重签
+
+- 核对证书差异：J 为 `conftest.py`、`test_detail_pages.py`、`block-generation-ui.spec.ts`、`acceptance-j-20261117.spec.ts`；K 为 `conftest.py` 和 `requirements.lock`；N/O/P 仅为 `conftest.py`。生产源码未变。K 的当前 `requirements.lock` 与原始验收文件内容逐行一致，仅 CRLF→LF 导致散列不同。
+- 复验：J/K 父级 109 通过、音轨修复后视频 21 通过、J 详情页 40 通过、N 60 通过、O 79 通过/1 跳过（宿主符号链接 WinError 1314）、P 统计 44 通过、P 平台扩展 169 通过；J 包 Node 13 通过；完整前端 Node 408 项中 394 通过、14 跳过、0 失败；类型检查通过。真实浏览器最终同一批次 51 通过、0 失败（3.2 分钟）。依赖锁 56 项全部与安装环境一致，`pip check` 无破损，`pip-audit -r requirements.lock` 无已知漏洞；当前锁已用于独立完整栈构建。
+- 按兼容复验结果显式更新 `docs/acceptance/JK-closure-gate.json` 和 `docs/acceptance/NOP-closure-gate.json` 的受影响测试基础设施/锁文件散列，并保留 `previous_verified_at` 与 `compatibility_recheck` 引用；`decision/apiVerified/browserVerified/reviewed` 与原业务范围未改写。完整记录见 `docs/acceptance/2026-12-17-JK-NOP-compatibility-recheck.md`。
+- 门禁及项目中心复验：J/K/N/O/P 产物失配数均为 0，项目中心状态均为 verified；门禁与项目中心浏览器 8 项通过（25.3 秒）；前端全套 394 通过、14 跳过。证据在 `.runtime/long-task/round-018/`：`gate-reverify-*.log`、`gate-browser-reverify-final.log`、`lock-version-check.log`、`pip-check.log`、`pip-audit-lock.log`、`web-unit-after-gate.log`、`project-center-after-gate.log`。
+
+## 2026-12-17 修复后全量 E2E 复跑
+
+- 修复首轮 14 项失败后重跑全部 93 个 Playwright 文件：879 项中 **874 通过、1 失败、4 跳过**，耗时 23.5 分钟。首轮 14 项失败现已全部有定向通过证据；本次全量中仅 `accounts.spec.ts` 的退出登录断言失败。
+- 唯一失败：点击“退出登录”后实际落在 `/login?next=%2Fapp%2F...%2Fmembers`，测试期望 `/login`。单用例复跑通过（2.1 秒），说明是显式退出与受保护路由替换之间的时序/状态竞态而非稳定复现；目前不能据此宣称全量全通过，后续需稳定处理该竞态。
+- 证据：`.runtime/long-task/round-018/full-e2e-after-gate.log`、`accounts-logout-rerun.log`、`failed-subset-after-cert-recheck.log`（28 项全通过）。
+
+## 2026-12-17 全量 E2E 首轮失败收口
+
+- 首轮全量 14 项失败经过测试侧修复与定向复验，13 项已有通过证据；仅项目中心的 J/K/N/O/P 证书状态断言仍失败。新增修复包括：为 `marketplace-creator-ui` 夹具补 `/marketplace/service-categories` 空列表响应；消息 R1 五个模式在点击确认后等待补漏请求真正触发，再检查已读顺序；生成提议的 pending 用例在释放旧响应前等待组件中止控制器；正式导出的 `ignoreAbort` 探针提前创建 trace 并监听 abort，且同样先确认中止再释放响应；项目执行里程碑完成改为轮询服务端状态。
+- 失败子集复跑结果：最终 28 项中 **26 通过**；项目中心证书状态断言失败（期望 `verified`，实际 `partial`）；另 1 次为 Edge worker 意外退出（`project-execution` 单独重新运行 6.6 秒通过）。首轮 14 项中的 J、生成提议、市场、消息、导航、正式导出与项目执行均已定向通过；不能据此宣称全量 E2E 已通过，因为修复后尚未重跑全部 879 项。
+- 项目中心 J/K/N/O/P 仍为 `partial`：`conftest.py`、`test_detail_pages.py` 等测试基础设施快照变化使证书按规则失效；K 还存在此前已有的 `requirements.lock` 差异。兼容复验和显式重签只能在实际重跑对应专项并核对证据后进行，不能直接改证书哈希。
+- 证据：`.runtime/long-task/round-016/marketplace-creator-fix-rerun.log`、`.runtime/long-task/round-016/messaging-r1-fix-rerun.log`、`.runtime/long-task/round-016/block-generation-fix-rerun.log`、`.runtime/long-task/round-016/late-response-ordering-rerun.log`、`.runtime/long-task/round-017/page-artifact-rerun.log`、`.runtime/long-task/round-017/project-execution-rerun.log`、`.runtime/long-task/round-017/failed-subset-after-fixes.log`、`.runtime/long-task/round-017/failed-subset-final.log`。
+
+## 2026-12-17 全量浏览器 E2E 回归与失败分类
+
+- 在克隆工作区运行全部 93 个 Playwright 文件（`WEB_BASE_URL=http://127.0.0.1:3000`、`API_BASE_URL=http://127.0.0.1:8000`，单 worker）：879 项中 **861 通过、14 失败、4 跳过**，耗时 25.5 分钟。完整栈专用用例未提供 `BCP_FOUNDATION_WEB_URL` 时按代码自行跳过；本次没有把跳过项计为通过。
+- 对首轮 14 项失败做定向复跑（grep 命中 28 项，含同类变体）：17 通过、11 失败。分类如下：
+  - **测试准备或旧断言，已修复并定向通过 3 项**：`acceptance-j-20261117` 先创建 `.runtime/jp-J-logs`；`navigation.spec.ts` 的 brand 所有者管理链接预期更新为含预算与收支/经营统计/操作记录；`marketplace.spec.ts` 改为检查实际申请卡片状态而不是隐藏 select option。定向复跑分别通过（J 11.3 秒、marketplace 4.2 秒、navigation 2.8 秒）。
+  - **仅单个复跑通过、仍保留在首轮失败清单 3 项**：`page-artifact-ui` 2 项、`project-execution.spec.ts` 1 项。属于时序/环境不稳定的真实信号，未计为已修复，也不能据此宣称全量通过。
+  - **仍稳定复现 8 项**：`block-generation-ui` 的 pending-abort 2 项（全量失败 account/logout，定向复跑失败 task/logout，其他 transition 通过，呈时序抖动）、`marketplace-creator-ui` 服务选项用例 1 项、`messaging-ui` R1 ack/unknown/pages/away 4 项、`project-center-server` 的 J/K/N/O/P 验证状态断言 1 项。
+- 项目中心 J/K/N/O/P 现为 partial 的真实原因已核对：本轮对 `apps/api/tests/conftest.py`、`test_detail_pages.py` 和既有依赖/测试基础设施的修复改变了源码快照，证书按规则失效；其中 K 还受既有 `requirements.lock` 差异影响。正确处置是兼容复验后显式重签，不能用修改测试断言或自动改哈希掩盖。
+- 本次 E2E 使用本机验证数据库并生成/覆盖部分已跟踪证据截图，未改表结构、未提交或推送。证据：`.runtime/long-task/round-016/full-e2e.log`、`failed-rerun.log`、`tested-fixes-rerun.log`、`marketplace-fix-rerun.log`。861 项通过只作为当前基线，不写成“全量浏览器验收通过”。
+
+## 2026-12-17 独立完整栈验收
+
+- 启动本机 Docker Desktop 后连接 Docker 29.9.2；运行 `scripts/verify-full-stack.ps1 -KeepRunning` 退出码 0。独立验收项目为 `bcp-full-stack-verify-ccfb24fd3586`，Web `http://127.0.0.1:9043`、API `http://127.0.0.1:9044`，不属于原 3000/8000 开发环境，也不导入原业务数据。
+- 结果记录：`passed=true`、`coldBuild=true`、`apiWorkerVerified=true`、`browserVerified=true`、`stage=passed`；空卷证明为 `databaseTables=0`、`redisKeys=0`、`mediaFiles=0`（迁移前）。完整栈包含 PostgreSQL17、Redis7、一次性 Alembic 迁移、API、Next 生产 Web、Celery Worker/Beat 共六个健康服务。真实浏览器 `full-stack-foundation.spec.ts` 1 项通过（6.1 秒）。Web 登录页与 API `/health/ready` 均返回 200。
+- 该验收涵盖全新空卷冷构建、真实迁移、Worker 重试/恢复、服务重启后的持久化及真实浏览器账户/工作区/商品/图片操作；证据：`.runtime/long-task/round-015/full-stack-verify.log`、`.runtime/bcp-full-stack-verify-ccfb24fd3586.result.json`、`.runtime/bcp-full-stack-verify-ccfb24fd3586.empty.json`、`.runtime/bcp-full-stack-verify-ccfb24fd3586-browser.log`。验收栈按 `-KeepRunning` 保留，不删除数据卷。
+- Docker/Linux 部署恢复这一限定项已补齐；仍不等于生产公网部署、备份恢复、性能容量、完整九角色/六链放行或最终发布验收。Docker 引擎曾在本轮前期不可用，后经启动 Docker Desktop 解决。
+
+## 2026-12-17 创作者团队操作记录缺口修复
+
+- 任务矩阵要求创作者所有者/管理员可查看本团队操作日志，但实施实际只允许品牌工作区，前端也只对品牌管理者展示入口。新增先写失败的回归：`apps/api/tests/test_creator_audit.py` 要求 creator owner/admin 可读、member/viewer 返回 403 `forbidden`、跨工作区读取返回 404 `workspace_not_found`；修复前 4 项均实际失败（owner/admin 得到 `brand_workspace_required`，member/viewer 错误码也不符）。
+- 实现只调整授权和入口，不新增端点、表或迁移：`/brand/audit` 改为当前工作区类型的所有者/管理员可读；前端 `BrandAuditPage` 不再限制品牌类型；创作者工作区管理导航、登录目标校验、工作区切换与本地调试角色路径对所有者/管理员允许 `audit`，成员/只读仍回退或拒绝。旧角色回归测试中“创作者工作区访问 audit 必须 403”的过期断言已按目标矩阵更新。
+- 定向结果：创作者审计新增测试 4 项通过（9.88 秒）；`test_creator_audit.py` + `test_brand_role_foundation.py` 合并 33 项通过（70.20 秒）。前端导航/登录/调试角色 43 项通过；完整前端 Node 408 项中 394 通过、14 项环境条件跳过、0 失败；类型检查和生产构建通过。浏览器 `roles-home-navigation.spec.ts` 在真实隔离 fixture 中点击创作者所有者/管理员“操作记录”页面成功，成员/只读无入口，1 项通过（16.8 秒）。
+- 证据：`.runtime/long-task/round-014-creator-audit-red.log`、`round-014-creator-audit-green.log`、`round-014-backend-role-regression.log`、`.runtime/long-task/round-014/web-typecheck.log`、`.runtime/long-task/round-014/web-unit.log`、`.runtime/long-task/round-014/web-build.log`、`.runtime/long-task/round-014/roles-home-navigation-after-audit.log`。未提交/推送，九角色与六链计数不变。
+
+## 2026-12-17 基础设施静态契约与 Docker 部署阻塞
+
+- `docker info` 连接 `npipe:////./pipe/dockerDesktopLinuxEngine` 失败，当前 Docker Desktop Linux 引擎不可用；未执行容器冷启动、Worker/Beat、独立数据库/Redis迁移、容器浏览器或备份恢复验证。证据：`.runtime/long-task/round-012-docker-info.log`。
+- 在无 Docker 守护进程条件下运行 `tests/infra-contract.tests.ps1`，输出 `Compose config and isolated-service contracts passed (no daemon needed).` 和 `B infra static contracts passed`，退出码 0。静态检查覆盖隔离 Compose 服务、私有网络、非 root 镜像、迁移门禁、不暴露 DB/Redis 主机端口和依赖安全锁定形式；日志在 `.runtime/long-task/round-012-infra-contract.log`。
+- 该结果只证明静态基础设施契约，不替代 R 或容器部署验收。当前项目前后端本机服务仍使用复制来的验证 PostgreSQL；不能被表述为 Docker 完整栈已通过。中期演示与证据索引已整理为 `docs/中期演示与证据索引.md`。
+
+## 2026-12-17 依赖安全补丁升级与回归
+
+- 升级前实际审计：`next@16.4.3`（moderate，范围 16.0.0—16.4.4，修复版 16.5.2）、`dompurify@3.4.17`（high）、`semver@7.8.5`（moderate），共 3 个受影响依赖。
+- 受控补丁升级：`apps/web/package.json` 将 Next 精确版本从 `16.4.3` 升级到 `16.5.2`；根 `package.json` 增加 `dompurify=3.5.1`、`semver=7.8.6` 的 overrides；通过 npm 安装后实际版本为 Next 16.5.2、dompurify 3.5.1、semver 7.8.6，`sharp` 为 0.35.6。官方 npm 审计从 3 项降为 **0 漏洞**（`.runtime/long-task/round-011-final-audit.json`）。
+- 构建与前端验证：`npm run typecheck` 通过；Node 测试 408 项中 **394 通过、14 项环境条件跳过、0 失败**；Next 16.5.2 生产构建通过，59 份生产追踪检查中私有文件和开发文档违规均为 0。证据：`.runtime/long-task/round-011/web-typecheck.log`、`web-unit.log`、`web-build.log`。
+- 浏览器回归：Next 16.5.2 下 U01—U06、平台管理员独立用例和八类团队角色首页/导航用例共 **9 项通过、0 失败、0 跳过（1.2 分钟）**。证据：`.runtime/long-task/round-011/post-upgrade-browser-regression.log`。依赖升级未在本轮改变业务代码、角色计数或六链计数。
+- 仍未完成的发布条件：Docker/Linux 冷启动、Worker/Beat、备份恢复、性能容量和真实部署验收不在本轮；当前本机使用验证 PostgreSQL，不能以本机补丁构建和定向浏览器回归宣称整机可发布。
+
+## 2026-12-17 八类团队角色登录首页与导航证据
+
+- 新增 `tests/e2e/roles-home-navigation.spec.ts`，在同一隔离 fixture 中邀请品牌管理员/成员/只读成员与创作者管理员/成员/只读成员，结合两端所有者实际执行浏览器登录首页和导航检查：
+  - 品牌所有者/管理员/只读成员登录落在 `/app/{workspaceId}/overview`，品牌成员落在 `/work`；主/管理导航显示五组品牌导航，成员/只读成员不显示操作记录、预算与收支；所有者/管理员显示。
+  - 创作者所有者/管理员/只读成员登录落在 `/app/{workspaceId}/overview`，创作者成员落在 `/work`；主/管理导航显示四组创作者导航且不出现品牌专属的“品牌与商品”；所有者/管理员显示预算与收支/经营统计，成员/只读成员不显示。
+- 最终 **1 项通过、0 失败、0 跳过（14.2 秒）**。证据：`.runtime/long-task/round-010/roles-home-navigation.log`。本项只补角色首页与导航证据，不把九角色计数改为完成。
+
+## 2026-12-17 九角色平台管理员独立证据
+
+- 新增 `tests/e2e/roles-platform-admin.spec.ts`，在真实隔离 PostgreSQL API 和真实浏览器上下文中验证平台管理员的独立性：平台管理员能力为真，品牌所有者和创作者所有者能力为假且访问 `/platform/users` 返回 403；平台管理员访问客户工作区目录返回 404，不能读取客户工作区数据；平台管理员可以查询平台用户与运行用量，浏览器登录落在 `/platform/users`，品牌所有者登录仍落在自身 `/app/{workspaceId}/overview` 且访问平台页时不显示账户列表并显示拒绝提示。
+- 同一用例验证账户状态操作：平台管理员暂停品牌所有者后用户 `status_version=1`、原会话 `/auth/me` 返回 401、正确密码登录返回 403 `account_suspended`；恢复后品牌所有者可正常登录，平台管理员仍不能读取客户工作区目录。最终 **1 项通过、0 失败、0 跳过（8.9 秒）**。证据：`.runtime/long-task/round-009/platform-admin-browser.log`。
+- 该测试管理员只存在于隔离 fixture；不授予 public 管理员，不改变九角色计数：品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）均进行中。平台管理员首次公共授权、完整平台运营矩阵和工程发布门禁仍待核对。
+
+## 2026-12-17 U06 成果复用与新计划统一证据
+
+- 新增 `tests/e2e/u06-accepted-library.spec.ts`，在同一已验收图片项目上通过真实隔离 PostgreSQL API 验证：
+  - 创作者任务上传图片、负责人提交并经品牌验收后，品牌方可登记成果；普通成员登记成果返回 403，只读成员可读取成果与受控预览图；相同请求重放返回同一成果，且源项目验收数量仍为 1、任务仍为 1。
+  - 创作者不能读取品牌成果（返回 404 `workspace_not_found`），并可在创作者目录登记自己的独立成果 ID。
+  - 创建计划项目标后，成果目录返回的链接精确指向 `/app/{brandWorkspaceId}/plans?plan={planId}&item={itemId}`。
+  - 只读成员发起复用申请返回 403；成员可提交复用申请，审批前下载返回 409 `library_locked`；成员不能审批（403），所有者批准后 `can_download=true`；下载返回 200、`accepted-assets.zip` 附件头及 `PK` ZIP、含 `usage.json` 与 `manifest.json`。
+  - 仅修改成果标题后原批准下载仍可下载；把使用政策收窄后旧复用下载返回 409 `library_scope_conflict` 且 `scope_current=false`。
+- 最终 U06 单独 **1 项通过、0 失败、0 跳过**（6.7 秒）；U01—U06 合并运行 **7 项通过、0 失败、0 跳过**（45.1 秒）。证据：`.runtime/long-task/round-008/u06-browser.log`、`.runtime/long-task/round-008/u01-u06-browser.log`。不自动改写旧快照或更改九角色/六链完成计数。
+
+## 2026-12-17 U05 合作变更与费用核对统一证据
+
+- 新增 `tests/e2e/u05-change-finance.spec.ts`，在同一已确认合作项目上通过真实隔离 PostgreSQL API 验证：
+  - 品牌方提出包含新增交付项、范围、差额和交期的双边变更；品牌单方确认后项目金额仍为 15000、交付项仍为 1，状态为待双方确认；创作者确认后变更生效，项目金额 20000、交付项 2、范围与交期同步更新。
+  - 品牌方建立 100000 预算，登记 30000 应付事项，部分支付 10000 后余额 20000；同一结算请求重放不重复记账，修改请求体返回 409 `finance_request_conflict`。
+  - 为结算上传凭据返回 201，读取凭据内容字节成功；作废结算后该事项余额恢复 30000。
+  - 已生效双边变更分别进入品牌方应付 5000 和创作者方应收 5000；重复提交同一变更来源只保留一条账目，不同请求 ID 重复导入返回 409 `finance_source_conflict`。
+  - 品牌和创作者各自账目互不可见；品牌成员和创作者成员读取本方财务返回 403；品牌财务 CSV 导出返回 200 且带附件头。
+- 本项补齐 U05 中双边变更、预算变化、重复办理、部分收付、凭据、变更来源、私账隔离和 CSV 证据。关闭收尾、正式终止与私有争议仍由各自专项证据单独覆盖，不因本项通过自动合并计数。
+- 最终 U05 单独 **1 项通过、0 失败、0 跳过**（6.3 秒）；U01—U05 合并运行 **6 项通过、0 失败、0 跳过**（39.6 秒）。证据：`.runtime/long-task/round-007/u05-browser.log`、`.runtime/long-task/round-007/u01-u05-browser.log`。不自动改写旧快照，不增加九角色或六链完成计数。
+
+## 2026-12-17 U04 详情页创作返修统一证据
+
+- 新增 `tests/e2e/u04-detail-page-revision.spec.ts`，在同一详情页项目上通过真实隔离 PostgreSQL API 验证：
+  - 创作者成员保存详情页草稿，只读成员保存被拒绝；草稿再次修改后使用旧版本提交快照返回 409 `page_version_conflict`；新草稿保存版本与结构化区块（标题/正文/共享图片/参数）成功。
+  - 只读成员可导出不可变版本 HTML 与资源 ZIP，响应带附件头且 HTML 含固定标题；正式提交由成员执行被拒绝，负责人提交成功。
+  - 品牌成员可以对当前正式版本创建区块批注，品牌只读成员创建批注被拒绝；创作者成员将批注标记为 addressed，品牌方 resolved。
+  - 品牌将当前版本退回修改；创作者成员修改草稿并保存新版本、负责人重新提交；品牌确认新版本后项目交付验收数量为 1、任务为 accepted；旧提交的批注状态变为只读 `can_write=false`，新提交无批注。
+- 本项覆盖了 U04 手工路径中的版本冲突、版本化导出、角色差异、批注、退回重提与验收。确认合作的外部项目来源修改需要走双边变更，本轮未在 U04 用例中绕过该边界；来源版本冲突已有真实 PostgreSQL 专项覆盖。模型生成分支和视频时间点反馈不纳入本项人工详情页结论。
+- 最终 U04 单独 **1 项通过、0 失败、0 跳过**（6.7 秒）；U01—U04 合并运行 **5 项通过、0 失败、0 跳过**（34.3 秒）。证据：`.runtime/long-task/round-006/u04-browser.log`、`.runtime/long-task/round-006/u01-u04-browser.log`。不自动改写旧快照，不增加九角色或六链完成计数。
+
+## 2026-12-17 U03 团队策划制作统一证据
+
+- 新增 `tests/e2e/u03-team-production.spec.ts`，在同一隔离品牌、创作者团队和已确认项目上通过真实隔离 PostgreSQL API 验证：
+  - 创作者成员保存包含脚本段和分镜的策划草稿（引用真实共享参考图），成员提交被拒绝，负责人提交成功；品牌确认固定版本后，成员的新编辑不改写已确认版本。
+  - 负责人创建制作任务并分配给成员，将已确认版本的具体镜头与任务建立关联；计划/任务的业务状态不替代品牌验收。
+  - 创建人员、设备、场地资源；只读成员创建资源被拒绝；成员登记本人不可用时段；负责人创建三资源预约并同时关联项目与任务。
+  - 重叠时段检查返回不可用，重复创建返回 409 `schedule_conflict`；把预约改期到成员不可用时段返回 409 `schedule_conflict` 且版本不变；成员取消不可用后改期成功并保留改期事件和任务关联；取消预约释放资源，但制作任务仍为 `todo`、未产生验收数量。
+  - 所有者移除成员后，该成员访问项目和策划均返回 404 `workspace_not_found`；只读成员仍可读取任务，历史资源记录保留。
+- 最终 U03 单独 **1 项通过、0 失败、0 跳过**（6.7 秒）；U01—U03 合并运行 **4 项通过、0 失败、0 跳过**（28.6 秒）。证据：`.runtime/long-task/round-005/u03-browser.log`、`.runtime/long-task/round-005/u01-u03-browser.log`。不自动改写旧快照，不增加九角色或六链完成计数。
+
+## 2026-12-17 U02 创作者经营接单统一证据
+
+- 新增 `tests/e2e/u02-creator-operation.spec.ts`，通过真实隔离 PostgreSQL API 和真实浏览器上下文在同一创作者团队与品牌上验证 U02：
+  - 公开资料草稿/发布仅管理者可写，创作者成员和只读成员被拒绝并返回 403；管理员发布后匿名公开读取可见。
+  - 创作者成员可上传作品图片并保存作品草稿，但不能发布作品；管理员发布作品成功；只读成员创建作品被拒绝。管理员发布服务后，品牌创建私有套餐咨询与简报，创作者成员/只读成员不能接受邀请，管理员可以接受。
+  - 创作者管理员收件箱出现合作通知，`source_href` 精确指向 `/app/{workspaceId}/cooperations/{cooperationId}`；管理员真实浏览器跳转可打开合作页标题。
+  - 报价草稿带过去有效期可保存，但正式提交被拒绝为 409 `quote_expired` 且不创建项目；成员重新保存未来有效期草稿后，管理员提交报价、品牌确认并建立项目；只读成员仍可读取创建出的项目。
+  - 所有者移除创作者管理员和成员后，两者读取合作返回 404 `workspace_not_found`，管理员读取通知返回 404 `inbox_not_found`、标记已读也返回 404；只读成员仍可读取已确认合作项目。
+- 本项补齐项目中心列出的 U02 重点缺口（过期报价、成员移除、通知跳转），并覆盖作品/服务、私有咨询和报价修订。最终单独用例 1 项通过（7.4 秒）；U01+U02 合并运行 3 项通过、0 失败、0 跳过（22.8 秒）。
+- 证据：`.runtime/long-task/round-004/u02-browser.log`、`.runtime/long-task/round-004/u01-u02-browser.log`。不自动改写旧快照，不增加九角色或六链完成计数。
+
+## 2026-12-17 U01 角色边界与双签终止回算
+
+- 同一隔离品牌和创作者上下文内新增第二个 U01 用例（`tests/e2e/u01-procurement-unified.spec.ts` 的 `U01 role boundaries and bilateral termination release plan capacity`），通过真实隔离 PostgreSQL API 核对品牌管理员/成员/只读成员与创作者管理员/成员/只读成员：
+  - 品牌只读成员创建分类、计划、内容项、简报和需求均被拒绝；品牌成员可创建计划、内容项、简报和商品/SKU，并可起草需求但发布公开需求被拒绝；品牌管理员发布公开需求、邀请申请、确认报价和提出/确认终止；分类维护保持管理级权限。
+  - 创作者成员/只读成员申请承接、接受合作、正式提交报价和确认终止被拒绝；创作者成员可保存报价草稿；创作者管理员接受合作、提交报价并确认终止；创作者只读成员仍可读取本合作项目。
+  - 报价确认后计划项进度为订单 1、已分配 1、未分配 1、已验收 0；品牌管理员发起、双方管理员确认终止后释放 1、保留 0，计划项进度回读为订单 1、已分配 0、未分配 2、已验收 0，执行状态为 `awaiting_project`。
+- 本用例使用真实隔离 PostgreSQL API 和浏览器上下文请求，新增的是角色与终止回算证据；页面点击链路仍由前述 U01 统一子链用例及既有页面用例承担。最终 `tests/e2e/u01-procurement-unified.spec.ts` 共 **2 项通过、0 失败、0 跳过**（总 16.9 秒；两条分别 10.2 秒、5.8 秒）。
+- 证据：`.runtime/long-task/round-003/u01-browser.log`。至此项目中心列出的 U01 待统一项（重复转需求、服务撤回、两个采购入口）以及角色边界、终止后计划回算已有同一隔离上下文的补充证据；不自动改写既有快照或声称九角色/六链完成。
+
+## 2026-12-17 U01 品牌计划采购统一子链证据
+
+- 新增浏览器验收 `tests/e2e/u01-procurement-unified.spec.ts`，使用 `platformFixture` 启动真实隔离 PostgreSQL API 与真实 Edge 浏览器，在同一个品牌、两个独立创作者工作区上验证两个采购入口：
+  - 入口 B：计划内容项转需求简报两次返回同一简报（去重）；发布公开需求，创作者在真实浏览器提交申请；品牌邀请后双方接受合作、提交报价均由品牌确认；确认前无项目，确认后项目建立且重复确认返回同一项目；计划项订单数 1、已分配 1、已验收 0。
+  - 入口 A：创作者发布服务；品牌在真实浏览器创建私有定制咨询（尚未形成合作）；邀请只是未确认合作；服务下架后旧咨询邀请返回 404 `marketplace_not_found`，公开页面显示下架提示且无创建入口；另一条有效咨询继续走同一报价/确认规则并形成创作者可读取的项目。
+  - 浏览器回读计划页和确认后的合作页（显示“已确认合作”）。
+- 迭代过程保留在日志中：首次运行因测试进程未加载 `.env` 导致隔离 API 未就绪；随后修复测试对父计划版本、邀请/提交后的简报版本和报价版本的回读；服务咨询身份改为使用 UI POST 响应，而非列表查找；计划项标题改为打开计划详情后检查。上述均为测试适配，未修改业务实现或后端保护。最终运行 **1 项通过、0 失败、0 跳过，10.8 秒**（总 11.7 秒），命令从项目根目录设置 `WEB_BASE_URL=http://127.0.0.1:3000`、`API_BASE_URL=http://127.0.0.1:8000` 后执行 `npx playwright test tests/e2e/u01-procurement-unified.spec.ts --reporter=list`。
+- 证据：`.runtime/long-task/round-002/u01-unified-browser.log`；截图 `.runtime/u01-evidence/plan-progress.png`、`.runtime/u01-evidence/demand-confirmed.png`。本项只增 U01 子链证据，不代表 U01 八步骤全部角色/异常分支整体放行，不增加九角色或六链完成计数。
+
+## 2026-12-17 本地基线复核
+
+- 范围：在 `E:/brand-creator-sync` 克隆仓库使用本机 `.env`、验证 PostgreSQL 和既有依赖复核基线；原项目、正式报告、PPT、Linear 未修改。当前未 commit/push，前后端开发进程已停止，验证 PostgreSQL 保留在 127.0.0.1:5432，迁移为 `0034_cooperation_disputes (head)`。
+- 后端首次整套：1832 项均在 setup 阶段因测试随机 `basetemp` 未创建而报错，不是业务断言失败；先修复 `apps/api/tests/conftest.py` 的基础目录创建，再用 OpenAPI 定向测试 1 项验证通过。初始错误日志保留在 `.runtime/long-task/round-001/api-pytest.log`。
+- 后端第一次完整结果：**1826 通过、5 失败、1 跳过，4178.41 秒（1:09:38）**。5 个失败均在历史迁移测试，不是业务 API 回归：0015/0016 测试从 head 直接降级会先遇到后来新增的 0031 报价有效期保护；0019 测试在旧结构上调用当前模型；统一迁移测试缺少 0033/0034 新增的 4 张表；0030 测试降级后快照包含了后来新增的表。原始失败与完整输出保留在 `.runtime/long-task/round-002/api-pytest-full.log` 和 `api-pytest.xml`。
+- 迁移测试适配只改测试，不改迁移、业务服务或数据保护：使用既有 `run_revision` 单 revision body 方式验证 0015/0016/0019/0030 的升级、降级与数据拒绝；空库全链往返保留为独立测试；统一迁移期望表集合补入 `formal_submission_videos`、`formal_video_uploads`、`cooperation_disputes`、`cooperation_dispute_entries`。相关定向测试 **7 项通过**（`.runtime/long-task/round-002/migration-tests-targeted.log`）。
+- 后端第二次完整结果：**1832 通过、1 跳过、0 失败，3837.47 秒（1:03:57）**；JUnit 为 1833 项、0 failure、0 error、1 skipped。唯一跳过是 `tests/test_messaging.py:601` 的真实宿主符号链接不可用（WinError 1314，无权限提升尝试），不计作安全或业务通过。最终证据为 `.runtime/long-task/round-002/api-pytest-final.log` 和 `api-pytest-final.xml`。
+- 同轮前置工程检查：前端 `npm run typecheck` 通过；Node 测试 **394 通过、14 项环境条件跳过、0 失败**；Next 16.4.3 生产构建通过，59 份生产追踪检查中私有文件和开发文档违规均为 0；架构导出 `--check` 与引用校验通过，快照为 50 页面、284 API 操作、82 表、916 字段、229 个外键约束。证据在 `.runtime/long-task/round-001/`。
+- 官方 npm 审计当前仍报告 3 个受影响依赖：Next（moderate，范围为 16.0.0—16.4.4，可用修复版本 16.5.2）、dompurify（high，传递依赖）、semver（moderate，传递依赖）。本次没有升级依赖；构建通过不等于依赖安全、部署或发布放行。审计原文在 `.runtime/long-task/round-001/npm-audit-official.json`。
+- 状态口径不变：品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）；U01—U06 仍未统一整链验收。本轮验证不代表旧包快照已重签，也不能据此宣称可部署发布。
+
 ## 2026-11-21 N/O/P专项收尾
 
 N真实PG60通过0跳过、浏览器1通过；O真实PG79通过1宿主1314跳过、浏览器1通过；P统计44和平台142项PG分别通过0跳过，浏览器分别2和10通过。终止待确认/撤回仍计逾期，正式双方终止后排除，历史任务与创建数保留；先真实RED再修。N/O历史迁移用限定测试schema的revision-body验证守恒，不放松0031。原六表指纹及public0034不变，管理员0。详见[专项闭合记录](acceptance/2026-11-21-NOP-completion.md)。O跳过不是安全通过；六链/九角色、旧包快照兼容性、依赖发布风险仍独立，Q暂停。
@@ -832,4 +1438,3 @@ C在0032下157PG/96Node/6browser通过，固定C演示重启后2browser通过；
 J/K/L/M/N/O两宽代表性截图由执行者实际查看；父级另查看M台账与P统计。P初始截图在加载，补就绪断言与新截图后单项通过，原截图/环境搭建失败均保留。N的2失败是旧降级目标被0031保护挡住；O的503尚无底层SQL定论，不强行归为同根因。符号链接宿主1314跳过不能由模拟检查替代。
 
 只读最终核查`.runtime/jp-original-final.log`：原public revision0032，6核心表数量/散列均unchanged，原财务/成果/会话/平台管理员与治理相关表仍0。所有 required 测试会话结束；不改原9001/9002及C隔离演示。不据专项通过增加角色分子或六链通过状态；Q继续暂停，Next16.4.3安全/构建保留项未解除。
-

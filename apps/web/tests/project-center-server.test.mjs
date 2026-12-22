@@ -23,8 +23,13 @@ test('catalog lists all admitted markdown, excludes runtime/secrets and serves o
   await writeFile(join(root,'docs','guide.md'),'# Guide\nUpdated');assert.match((await d.readDocument(root,guide.id,false)).content,/Updated/);
  }finally{assert.ok(root.startsWith(join(tmpdir(),'bcp-center-')));await rm(root,{recursive:true,force:true});}
 });
-test('roadmap keeps all A-S and six chains without inventing full completion or role completion',async()=>{
- assert.equal(typeof d.projectData,'function');const data=await d.projectData();assert.equal(data.roadmap.length,19);assert.equal(data.chains.length,6);assert.equal(data.roadmap.find(x=>x.code==='Q').status,'partial');assert.ok(data.chains.every(x=>x.status!=='verified'));assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[0,4],[0,4],[0,1]]);assert.ok(data.focus.steps.length>=3);assert.ok(data.documents.some(x=>x.category==='原始总规划'));assert.match(data.chains.find(x=>x.id==='U04').missing.join(' '),/模型分支.*不阻塞.*人工路径/);
+test('roadmap keeps all A-S and marks six chains as scope-limited closure without role completion',async()=>{
+ assert.equal(typeof d.projectData,'function');const data=await d.projectData();assert.equal(data.roadmap.length,19);assert.equal(data.chains.length,6);assert.equal(data.roadmap.find(x=>x.code==='Q').status,'partial');assert.deepEqual(data.chains.map(x=>x.status),Array(6).fill('scoped'));assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[0,4],[0,4],[0,1]]);assert.ok(data.focus.steps.length>=3);assert.ok(data.documents.some(x=>x.category==='原始总规划'));
+ assert.ok(data.chains.every(x=>x.covered.join(' ').includes('范围限定')&&x.missing.join(' ').includes('不宣称')));
+ const u04=data.chains.find(x=>x.id==='U04');assert.ok(u04);assert.match(u04.missing.join(' '),/合法来源修订/);assert.match(u04.missing.join(' '),/视频时间点/);assert.match(u04.missing.join(' '),/图片区域/);
+ for(const [code,date] of [['U01','2026-12-19'],['U02','2026-12-18'],['U03','2026-12-19'],['U04','2026-12-19'],['U05','2026-12-19'],['U06','2026-12-19']]){const doc=data.documents.find(x=>x.path===`docs/acceptance/${date}-${code}-formal-closure-review.md`);assert.ok(doc,`${code} closure review in catalog`);assert.ok(data.chains.find(x=>x.id===code).evidenceDocIds.includes(doc.id),`${code} evidence links closure review`);}
+ assert.match(data.focus.title,/六链范围限定正式关闭/);assert.match(data.focus.title,/0\/4.*0\/4.*0\/1/);assert.match(data.focus.reason,/九角色关键流程.*非角色完成/);assert.ok(data.focus.steps.every(s=>!/六条业务链未统一放行/.test(s)));assert.ok(data.focus.steps.some(s=>/python:3\.12-slim-bookworm/.test(s)));assert.ok(data.focus.steps.some(s=>/GHI H/.test(s)));assert.ok(data.focus.steps.some(s=>/NOP|N\/O\/P|宿主符号链接/.test(s)));
+ const r=data.roadmap.find(x=>x.code==='R');assert.ok(r);assert.ok(!r.remaining.join(' ').includes('U01—U06统一验收表'));assert.match(r.remaining.join(' '),/九角色完整目标矩阵/);assert.match(r.delivered.join(' '),/范围限定正式整链关闭/);
 });
 
 test('A-I have separate evidence gates; downstream chains and roles remain independent',async()=>{
@@ -35,7 +40,7 @@ test('A-I have separate evidence gates; downstream chains and roles remain indep
  const {readBusinessGates}=await import('../src/app/dev/project/_server/business-gates.ts');
  const {readExecutionGates}=await import('../src/app/dev/project/_server/execution-gates.ts');
  const accepted=await readArchitectureGate(d.projectRoot()),bAccepted=await readFoundationGate(d.projectRoot()),cAccepted=await readAccountGate(d.projectRoot());
- assert.match(data.focus.title,/A设计包/);
+ assert.match(data.focus.title,/六链范围限定正式关闭/);
  assert.equal(data.roadmap.find(x=>x.code==='A').status,accepted?'verified':'partial');
  assert.equal(data.roadmap.find(x=>x.code==='B').status,bAccepted?'verified':'partial');
  if(!bAccepted){assert.match(data.roadmap.find(x=>x.code==='B').remaining.join(' '),/Worker/);assert.match(data.roadmap.find(x=>x.code==='B').remaining.join(' '),/干净环境/);}else assert.deepEqual(data.roadmap.find(x=>x.code==='B').remaining,[]);
@@ -57,7 +62,7 @@ test('A-I have separate evidence gates; downstream chains and roles remain indep
  assert.match(data.roadmap.find(x=>x.code==='G').delivered.join(' '),/有效期/);
  assert.match(data.roadmap.find(x=>x.code==='H').delivered.join(' '),/交付项/);
  assert.match(data.roadmap.find(x=>x.code==='I').delivered.join(' '),/确认/);
- if(accepted&&bAccepted&&cAccepted&&Object.values({...business,...execution}).every(Boolean))assert.match(data.focus.title,/A设计包/);
+ if(accepted&&bAccepted&&cAccepted&&Object.values({...business,...execution}).every(Boolean))assert.match(data.focus.title,/六链范围限定正式关闭/);
  for(const code of ['Q','R'])assert.equal(data.roadmap.find(x=>x.code===code).status,'partial');
  assert.ok(data.documents.some(x=>x.category==='架构与范围'));
 });

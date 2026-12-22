@@ -10,6 +10,7 @@ from app.models import BrandBrief, BrandProject, Engagement
 from app.schemas import NUL_FREE_PATTERN
 from app.services import brand_briefs as briefs, brand_dashboard as dashboard, brand_projects as projects, brand_closure as closure
 from app.services.brand_common import authorize, find, output
+from app.services.common import access, require_manager
 from app.services import engagements
 
 router = APIRouter(prefix="/workspaces/{workspace_id}/brand", tags=["brand"])
@@ -229,5 +230,6 @@ def activity(workspace_id: UUID, db: DB, actor: Actor, limit: Limit = 24, offset
 
 @router.get("/audit", response_model=s.BrandPage[s.BrandActivityOut])
 def audit(workspace_id: UUID, db: DB, actor: Actor, limit: Limit = 24, offset: Offset = 0):
-    authorize(db, workspace_id, actor, manager=True)
+    _, member = access(db, workspace_id, actor, lock=True)
+    require_manager(member)
     return dashboard.audit_activity(db, workspace_id, limit, offset)

@@ -2,7 +2,7 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `bc41626b0717fc76af32b800d8b444cfc9bd44d5990dd1c86061ea460a8b9284`
+Content SHA256: `fa4c56e93d5a216ef00cb26d41721ecc60d5704ac68c674af13e890c7f569e2a`
 
 All current OpenAPI HTTP operations, including runtime health. Swagger/OpenAPI documentation handlers are not business operations. Response codes are declared contract codes, not proof every runtime error is enumerated. Stable ID = api- + first 16 hex characters of SHA256(UPPER_METHOD + space + path).
 

@@ -120,8 +120,8 @@ for(const phase of ['staged','pending'])for(const transition of transitions)test
   }else await page.evaluate(t=>window.dispatchEvent(new Event(t==='logout'?'bcp:unauthenticated':`page-fixture-${t}`)),transition);
   await expect(proposal(page)).toHaveCount(0);
   if(phase==='pending'){
+    await expect.poll(()=>page.evaluate(()=>(window as any).generationFixture.requests[0].aborted)).toBe(true);
     await release(page);
-    expect(await page.evaluate(()=>(window as any).generationFixture.requests[0].aborted)).toBe(true);
   }
   await expect(proposal(page)).toHaveCount(0);expect(f.writes).toHaveLength(0);
   if(transition==='local')await expect(page.getByLabel('区块 2 正文',{exact:true})).toHaveValue('Concurrent local edit');

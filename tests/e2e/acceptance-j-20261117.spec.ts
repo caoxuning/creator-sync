@@ -12,6 +12,7 @@ async function command(page:Page,open:string,confirm:string){
 test('J blank editor real isolated API editing history preview and offline export',async({browser})=>{
   test.setTimeout(300000);const f=await platformFixture(browser);
   await mkdir('.runtime/jp-J-screens',{recursive:true});
+  await mkdir('.runtime/jp-J-logs',{recursive:true});
   try{
     const brand=await f.account('J brand'),creator=await f.account('J creator');
     const bw=await f.json(brand.context,'/workspaces','POST',{name:'J isolated brand',kind:'client'});

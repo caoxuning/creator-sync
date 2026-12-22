@@ -34,6 +34,7 @@
 .pc-status-partial { color: var(--amber); background: var(--amber-soft); }
 .pc-status-pending { color: var(--secondary); background: var(--surface-hover); }
 .pc-status-verified { color: var(--green); background: var(--green-soft); }
+.pc-status-scoped { color: var(--pc-blue); background: var(--pc-blue-soft); }
 .pc-mainline { display: flex; align-items: center; gap: 32px; padding: 8px 0 24px; }
 .pc-mainline > div { display: flex; flex-direction: column; gap: 6px; }
 .pc-mainline strong { font-size: 20px; }

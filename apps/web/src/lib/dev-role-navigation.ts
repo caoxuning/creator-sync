@@ -10,14 +10,14 @@ export function devRoleDestination(workspaceId: string, role: DevRole, pathname:
   if (relative === '/library') return `${pathname}${search.startsWith('?') ? search : ''}`;
   if (relative === '/messages') return `${pathname}${search.startsWith('?') ? search : ''}`;
   if (relative === '/notifications') return `${pathname}${search.startsWith('?') ? search : ''}`;
+  if (relative === '/audit' && role !== 'owner' && role !== 'admin') return home;
   if (/^\/projects\/[a-zA-Z0-9-]+\/creative$/.test(relative)) return `${pathname}${search.startsWith('?') ? search : ''}`;
   if (/^\/cooperations\/[a-zA-Z0-9-]+\/changes$/.test(relative)) return `${pathname}${search.startsWith('?') ? search : ''}`;
   if (kind === 'creator') {
     if (/^\/projects\/[a-zA-Z0-9-]+\/pages\/[a-zA-Z0-9-]+$/.test(relative)) return `${pathname}${search.startsWith('?') ? search : ''}`;
-    if (!/^\/(?:profile|marketplace|settings|members|resources)$|^\/projects(?:\/[a-zA-Z0-9-]+)?$|^\/cooperations\/(?:list|[a-zA-Z0-9-]+)$/.test(relative)) return home;
+    if (!/^\/(?:profile|marketplace|settings|members|resources|audit)$|^\/projects(?:\/[a-zA-Z0-9-]+)?$|^\/cooperations\/(?:list|[a-zA-Z0-9-]+)$/.test(relative)) return home;
     return `${pathname}${search.startsWith('?') ? search : ''}`;
   }
-  if (relative === '/audit' && role !== 'owner' && role !== 'admin') return home;
   if (!/^\/(?:assets|catalog|plans|marketplace|partners|settings|members|audit|resources)$|^\/(?:briefs|projects|engagements|cooperations)(?:\/[a-zA-Z0-9-]+)?$/.test(relative)) return home;
   return `${pathname}${search.startsWith('?') ? search : ''}`;
 }

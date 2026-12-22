@@ -151,6 +151,21 @@ def test_exact_replay_duplicates_scope_and_source_integrity(client, accepted, da
     error(client.get(a['preview_url']), 409, 'library_resource_invalid')
 
 
+def test_source_loss_blocks_new_and_pending_reuse_but_allows_cancel(client, accepted, database):
+    from app.models import BrandSubmissionMedia, Media
+    c, sid = accepted
+    path, a, target = registered(client, c, sid)
+    pending = ok(client.post(path + '/reuses', json=request_body(a, target)), 201)
+    with database.sessions() as db:
+        media = db.scalar(select(Media).join(BrandSubmissionMedia, BrandSubmissionMedia.media_id == Media.id)
+            .where(BrandSubmissionMedia.submission_id == UUID(sid)))
+        (client.app.state.settings.finance_storage_dir / media.storage_key).unlink()
+    error(client.post(path + '/reuses', json=request_body(a, target)), 503, 'library_storage_unavailable')
+    error(approve(client, path, a, pending), 503, 'library_storage_unavailable')
+    cancelled = ok(client.post(path + '/reuses/' + pending['id'] + '/cancel', json={'version': 1, 'reason': 'Source unavailable'}))
+    assert cancelled['status'] == 'cancelled'
+
+
 def test_replay_returns_original_even_after_terminal_or_metadata(client, accepted):
     c, sid = accepted
     path = c['bw'] + '/library'

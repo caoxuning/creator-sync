@@ -412,7 +412,7 @@ def reuse(db, wid, rid):
     return a, r
 
 
-def create_reuse(db, actor, wid, data, original):
+def create_reuse(db, actor, wid, data, original, root):
     authorize(db, actor, wid, write=True)
     previous, expected = replay(db, LibraryReuse, wid, actor, data, original)
     if previous:
@@ -422,6 +422,7 @@ def create_reuse(db, actor, wid, data, original):
     check_version(a, data.asset_version)
     if a.archived:
         fail('locked', 409)
+    verified(db, a, root)
     row, snapshot = target(db, wid, data.target_kind, data.target_id, active=True)
     check_version(row, data.target_version)
     if not compatible(a, snapshot, data.channel):
@@ -459,7 +460,7 @@ def list_reuses(db, actor, wid, asset_id, target_kind, target_id, status, limit,
     return page(result, limit, offset)
 
 
-def decide(db, actor, wid, rid, data, *, cancel=False):
+def decide(db, actor, wid, rid, data, root, *, cancel=False):
     _, member = authorize(db, actor, wid, manager=not cancel, write=True)
     a, r = reuse(db, wid, rid)
     if cancel and member.role not in ('owner', 'admin') and r.created_by != actor.id:
@@ -475,6 +476,7 @@ def decide(db, actor, wid, rid, data, *, cancel=False):
             if a.archived:
                 fail('locked', 409)
             current(db, a, r, active=True)
+            verified(db, a, root)
     r.status = 'cancelled' if cancel else data.decision
     r.decision_reason, r.decided_by, r.decided_at = data.reason, actor.id, now()
     bump(r)

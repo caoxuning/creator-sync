@@ -7,7 +7,7 @@ import {readArchitectureGate} from './architecture-gate.ts';
 import {readFoundationGate} from './foundation-gate.ts';
 import {readAccountGate} from './account-gate.ts';
 import {readBusinessGates} from './business-gates.ts';
-import {readExecutionGates,readExecutionReleaseWarning} from './execution-gates.ts';
+import {readExecutionGates} from './execution-gates.ts';
 import {readCollaborationGates} from './collaboration-gates.ts';
 import {readJkGates} from './jk-gates.ts';
 import {readRemainingGates} from './remaining-gates.ts';
@@ -87,18 +87,18 @@ const definitions:Record<string,{dependencies:string[];delivered:string[];remain
  D:{dependencies:['C'],delivered:['品牌/商品/SKU与图片保留；资料有效性、乐观版本和当前有效资料投影已实现','商品关联真实计划/项目/成果详情；新选过滤失效资料，保留旧引用；浏览器与竞争回归有证据'],remaining:['D有效资料与关联导航验收快照缺失或关键文件变化，须重核API、浏览器及独立复核','未来Q读取不作为当前人工路径放行前提'],sources:['acceptance/2026-11-16-DEF-completion.md','module-02-contract']},
  E:{dependencies:['D'],delivered:['三类内容、计划日历、分批合作保留；正式合作终止采用双方当前管理者确认','终止保留已验收与私账，释放未履行量并回算计划；其他单继续、终止单只读，已做跨包验证'],remaining:['E正式终止与计划进展验收快照缺失或关键文件变化，须核对双边签署、阻塞与数量回算','E不代表K视频/争议或L/M整包放行'],sources:['acceptance/2026-11-16-DEF-completion.md','module-03-contract']},
  F:{dependencies:['C','D'],delivered:['品牌/创作者独立公开资料草稿、发布快照、撤下及目录已实现；私有资料不自动复制','独立服务分类与已发布筛选、两采购入口和旧价保护；终止后的公开需求容量已联调'],remaining:['F公开资料与服务分类验收快照缺失或关键文件变化，须复核发布隔离、筛选和两入口','公开模块通过不代替平台治理或全部创作者经营链验收'],sources:['acceptance/2026-11-16-DEF-completion.md','marketplace-design','module-01-contract']},
- G:{dependencies:['E','F'],delivered:['申请/邀请筛选、同需求候选报价比较、结构化计价明细及可选项成交快照','独立报价有效期、过期修订、旧版拒绝、双入口与重复确认已有实际证据；工程风险另见当日报告'],remaining:['G验收快照缺失或关键源码变化，须重核有效期、来源选项、比较、筛选及双边确认','业务通过不等于工程发布或U01/U02/U05整链通过'],sources:['acceptance/2026-11-17-GHI-completion.md','superpowers/plans/2026-11-17-GHI-completion.md','creator-cooperation-design','multi-cooperation']},
- H:{dependencies:['G'],delivered:['项目、交付项、任务看板、负责人、截止与里程碑；任务完成和成果验收分别记录'],remaining:['H一单多交付项、逐单结项、四角色任务范围及授权前置成果须统一核查','已实现模块不等于六条链全角色验收'],sources:['acceptance/2026-11-17-GHI-completion.md','creator-production-design','module-04-contract']},
- I:{dependencies:['H'],delivered:['人工方案、脚本分段、分镜和素材关联；客户确认快照独立于新草稿'],remaining:['I客户确认、版本不可变、来源追溯、制作任务关联须有固定验收证据','U03资源冲突与改期仍在L核查，不由I代验'],sources:['acceptance/2026-11-17-GHI-completion.md','creative-planning']},
+ G:{dependencies:['E','F'],delivered:['申请/邀请筛选、同需求候选报价比较、结构化计价明细及可选项成交快照','独立报价有效期、过期修订、旧版拒绝、双入口与重复确认已有实际证据；工程风险另见当日报告'],remaining:['G验收快照缺失或关键源码变化，须重核有效期、来源选项、比较、筛选及双边确认','业务通过不等于工程发布、完整容器栈或九角色完成'],sources:['acceptance/2026-11-17-GHI-completion.md','superpowers/plans/2026-11-17-GHI-completion.md','creator-cooperation-design','multi-cooperation']},
+ H:{dependencies:['G'],delivered:['项目、交付项、任务看板、负责人、截止与里程碑；任务完成和成果验收分别记录'],remaining:['H 历史清单/快照失配（含旧 N 源码散列与共享模型变化），未随当前源码重签，需重新核对交付证据','已实现模块不等于九角色完成或 U 链范围限定关闭完成'],sources:['acceptance/2026-11-17-GHI-completion.md','creator-production-design','module-04-contract']},
+ I:{dependencies:['H'],delivered:['人工方案、脚本分段、分镜和素材关联；客户确认快照独立于新草稿'],remaining:['I 验收快照因共享模型变化失配，未随当前源码重签；需兼容复验后再判定','U03 资源冲突与改期由 L/U03 证据承载，不由 I 代验'],sources:['acceptance/2026-11-17-GHI-completion.md','creative-planning']},
  J:{dependencies:['H','I'],delivered:['局部生成正式协议、版本/身份校验、建议预览与确认采用已补；失败/取消不改人工稿，未配置真实模型不显示空入口','原编辑/历史/预览/导出真实PG与浏览器保留；另有7协议Node和91个React契约场景，后者明确为合成HTTP'],remaining:['J验收快照缺失或关键源码变化，需复核局部接入、编辑及导出证据','J只保留模型接入，不代表真实RAG生成或U04完整角色放行'],sources:['acceptance/2026-11-19-JK-completion.md','acceptance/2026-11-19-JK-recheck.md','detail-page','page-artifacts']},
  K:{dependencies:['H','J'],delivered:['正式MP4交付、受控播放/Range、具体版本毫秒批注已补；双方八角色、撤权/终态及重复证明有专项','私有履约争议、分页追加历史、人工处理/重开与新归档阻碍已补；旧审阅/变更/终止/归档跨流回归通过'],remaining:['K验收快照缺失或关键源码变化，需复核视频、争议及原审阅集成','受限MP4不是剪辑工具，人工记录不是双方签署或仲裁；终止/归档后只读'],sources:['acceptance/2026-11-19-JK-completion.md','acceptance/2026-11-19-JK-recheck.md','bilateral-changes','submission-feedback']},
- L:{dependencies:['H','I'],delivered:['本次业务专项通过：19项PG、1个隔离浏览器场景；三类资源、半开边界、并发、取消、改期影响和私有档期'],remaining:['L验收快照缺失或关键产物变化，需复核排期API和浏览器证据','L专项通过不代表U03整链或全部角色完成'],sources:['acceptance/2026-11-17-J-P.md','resource-scheduling']},
- M:{dependencies:['G','H','K'],delivered:['本次业务专项通过：36项PG、1个隔离浏览器场景；整数分预算、部分收付、凭据、变更来源、作废/重放、隔离及CSV'],remaining:['M验收快照缺失或关键产物变化，需复核费用API和浏览器证据','M局部通过不解除上游K缺项，不代表U05整链或真实银行到账'],sources:['acceptance/2026-11-17-J-P.md','finance-ledger','finance-evidence']},
+ L:{dependencies:['H','I'],delivered:['本次业务专项通过：19项PG、1个隔离浏览器场景；三类资源、半开边界、并发、取消、改期影响和私有档期'],remaining:['L验收快照缺失或关键产物变化，需复核排期API和浏览器证据','L专项通过不代表 U03 同链全部页面或角色完成'],sources:['acceptance/2026-11-17-J-P.md','resource-scheduling']},
+ M:{dependencies:['G','H','K'],delivered:['本次业务专项通过：36项PG、1个隔离浏览器场景；整数分预算、部分收付、凭据、变更来源、作废/重放、隔离及CSV'],remaining:['M验收快照缺失或关键产物变化，需复核费用API和浏览器证据','M局部通过不解除上游K缺项，不代表 U05 全部财务表单或真实银行到账'],sources:['acceptance/2026-11-17-J-P.md','finance-ledger','finance-evidence']},
  N:{dependencies:['D','K'],delivered:['11月21日60项PG、1个完整隔离浏览器场景通过；筛选、申请、批准、点击受控ZIP及目标计划跳转已补证据','历史0021 revision-body守恒与有损拒绝已适配，不放松0031保护；没有独立永久撤销批准能力'],remaining:['N关键产物变化或验收快照缺失，需重新核对成果复用证据'],sources:['acceptance/2026-11-21-NOP-completion.md','accepted-library']},
  O:{dependencies:['G','H'],delivered:['11月21日79项PG通过、1项宿主符号链接跳过；1个完整隔离浏览器场景通过','文件发送下载、咨询、正式报价/审阅/预约通知点击已验证；1314跳过不计安全验证通过'],remaining:['O关键产物变化或验收快照缺失，需重新核对消息/通知证据','真实宿主符号链接安全项仍未验证，不代表R安全或发布通过'],sources:['acceptance/2026-11-21-NOP-completion.md','messaging','inbox']},
  P:{dependencies:['G','H','M','O'],delivered:['终止合作从当前逾期排除，待确认/撤回仍计入；历史任务、本期创建数及明细保留','11月21日44项统计与142项平台PG分别通过，统计2及平台10个浏览器场景分别通过；未初始化public管理员'],remaining:['P关键产物变化或验收快照缺失，需重新核对统计与治理证据','首次公共管理员身份及完整平台角色仍未最终放行'],sources:['acceptance/2026-11-21-NOP-completion.md','platform-accounts','public-governance','complaints']},
- Q:{dependencies:['D','J'],delivered:['Q1任务资料授权、来源版本与词项基线；不是图像语义RAG'],remaining:['暂停新增，先完成联调清单与缺口排序','后续：真实图像编码、向量索引、证据选择、状态维护及生成验证'],sources:['task-evidence','embedding-pilot']},
- R:{dependencies:['G','H','K','M','N','O'],delivered:['各模块专项、部分隔离双端用例与一笔手工合作证据'],remaining:['U01—U06统一验收表及九角色跨模块放行','性能、部署、备份恢复与故障容量验证'],sources:['verification','内部逻辑自检']},
+ Q:{dependencies:['D','J'],delivered:['Q1任务资料授权、来源版本与词项基线；不是图像语义RAG'],remaining:['暂停新增，待九角色完整完成、平台管理员首次公共授权与完整容器栈/遗留记录收口后推进','后续：真实图像编码、向量索引、证据选择、状态维护及生成验证'],sources:['task-evidence','embedding-pilot']},
+ R:{dependencies:['G','H','K','M','N','O'],delivered:['各模块专项、部分隔离双端用例与一笔手工合作证据','U01—U06 已按主控范围决策范围限定正式整链关闭并完成 2026-12-21 收尾审计；B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、artifacts 失配 0（GHI releaseReady 仍 false）；round-129 当前源码完整 891 项 887 通过/0 失败/4 跳过（39.3 分钟）；九角色关键流程范围限定交付（均非无限定全链或角色完成）'],remaining:['九角色完整目标矩阵、角色级失败/并发/重放、完整转换矩阵与跨链权限失效（计数保持 0/4、0/4、0/1）','完整容器栈已于 2026-12-19 通过离线基础镜像冷构建复验（Docker Hub 本身仍不可达）；生产部署、备份恢复、性能与故障容量验证仍未完成','NOP 旧限制文字、平台管理员首次公共授权与完整角色矩阵等遗留记录清理'],sources:['verification','内部逻辑自检','formal-closure-review','nine-role-key-flow-delivery-review']},
  S:{dependencies:['A','R'],delivered:['原规划含过程材料与论文交付安排'],remaining:['本页不推定报告/PPT/学校提交或通过情况'],sources:['完整进度规划']},
 };
 export async function projectData():Promise<ProjectCenterData>{
@@ -107,8 +107,6 @@ export async function projectData():Promise<ProjectCenterData>{
  const jk=await readJkGates(root);
  const remaining=await readRemainingGates(root);
  const accepted:Record<string,boolean>={A:aAccepted,B:bAccepted,C:cAccepted,...business,...execution,...collaboration,...jk,...remaining};
- const releaseWarning=await readExecutionReleaseWarning(root);
- const next=['A','B','C','D','E','F','G','H','I'].find(code=>!accepted[code])??'J';
  const ids=(terms:string[])=>documents.filter(d=>terms.some(term=>d.path.includes(term))).map(d=>d.id);
  const original=documents.find(d=>d.category==='原始总规划');
  const content=original?(await readDocument(root,original.id))?.content??'':'';
@@ -118,11 +116,30 @@ export async function projectData():Promise<ProjectCenterData>{
   const row=definitions[code];return {code,title,hours:Number(hours),dependencies:row.dependencies,status:accepted[code]?'verified':code==='S'?'pending':'partial',delivered:row.delivered,remaining:accepted[code]?[]:code==='A'?['A设计验收记录缺失或产物已变化，请重新核查；不能据目录存在宣称放行']:row.remaining,evidenceDocIds:ids(row.sources)};
  });
  const chainNames=['品牌计划采购','创作者经营接单','团队策划制作','详情页创作返修','合作变更与费用核对','成果复用与新计划'];
- const covered=[['商品、内容计划、需求及合作相关专项已有记录'],['作品/套餐、咨询及报价相关专项已有记录'],['策划、制作任务和资源排期模块已有专项'],['已有详情页保存/导出/正式提交专项及一笔双端手工合作记录'],['双方变更、费用登记和凭证专项已有记录'],['成果目录、复用授权与受控下载专项已有记录']];
- const missing=[['重复转需求、服务撤回及两个采购入口统一复核'],['过期报价、成员移除及通知跳转整链复核'],['确认策划→分配成员→预约冲突→改期整链复核'],['覆盖全部相关角色、旧来源与退改冲突；模型分支接入后另验，不阻塞当前人工路径放行'],['新增范围、预算变化、重复确认、部分收付及双方私账隔离整链复核'],['进入新计划、撤权与旧引用下载约束整链复核']];
- const remainingReady=Object.values(remaining).every(Boolean);
+ const covered=[
+  ['范围限定正式整链关闭（2026-12-19 独立复核）：U01 同链覆盖计划/需求/公开需求与服务咨询两入口/申请邀请/基础报价提交与确认/同 payload 重放/终止释放与计划容量回算，并覆盖品牌侧市场真实页面与角色拒绝边界','S01—S03 失败分支、S07 比较/有效期/并发、S08 全终止与归档只读/再采购、线下报价与角色生命周期按范围决策采用模块/内部页面/后端/阶段一、二等价证据'],
+  ['范围限定正式整链关闭（2026-12-18 独立复核）：U02 同链覆盖公开内容/咨询/申请/邀请与报价修订/确认与顺序冲突重放/品牌侧确认退修与真实下架/下架后业务影响/通知跳转/成员移除与角色权限移除、降级','邀请过期、真实并发报价确认及 S01/S02/S03/S06 若干失败分支按范围决策采用后端/模块等价证据'],
+  ['范围限定正式整链关闭（2026-12-19 独立复核，组合证据）：U03 统一隔离 API 链覆盖非法来源引用、送审/审阅/验收、任务关联、资源冲突/改期与权限拒绝；真实页面由 creative-planning、resource-scheduling、creator-production、acceptance-l 模块专项承载','来源冻结按共享设计边界接受；S05 本人不可用时段为统一链 API+组件契约；页面失败/冲突/迟到主要由模块专项与组件契约承载'],
+  ['范围限定正式整链关闭（2026-12-19 独立复核）：U04 同链真实页面覆盖草稿/版本比较/载入、正式提交、品牌退回、品牌所有者验收、品牌与创作者区块批注、处理/重开/再解决、页面级 409 陈旧确认、任务资料检索与版本 HTML/ZIP 导出','来源冻结（直接来源更新 409 与后端不变性）、视频 S10 独立 formal-video 专项、图片区域反馈模块/专项证据、角色生命周期阶段一/二作为范围边界被接受'],
+  ['范围限定正式整链关闭（2026-12-19 独立复核）：U05 同链覆盖双边变更与双方确认、费用台账/部分收付/凭据/作废/CSV、私密争议、双边终止、双边项目自身成功收尾/归档及归档后写入拒绝，并含两端角色拒绝边界','英文版变更、新范围任务关联、更多终止阻断/旧确认、两端真实财务表单与失败并发、争议完整生命周期、变更差额凭据组合按模块/后端等价边界接受'],
+  ['范围限定正式整链关闭（2026-12-19 独立复核）：U06 同链覆盖已验收成果登记、来源失效后的预览/旧批准下载失败、新复用与待审批拒绝、重新登记拒绝与成员移除；真实页面登记/申请/批准/下载/元数据修订/丢失响应重放/目标跳转由 accepted-library 与 acceptance-n 模块专项承载','U06-S01 上游验收采用既有证据；拒绝/取消/归档/政策修改采用组件+API/后端等价；创作者 viewer 下载/导出按共享 viewer/后端等价边界；阶段一/二仅作全局角色证据'],
+ ];
+ const missing=[
+  ['不宣称 U01 同链真实页面逐项覆盖 S01—S03 失败分支、候选报价比较/有效期/并发确认、全终止零交付/归档只读/再采购或线下报价；模块/后端证据不等同同链页面','不宣称无限定全链 verified；U01 关闭不等于九角色完成或完整容器栈/部署通过'],
+  ['不宣称 U02 同链真实页面覆盖邀请过期、双页面并发报价确认、旧资料版本/来源无权/可选项/超量分配/撤销邀请拒绝等失败分支；这些属于后端/模块等价边界','完整角色转换矩阵、混合多工作区、跨链权限失效与平台管理员完整流程仍属九角色全局缺口，不因 U02 关闭而上调角色计数'],
+  ['不宣称 U03 统一链为同链真实页面主链，也不宣称其自证直接来源更新 409、来源变化后旧草稿/旧任务重检或全部页面级失败/迟到','资源/任务后半段（预约后成员移除、任务转交/重分配、通知/看板一致性、完整角色转换矩阵）留全局后续；U03 无 S10 视频分支；不宣称九角色完成'],
+  ['不宣称双边合法来源修订或旧草稿按来源变化重检；不宣称 U04 主链覆盖视频时间点完整生命周期或同链图片区域完整流程','不宣称 U04 专属旧页面权限失效或角色计数上调；视频/图片区域完整生命周期仍需另立专项'],
+  ['不宣称 U05 同链真实页面逐项覆盖英文版变更、新范围任务关联、全部终止阻断/旧确认/终止后写入、全部财务表单或双边变更差额事项凭据组合','不宣称真实银行到账、无限定全链 verified、角色完成或部署/完整容器栈'],
+  ['不宣称 U06 同链真实页面逐项完成登记/申请/批准/下载/元数据修订/归档/政策修改全表单，也不宣称 S01 上游验收全流程在同链重跑','不宣称创作者 viewer 下载/导出有直接后端正向断言、角色完成或平台管理员首次公共授权；不宣称无限定全链 verified'],
+ ];
+ const closureDocs=[['2026-12-19-U01-formal-closure-review','2026-12-19-U01-formal-closure-scope-decision'],['2026-12-18-U02-formal-closure-review','2026-12-18-U02-formal-closure-scope-decision'],['2026-12-19-U03-formal-closure-review','2026-12-19-U03-formal-closure-scope-decision'],['2026-12-19-U04-formal-closure-review','2026-12-19-U04-formal-closure-scope-decision'],['2026-12-19-U05-formal-closure-review','2026-12-19-U05-formal-closure-scope-decision'],['2026-12-19-U06-formal-closure-review','2026-12-19-U06-formal-closure-scope-decision']];
+ const focus={
+  title:'当前阶段：联调验收（RAG暂停）；U01—U06 六链范围限定正式关闭并完成收尾；B—M 复核通过；九角色关键流程范围限定交付，角色计数保持 0/4、0/4、0/1',
+  reason:'U02 于 2026-12-18、U01/U03/U04/U05/U06 于 2026-12-19 经独立复核按主控范围决策正式关闭（范围限定，非无限定全链 verified）；B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、artifacts 失配 0（GHI releaseReady 仍 false），并完成 U 收尾审计；round-129 当前源码完整 891 项 887 通过/0 失败/4 跳过（39.3 分钟），A 门禁已按当前源码重新校验；九角色关键流程已范围限定交付但非角色完成，完整容器栈已通过离线基础镜像冷构建复验（Docker Hub 本身仍不可达），NOP 旧限制文字与生产部署等遗留保留；当前阶段转入联调验收（RAG暂停），首批 P0 X-01 10 项 + B1 4 项共 14 项通过。',
+  steps:['U01—U06 均为“范围限定正式整链关闭”：各链“范围边界与未宣称”保留未宣称事项与遗留项，不把模块/后端/组件等价证据写成同链真实页面覆盖。','九角色关键流程范围限定交付（非角色完成）：品牌端 0/4、创作者端 0/4、平台管理端 0/1；U01—U06 收尾审计完成，完整目标矩阵、角色级失败/并发/重放、完整转换矩阵与跨链权限失效仍待补。','当前源码 round-129 完整 891 项全量 887 通过/0 失败/4 跳过（39.3 分钟）；A 门禁已按当前源码重新校验；完整容器栈已完成当前源码冷构建复验：从可达镜像源导入官方 python:3.12-slim-bookworm 后以 -SkipPull 通过（passed=true、coldBuild=true、Worker 与真实浏览器通过，round-126）；Docker Hub 本身仍不可达，不宣称部署恢复或生产发布。','B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、required artifacts 失配 0（B/C/DEF/GHI/LM 兼容重签，J/K 0 失配保留）；GHI H 历史失配已关闭但 releaseReady 仍为 false；O 宿主符号链接 1 项跳过、平台管理员首次公共授权未完成等 NOP/平台遗留项保留。','联调验收首批 P0 已通过：X-01 跨链权限失效 10 项 + B1 团队角色转换/项目深链 4 项，共 14 项真实页面 + 真实 API/PG；下一步 U03-S05、U06 真实页面拒绝/取消/归档/政策与剩余角色组合。','RAG（Q）继续暂停；当前阶段为联调验收，按 U 链与九角色 backlog 分批执行；不宣称九角色完成、无限定全链 verified 或生产部署。'],
+ };
  return {updatedAt:new Date().toISOString(),documents,roadmap,
-  chains:chainNames.map((title,i)=>({id:`U0${i+1}`,title,status:'partial',covered:covered[i],missing:missing[i],evidenceDocIds:ids(['verification','功能说明'])})),
+  chains:chainNames.map((title,i)=>({id:`U0${i+1}`,title,status:'scoped',covered:covered[i],missing:missing[i],evidenceDocIds:ids([...closureDocs[i],'2026-12-21-U01-U06-closure-consolidation','verification','功能说明'])})),
   roles:[{name:'品牌端',completed:0,total:4,roles:['品牌所有者','品牌管理员','品牌成员','品牌只读成员']},{name:'创作者端',completed:0,total:4,roles:['创作者所有者','创作者管理员','创作者成员','创作者只读成员']},{name:'平台管理端',completed:0,total:1,roles:['平台管理员']}],
-  focus:remainingReady?{title:'N/O/P限定业务专项已通过；A设计包及旧运行快照仍独立核对',reason:'成果复用、消息通知证据已补，终止后逾期统计已修。O有1项Windows符号链接权限跳过，不能据此放行R安全、整角色或发布。J/K等其他包继续按各自源码快照判断。',steps:[...(releaseWarning?[releaseWarning]:[]),'复核因共享模型/类型/依赖变化失效的旧包证据，不能自动重签','再按U01—U06统一串联角色与异常验收','O符号链接宿主安全项保留；公共管理员不擅自初始化','角色计数保持0/4、0/4、0/1，Q真实模型继续暂停']}:{title:jk.J&&jk.K?`J/K三项缺口已补齐并专项验证；A设计包及既有快照${next==='J'?'保留':`待复核：${next}`}`:next==='J'?'A设计包及B—I原验收保留；J—P已逐项核验，缺项尚未放行':`A设计包及B—I证据核查：${next}待放行`,reason:jk.J&&jk.K?'J局部生成受控接入、K正式视频与时间点反馈、私有履约争议已补并有动态证据。新模型/依赖/约束改变会使旧关键源码快照失效；历史通过记录保留，但须兼容复验，不能直接重签旧包。N/O/P与六链/九角色仍独立。':next==='J'?'J/K证据快照缺失或关键源码变化，请按最新闭合报告复验；N/O/P既有未放行项保留。':'相应验收记录缺失或关键产物发生变化，须先核对该包快照；不凭目录、代码量或其他包通过判定完成。',steps:[...(releaseWarning?[releaseWarning]:[]),'核对J/K最新证据：局部采用不自动保存，视频批注绑定版本，争议只作人工记录','旧包关键源码快照因共享模型/类型/依赖变化时需兼容复验，不自动重签','N/O/P快照缺失或改变的分包按最新报告独立复核，不沿用旧失败作为现状','六条业务链未统一放行，角色计数保持0/4、0/4、0/1','未接入真实模型生成，不提前推进Q']}};
+  focus};
 }

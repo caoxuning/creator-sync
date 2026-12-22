@@ -32,6 +32,7 @@ async function fixture(page:Page,initial:Listing[]=[]) {
     const req=route.request(),url=new URL(req.url()),path=url.pathname,method=req.method();
     const json=(data:unknown,status=200)=>route.fulfill({status,json:data});
     if(method==='GET'&&path.endsWith('/listings')){const filtered=items.filter(x=>x.kind===url.searchParams.get('kind')),offset=Number(url.searchParams.get('offset'));return failLoad?json({error:{code:'database_unavailable'}},503):json({items:filtered.slice(offset,offset+24),total:filtered.length});}
+    if(method==='GET'&&path.endsWith('/marketplace/service-categories'))return json({items:[]});
     if(method==='GET'&&path.includes('/media/'))return route.fulfill({contentType:'image/png',body:uploadedImage});
     if(method==='GET')return json(items.find(x=>path.endsWith(x.id))??{},items.length?200:404);
     const body=path.endsWith('/uploads')?null:req.postDataJSON();writes.push({path,method,body});

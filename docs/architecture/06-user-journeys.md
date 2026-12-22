@@ -2,7 +2,7 @@
 
 核对日期：2026-11-11。原故事来自外部只读 `E:/毕业设计/项目规划/完整进度规划-2026-10-25.md` 第9节，未修改原规划。功能定义见 `docs/architecture/features.json` 与 `docs/architecture/01-scope-trace.md`。
 
-所有链的当前结论均为 partial，不伪造 chain pass。下表状态描述是业务含义，不新增数据库枚举。步骤编号 `Uxx-Sxx` 稳定定位链内动作；功能 ID 引用真实目录。每一步列参与者、记录/状态及输出、至少一个失败分支、证据与剩余状态。页面为实际 Next 路径模板；同项目页双方不同工作区和 API 投影，不能据同路径推定数据相同。
+U01—U06 六条链均已按主控范围决策正式关闭（范围限定，独立复核）；不伪造无限定 chain pass。下表状态描述是业务含义，不新增数据库枚举。步骤编号 `Uxx-Sxx` 稳定定位链内动作；功能 ID 引用真实目录。每一步列参与者、记录/状态及输出、至少一个失败分支、证据与剩余状态。页面为实际 Next 路径模板；同项目页双方不同工作区和 API 投影，不能据同路径推定数据相同。
 
 ## 证据使用边界
 
@@ -13,9 +13,9 @@
 
 ## U01 品牌计划采购
 
-partial：D/E人工核心已有实证，两采购入口子链已有隔离证明；不等于全域/全部角色验收。
+U01 正式整链关闭（范围限定，2026-12-19 独立复核）：D/E 人工核心、两采购入口与统一用例、品牌侧市场真实页面、多申请人、终止后容量释放已有证据；S01—S03 失败分支、报价比较/有效期/并发、全终止与归档只读/再采购、线下报价、角色生命周期按范围决策边界处理，见 `docs/acceptance/2026-12-19-U01-formal-closure-scope-decision.md` 与 `docs/acceptance/2026-12-19-U01-formal-closure-review.md`。
 
-对应测试源：`tests/e2e/acceptance-af.spec.ts`、`apps/api/tests/test_content_plans.py`、`apps/api/tests/test_marketplace.py`、`apps/api/tests/test_multi_cooperation.py`。实际执行结果以关联验收记录为准。
+对应测试源：`tests/e2e/acceptance-af.spec.ts`、`tests/e2e/u01-procurement-unified.spec.ts`、`apps/api/tests/test_content_plans.py`、`apps/api/tests/test_marketplace.py`、`apps/api/tests/test_multi_cooperation.py`。实际执行结果以关联验收记录为准。
 
 | 步骤 / 功能 | 参与者 | 状态 / 记录与输出 | 实际结果入口 | 失败 / 异常 | 来源证据 | 剩余状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -28,13 +28,13 @@ partial：D/E人工核心已有实证，两采购入口子链已有隔离证明�
 | U01-S07 / `D04-05` | 创作者负责人、品牌负责人 | 提交/确认报价→单独BrandProject及数量分配<br>`cooperations`、`cooperation_quotes`、`brand_projects`、`brand_deliverables`、`order_allocations` | `/app/[workspaceId]/cooperations/[id]`<br>`/app/[workspaceId]/projects/[projectId]` | 旧报价、超量分配、过期报价及遗漏来源选项均拒绝；确认重放不新建单 | `apps/api/app/services/cooperations.py`<br>`apps/api/tests/test_multi_cooperation.py` | 确认子链有证据；不能推定过期等全部分支全通过 |
 | U01-S08 / `D02-06` | 品牌成员 | 查看有效分配与已验收进展；终止释放未履行量，原记录保留<br>`content_plan_items`、`order_allocations`、`cooperation_terminations` | `/app/[workspaceId]/plans` | 双签前不释放；其他单继续；全终止零交付不伪报完成 | `docs/acceptance/2026-11-16-DEF-completion.md` | E专项已验；U01整链仍partial |
 
-11月16日更新：公开资料/服务分类、商品有效资料与关联导航、正式终止后的计划回算已有D/E/F专项证据。剩余为U01所有步骤与角色的统一验收，不能以这些模块通过自动关闭整链。两个创作者分配为正向已证。
+关闭边界：U01-S01—S03 失败分支、S07 报价比较/有效期/并发、S08 全终止/归档只读/再采购、线下报价与角色生命周期采用模块/后端等价证据；不宣称这些均在 U01 同链真实页面逐项覆盖；U01 已于 2026-12-19 按范围决策正式关闭（范围限定），独立复核见 `docs/acceptance/2026-12-19-U01-formal-closure-review.md`。
 
 ## U02 创作者经营接单
 
-partial：作品/服务、咨询、报价和待办已有模块与部分入口链证据，未出具全身份整链结论。
+U02 正式整链关闭（范围限定，2026-12-18 独立复核）：作品/服务、公开资料、咨询、报价、品牌确认/退修、真实下架、邀请/登录续作、权限移除与降级、通知已有统一链/模块/角色证据；邀请过期、真实并发确认及少数失败分支按主控批准的后端/模块等价证据边界处理。正式复核见 `docs/acceptance/2026-12-18-U02-formal-closure-review.md`，范围决策见 `docs/acceptance/2026-12-18-U02-formal-closure-scope-decision.md`。
 
-对应测试源：`tests/e2e/marketplace-creator-ui.spec.ts`、`tests/e2e/cooperations.spec.ts`、`tests/e2e/inbox.spec.ts`、`apps/api/tests/test_cooperations.py`、`apps/api/tests/test_inbox.py`。实际执行结果以关联验收记录为准。
+对应测试源：`tests/e2e/marketplace-creator-ui.spec.ts`、`tests/e2e/cooperations.spec.ts`、`tests/e2e/inbox.spec.ts`、`tests/e2e/package-g.spec.ts`、`tests/e2e/u02-creator-operation.spec.ts`、`tests/e2e/role-invitation-continuation.spec.ts`、`tests/e2e/u02-role-permissions.spec.ts`、`tests/e2e/role-workspace-lifecycle.spec.ts`、`apps/api/tests/test_cooperations.py`、`apps/api/tests/test_inbox.py`。实际执行结果以关联验收记录为准。
 
 | 步骤 / 功能 | 参与者 | 状态 / 记录与输出 | 实际结果入口 | 失败 / 异常 | 来源证据 | 剩余状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,17 +43,17 @@ partial：作品/服务、咨询、报价和待办已有模块与部分入口链
 | U02-S03 / `D03-02` | 创作者所有者/管理员 | 发布服务及可选项；下架不自动保留旧价承诺<br>`market_listings` | `/app/[workspaceId]/marketplace`<br>`/discover/[id]` | 下架旧入口不可继续按旧条件建单 | `apps/api/app/services/marketplace.py` | 套餐子范围有证据 |
 | U02-S04 / `D03-04` | 品牌成员/负责人 | 提交私有咨询并转定制邀请<br>`market_consultations`、`brand_briefs`、`cooperations` | `/app/[workspaceId]/marketplace`<br>`/app/[workspaceId]/cooperations/[id]` | 服务撤回、旧选项及重复邀请拒绝或幂等处理 | `apps/api/app/services/marketplace.py`<br>`tests/e2e/acceptance-af.spec.ts` | 继续共同cooperation流程 |
 | U02-S05 / `D04-04` | 创作者成员起草、负责人提交；品牌负责人退修 | 报价新版本替代草稿，退修不当作已确认<br>`cooperation_quotes`、`cooperation_events` | `/app/[workspaceId]/cooperations/[id]` | 旧报价、无权正式提交及状态冲突拒绝 | `apps/api/app/services/cooperations.py` | G已补独立有效期、固定明细及来源选项明确包含/排除；整链仍待统一验收 |
-| U02-S06 / `D04-05` | 双方负责人 | 有效报价确认形成执行单<br>`cooperations`、`cooperation_quotes`、`brand_projects`、`brand_deliverables`、`order_allocations` | `/app/[workspaceId]/cooperations/[id]`<br>`/app/[workspaceId]/projects/[projectId]` | 旧报价、超量分配及撤销邀请拒绝；独立报价过期拒绝尚未实现 | `apps/api/app/services/cooperations.py`<br>`apps/api/tests/test_multi_cooperation.py` | 已确认子链不等于所有身份已验收 |
+| U02-S06 / `D04-05` | 双方负责人 | 有效报价确认形成执行单<br>`cooperations`、`cooperation_quotes`、`brand_projects`、`brand_deliverables`、`order_allocations` | `/app/[workspaceId]/cooperations/[id]`<br>`/app/[workspaceId]/projects/[projectId]` | 旧报价、超量分配及撤销邀请拒绝；独立报价有效期/过期拒绝已由 G 专项实现 | `apps/api/app/services/cooperations.py`<br>`apps/api/tests/test_multi_cooperation.py`<br>`tests/e2e/package-g.spec.ts` | 已确认子链不等于所有身份已验收 |
 | U02-S07 / `S00-08` | 双方当前有效成员 | 通知/待办定位真实合作任务<br>`audit_events`、`inbox_read_receipts` | `/app/[workspaceId]/notifications`<br>`/app/[workspaceId]/work` | 过期授权跳转拒绝；重复已读不重复办理业务 | `apps/api/app/services/inbox.py` | 移除后不可继续代表团队，整链分支待复核 |
 | U02-S08 / `D03-08` | 创作者负责人、访客 | 显式公开资料草稿→发布快照→撤下<br>`public_profiles` | `/app/[workspaceId]/marketplace`<br>`/discover/profiles/[id]` | 无权/未确认权利/旧版本拒绝；内部档案不复制 | `apps/api/app/services/marketplace.py`<br>`docs/acceptance/2026-11-16-DEF-completion.md` | F专项已验；不代表整条经营链 |
 
-剩余：完整公开创作者展示及独立服务分类仍planned；独立报价有效期/过期拒绝尚未实现（邀请expires_at不是报价有效期）；成员移除后的代表权限及通知失效跳转需统一双端链验收；日常固定多身份配置不由临时隔离证明替代。
+关闭边界：同链邀请过期真实页面、同链真实双页面并发报价确认、U02-S01/S02/S03/S06 若干失败分支同链真实页面未覆盖，按范围决策接受后端/模块等价证据；九角色转换矩阵、混合多工作区、跨链权限失效与平台管理员完整流程仍属九角色关闭缺口。U02 关闭不提升任何角色计数。
 
 ## U03 团队策划制作
 
-partial：无需AI的策划/任务/资源/提交已有模块实现；策划确认至预约改期的双端统一验收仍待核。
+U03 正式整链关闭（范围限定，2026-12-19 独立复核）：策划/任务/资源/提交已有统一 API 链与模块真实页面专项（creative-planning、resource-scheduling、creator-production、acceptance-l）；来源冻结、S05 不可用时段、页面失败/冲突、角色生命周期按组合证据边界处理，见 `docs/acceptance/2026-12-19-U03-formal-closure-scope-decision.md` 与 `docs/acceptance/2026-12-19-U03-formal-closure-review.md`。
 
-对应测试源：`tests/e2e/creative-planning.spec.ts`、`tests/e2e/resource-scheduling.spec.ts`、`tests/e2e/creator-production.spec.ts`、`apps/api/tests/test_creative_planning.py`、`apps/api/tests/test_resource_scheduling.py`。实际执行结果以关联验收记录为准。
+对应测试源：`tests/e2e/creative-planning.spec.ts`、`tests/e2e/resource-scheduling.spec.ts`、`tests/e2e/creator-production.spec.ts`、`tests/e2e/u03-team-production.spec.ts`、`apps/api/tests/test_creative_planning.py`、`apps/api/tests/test_resource_scheduling.py`。实际执行结果以关联验收记录为准。
 
 | 步骤 / 功能 | 参与者 | 状态 / 记录与输出 | 实际结果入口 | 失败 / 异常 | 来源证据 | 剩余状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -66,13 +66,13 @@ partial：无需AI的策划/任务/资源/提交已有模块实现；策划确�
 | U03-S07 / `D06-05` | 本方负责人 | 查看受影响任务，改期或取消后释放占用<br>`resource_bookings`、`resource_booking_items` | `/app/[workspaceId]/resources` | 新时段冲突、状态/版本冲突拒绝 | `apps/api/app/services/resource_scheduling.py` | 冲突与取消释放需在同一链联合核验 |
 | U03-S08 / `D04-09` | 创作者负责人 | 制作稿转正式提交版本供品牌审阅<br>`creator_production_submissions`、`brand_submissions`、`brand_submission_media`、`page_artifacts` | `/app/[workspaceId]/projects/[projectId]` | 只读/普通成员不能代表团队正式提交；来源冲突拒绝 | `apps/api/app/services/creator_production.py`<br>`apps/api/app/services/page_artifacts.py` | 提交后仍须品牌验收，不以任务done收尾 |
 
-剩余：客户确认版本、成员分配、预约并发冲突及改期影响须按同一链核验；视频脚本/分镜不等于视频播放、剪辑或时间点反馈已实现。
+关闭边界：U03 统一链为隔离 API 主链，真实页面证据由模块专项承载；不宣称统一链同链真实页面闭环；S05 当前为 API + 组件契约；来源冻结、角色生命周期与后续任务转交/看板一致性按范围决策列边界；U03 已于 2026-12-19 按范围决策正式关闭（范围限定），独立复核见 `docs/acceptance/2026-12-19-U03-formal-closure-review.md`。
 
 ## U04 详情页创作返修
 
-partial：已有一笔人工双端详情页合作与专项记录；不代表所有角色和来源/版本冲突分支均通过，模型分支未实现。
+U04 正式整链关闭（范围限定，2026-12-19 独立复核）：已有一笔人工双端详情页合作、真实编辑/保存/版本比较恢复/正式提交/双向批注/双页面409/退回/验收/资料检索/版本导出与专项证据；来源冻结、视频独立、图片区域模块证据及全局角色生命周期边界见 `docs/acceptance/2026-12-19-U04-formal-closure-scope-decision.md`。
 
-对应测试源：`tests/e2e/detail-page.spec.ts`、`tests/e2e/page-artifacts.spec.ts`、`tests/e2e/submission-feedback.spec.ts`、`tests/e2e/task-evidence.spec.ts`、`apps/api/tests/test_detail_pages.py`、`apps/api/tests/test_submission_feedback.py`。实际执行结果以关联验收记录为准。
+对应测试源：`tests/e2e/detail-page.spec.ts`、`tests/e2e/page-artifacts.spec.ts`、`tests/e2e/submission-feedback.spec.ts`、`tests/e2e/task-evidence.spec.ts`、`tests/e2e/formal-video.spec.ts`、`tests/e2e/u04-detail-page-revision.spec.ts`、`apps/api/tests/test_detail_pages.py`、`apps/api/tests/test_submission_feedback.py`。实际执行结果以关联验收记录为准。
 
 | 步骤 / 功能 | 参与者 | 状态 / 记录与输出 | 实际结果入口 | 失败 / 异常 | 来源证据 | 剩余状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -85,15 +85,15 @@ partial：已有一笔人工双端详情页合作与专项记录；不代表所�
 | U04-S07 / `D04-09` | 创作者所有者/管理员 | 向品牌正式提交固定成果版本<br>`creator_production_submissions`、`brand_submissions`、`brand_submission_media`、`page_artifacts` | `/app/[workspaceId]/projects/[projectId]` | 只读/普通成员不能代表团队正式提交；来源冲突拒绝 | `apps/api/app/services/creator_production.py`<br>`apps/api/app/services/page_artifacts.py` | 只有负责人能代表团队正式提交 |
 | U04-S08 / `D04-10` | 品牌有权成员、创作者有权成员 | 对所审版本写图片区域/文字意见并处理<br>`submission_feedback`、`brand_submissions` | `/app/[workspaceId]/projects/[projectId]` | 旧版本或无权图片定位拒绝 | `apps/api/app/services/submission_feedback.py` | 批注不得漂移到新版 |
 | U04-S09 / `D04-11` | 品牌负责人、创作者负责人 | 退回→改稿→新正式版本→当前版验收<br>`brand_submissions`、`brand_deliverables`、`creator_production_submissions` | `/app/[workspaceId]/projects/[projectId]` | 旧版审阅及重复状态处理拒绝 | `apps/api/app/services/brand_projects.py`<br>`apps/api/app/services/brand_closure.py` | 旧版冲突和新版本不继承通过须保留验证 |
-| U04-S10 / `D04-16` | 双方有权审阅人 | 目标视频版本播放及时间点反馈<br>尚无实现记录映射 | 尚无实现入口 | 尚未实现；不得显示成功或推断已授权 | `docs/开发顺序与联调放行.md` | planned：当前人工详情页图片链不包含此能力 |
+| U04-S10 / `D04-16` | 双方有权审阅人 | 独立上传与正式视频关联，鉴权播放/Range，批注绑定具体提交及毫秒时间点，验收量沿用原审阅<br>`formal_video_uploads`、`formal_submission_videos`、`submission_feedback` | `/app/[workspaceId]/projects/[projectId]` | 32MiB/60秒/有限像素H.264 MP4及AAC，真实解码限时20秒；错版/超界/撤权/终态拒绝写；不提供剪辑转码 | `apps/api/app/services/formal_videos.py`<br>`apps/api/app/services/submission_feedback.py`<br>`apps/web/src/components/formal-video/review.tsx`<br>`tests/e2e/formal-video.spec.ts` | K 专项已实现；S10 不计入 U04 主链关闭范围（见范围决策） |
 
-剩余：统一核验各角色、来源变化、旧版审阅及退改并发。Q图像索引/生成另列planned，不要求其先通过才能核对人工主链；缺事实不得虚构。视频时间点反馈仍planned。
+关闭边界：双边项目自身合法来源修订不新增（接受来源冻结边界）；视频时间点保持独立 K 专项；图片区域反馈以模块/专项证据覆盖；U04 专属角色旧页面权限失效与全局九角色缺口另列。Q 图像索引/生成仍为 planned；U04 已于 2026-12-19 按范围决策正式关闭（范围限定），独立复核见 `docs/acceptance/2026-12-19-U04-formal-closure-review.md`。
 
 ## U05 增项与费用核对
 
-partial：双边变更、私有费用、部分收付、凭据已有专项；新增英文版到费用/执行一致性的整链结论尚未统一给出。
+U05 正式整链关闭（范围限定，2026-12-19 独立复核）：双边变更、私有费用、部分收付、凭据、私密争议、双边终止及双边项目成功收尾/归档已有同链/模块证据；等价证据边界（英文版变更、新范围任务、终止阻断、财务表单、争议完整生命周期、角色生命周期、变更差额凭据组合）见 `docs/acceptance/2026-12-19-U05-formal-closure-scope-decision.md`。
 
-对应测试源：`tests/e2e/bilateral-changes.spec.ts`、`tests/e2e/finance.spec.ts`、`tests/e2e/finance-evidence.spec.ts`、`apps/api/tests/test_cooperation_changes.py`、`apps/api/tests/test_finance.py`、`apps/api/tests/test_finance_evidence.py`。实际执行结果以关联验收记录为准。
+对应测试源：`tests/e2e/bilateral-changes.spec.ts`、`tests/e2e/finance.spec.ts`、`tests/e2e/finance-evidence.spec.ts`、`tests/e2e/cooperation-disputes.spec.ts`、`tests/e2e/u05-change-finance.spec.ts`、`apps/api/tests/test_cooperation_changes.py`、`apps/api/tests/test_finance.py`、`apps/api/tests/test_finance_evidence.py`。实际执行结果以关联验收记录为准。
 
 | 步骤 / 功能 | 参与者 | 状态 / 记录与输出 | 实际结果入口 | 失败 / 异常 | 来源证据 | 剩余状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -106,15 +106,15 @@ partial：双边变更、私有费用、部分收付、凭据已有专项；新�
 | U05-S07 / `D08-06` | 本方负责人 | 作废错误项，汇总导出后核对余额<br>`finance_entries`、`finance_settlements`、`finance_budgets` | `/app/[workspaceId]/finance` | 已结算约束、重复作废和跨工作区导出拒绝 | `apps/api/app/services/finance.py` | 重复请求不可重复记账；作废不计余额 |
 | U05-S08 / `D04-13` | 双方各自负责人 | 逐单交付核对后本方收尾/归档<br>`brand_projects`、`brand_deliverables`、`brand_submissions` | `/app/[workspaceId]/projects/[projectId]` | 未完成必需项、状态或版本冲突拒绝 | `apps/api/app/services/brand_closure.py`<br>`apps/api/app/services/brand_projects.py` | 另一承接方未完成不应阻塞本单；全链待验 |
 | U05-S09 / `D04-14` | 双方当前有权管理者 | 正式终止提议→双签→只读；保留已验收量、释放未履行量<br>`cooperation_terminations`、`order_allocations` | `/app/[workspaceId]/cooperations/[id]` | 待审/变更/活动排期阻塞；签署人失权或旧版本拒绝 | `apps/api/app/services/cooperation_terminations.py`<br>`docs/acceptance/2026-11-16-DEF-completion.md` | E专项已验；不自动退款或改私账；整链仍partial |
-| U05-S10 / `D04-15` | 双方拟定有权负责人 | 目标：合作争议人工处理留痕<br>尚无实现记录映射 | 尚无实现入口 | 尚未实现；不得显示成功或推断已授权 | `docs/开发顺序与联调放行.md` | planned：不是公开内容投诉/自动仲裁 |
+| U05-S10 / `D04-15` | 双方当前有权管理者 | 双方管理者记录讨论与人工处理，历史只追加，未解决争议阻止新归档；不提供自动仲裁<br>`cooperation_disputes`、`cooperation_dispute_entries` | `/app/[workspaceId]/cooperations/[id]` | 当前权限及版本冲突拒绝；终止/归档后只读；处理记录不等于双方签署，不修改条款或付款 | `apps/api/app/services/cooperation_disputes.py`<br>`apps/web/src/components/cooperation-disputes/cooperation-disputes.tsx`<br>`tests/e2e/cooperation-disputes.spec.ts` | K 专项已实现；不等同公开内容投诉、自动仲裁或退款 |
 
-剩余：新增范围、双方确认、预算/应收差额、重复办理、私账隔离与收尾联动仍需整链核验；正式取消已由E实现限定双签路径，争议仍属剩余K，不自动仲裁或退款。
+关闭边界：U05-S01 英文版变更、U05-S02 变更后任务关联、终止更多阻断/旧确认、财务与争议完整生命周期、变更差额凭据组合按范围决策接受模块/后端等价证据；不宣称 U05 同链全部真实页面覆盖；不提供自动仲裁或退款；角色计数不上调；U05 已于 2026-12-19 按范围决策正式关闭（范围限定），独立复核见 `docs/acceptance/2026-12-19-U05-formal-closure-review.md`。
 
 ## U06 成果复用与新计划
 
-partial：资产入库、范围、复用及下载有专项；新计划关联和授权失效后旧引用的整链待统一验收。
+U06 正式整链关闭（范围限定，2026-12-19 独立复核）：资产入库、范围、复用、下载、归档、真实页面登记/申请/批准/下载/元数据修订/丢失响应重放、来源失效与重新登记已有同链/模块/后端证据；真实页面拒绝/取消/归档/政策修改、创作者 viewer 下载、来源失效次级分支按范围决策边界处理，见 `docs/acceptance/2026-12-19-U06-formal-closure-scope-decision.md` 与 `docs/acceptance/2026-12-19-U06-formal-closure-review.md`。
 
-对应测试源：`tests/e2e/accepted-library.spec.ts`、`tests/e2e/accepted-library-ui.spec.ts`、`apps/api/tests/test_accepted_library.py`。实际执行结果以关联验收记录为准。
+对应测试源：`tests/e2e/accepted-library.spec.ts`、`tests/e2e/accepted-library-ui.spec.ts`、`tests/e2e/u06-accepted-library.spec.ts`、`tests/e2e/acceptance-n-20261117.spec.ts`、`apps/api/tests/test_accepted_library.py`。实际执行结果以关联验收记录为准。
 
 | 步骤 / 功能 | 参与者 | 状态 / 记录与输出 | 实际结果入口 | 失败 / 异常 | 来源证据 | 剩余状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -125,9 +125,8 @@ partial：资产入库、范围、复用及下载有专项；新计划关联和�
 | U06-S05 / `D07-04` | 品牌成员 | 申请复用并关联新计划或项目<br>`library_reuses`、`library_assets`、`content_plans`、`brand_projects` | `/app/[workspaceId]/library`<br>`/app/[workspaceId]/plans` | 超范围渠道、目标过期和重复申请拒绝 | `apps/api/app/services/accepted_library.py` | 目标/渠道超出原范围拒绝；整链关联待验 |
 | U06-S06 / `D07-05` | 品牌管理者审批、当前有权申请人下载 | 批准后取下载包，取消或范围变化后重新校验<br>`library_reuses`、`library_assets` | `/app/[workspaceId]/library` | 未批准、授权改变或旧引用失效拒绝原件取回 | `apps/api/app/services/accepted_library.py` | 旧引用不能绕过当前授权；相关整链待验 |
 
-剩余：需要同一链验证原验收版本→新计划/项目→审批→当前授权下载，包含授权收缩、源失效和旧引用；不得将业务使用范围记录说成权属法律核验。
+关闭边界：U06-S01 上游验收、真实页面拒绝/取消/归档/政策修改采用模块+API/后端证据；创作者 viewer 下载/导出采用共享 viewer/后端等价边界（无直接后端正向断言）；来源失效次级分支按既有后端边界；不上调角色计数；U06 已于 2026-12-19 按范围决策正式关闭（范围限定），独立复核见 `docs/acceptance/2026-12-19-U06-formal-closure-review.md`；不得将业务使用范围记录说成权属法律核验。
 
 ## 整链放行记录要求
 
 后续验收须按步骤绑定同一隔离业务上下文、双方身份、来源版本、实际输出和异常拒绝；记录执行命令、环境、退出码及结果，不重复汇总重叠用例。本目录不改变业务权限或业务状态；最新A结论见 `docs/acceptance/2026-11-11-A-completion.md`。品牌端0/4、创作者端0/4、平台端0/1不变。
-

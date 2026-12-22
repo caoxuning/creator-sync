@@ -51,7 +51,7 @@ test('creator navigation exposes creator production without brand catalog and re
   for (const role of ['owner','admin','member','viewer']) {
     const nav = workspaceNavigation({...owner,kind:'creator',role});
     assert.deepEqual(nav.main.map(group=>group.href), [`/app/brand-a/${role==='member'?'work':'overview'}`,'/app/brand-a/projects','/app/brand-a/cooperations/list','/app/brand-a/profile']);
-    assert.deepEqual(nav.management.items.map(item=>item.href), ['/app/brand-a/settings','/app/brand-a/members',...(['owner','admin'].includes(role)?['/app/brand-a/finance','/app/brand-a/reports']:[])]);
+    assert.deepEqual(nav.management.items.map(item=>item.href), ['/app/brand-a/settings','/app/brand-a/members',...(['owner','admin'].includes(role)?['/app/brand-a/finance','/app/brand-a/reports','/app/brand-a/audit']:[])]);
     assert.equal(activeNavigationGroup(nav,'/app/brand-a/cooperations/44444444-4444-4444-8444-444444444444')?.id,'cooperation');
     assert.equal(navigationItem(nav,'/app/brand-a/cooperations/44444444-4444-4444-8444-444444444444')?.label,'合作邀请');
     assert.equal(activeNavigationGroup(nav,'/app/brand-a/catalog'),undefined);

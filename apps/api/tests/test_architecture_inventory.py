@@ -45,7 +45,7 @@ def test_exact_runtime_coverage(exporter):
         part for part in p.relative_to(ROOT / "apps/web/src/app").parts[:-1]
         if not (part.startswith("(") and part.endswith(")"))) for p in pages}
     assert {p["source_file"]: p["path"] for p in inventory["pages"]} == expected_paths
-    assert len(pages) == 47
+    assert len(pages) == 50
     for table in inventory["tables"]:
         metadata = Base.metadata.tables[table["name"]]
         assert {f["name"] for f in table["fields"]} == set(metadata.columns.keys())

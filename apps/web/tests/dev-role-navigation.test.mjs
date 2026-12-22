@@ -47,11 +47,11 @@ test('debug role switches preserve shared business routes and their filters',()=
   }
 });
 test('role homes and manager-only audit resolve to an accessible role destination',()=>{
-  for(const role of ['owner','admin','member','viewer']) {
+  for(const kind of ['client','creator']) for(const role of ['owner','admin','member','viewer']) {
     const home=`${base}/${role==='member'?'work':'overview'}`;
-    assert.equal(devRoleDestination(id,role,`${base}/work`),home);
-    assert.equal(devRoleDestination(id,role,`${base}/overview`),home);
-    assert.equal(devRoleDestination(id,role,`${base}/audit`),['owner','admin'].includes(role)?`${base}/audit`:home);
+    assert.equal(devRoleDestination(id,role,`${base}/work`,'',kind),home);
+    assert.equal(devRoleDestination(id,role,`${base}/overview`,'',kind),home);
+    assert.equal(devRoleDestination(id,role,`${base}/audit`,'',kind),['owner','admin'].includes(role)?`${base}/audit`:home);
   }
 });
 test('foreign, unknown, encoded or external paths cannot be used as debug redirects',()=>{

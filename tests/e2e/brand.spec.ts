@@ -509,6 +509,9 @@ test("project list filters and search survive opening and returning from a detai
     );
     await expect(entry).toBeVisible();
     await entry.click();
+    await expect(
+      page.getByRole("heading", { name: project.title, exact: true }),
+    ).toBeVisible();
     await page.goBack();
     await expect(page.getByLabel("筛选项目状态", { exact: true })).toHaveValue(
       "archived",

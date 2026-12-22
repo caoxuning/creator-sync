@@ -3,11 +3,14 @@
   "package": "B",
   "scope": "runtime",
   "decision": "accepted",
-  "verified_at": "2026-11-16T14:54:13.581Z",
-  "project": "bcp-full-stack-verify-01e4e05cac57",
+  "verified_at": "2026-12-18T17:37:32.7284286Z",
+  "reviewed_at": "2026-12-21T13:22:50.950Z",
+  "report": "docs/acceptance/2026-12-21-B-runtime-review.md",
+  "project": "bcp-full-stack-verify-c597654c6d54",
   "checks": {
     "passed": true,
     "coldBuild": true,
+    "skipPull": true,
     "apiWorkerVerified": true,
     "browserVerified": true
   },
@@ -17,15 +20,47 @@
     "mediaFiles": 0,
     "beforeMigrations": true
   },
+  "evidence": {
+    "result": ".runtime/bcp-full-stack-verify-c597654c6d54.result.json",
+    "emptyProof": ".runtime/bcp-full-stack-verify-c597654c6d54.empty.json",
+    "browserLog": ".runtime/bcp-full-stack-verify-c597654c6d54-browser.log",
+    "verifyLog": ".runtime/long-task/round-126/full-stack-cold-verify.log",
+    "verifyCommand": "pwsh -NoProfile -File ./scripts/verify-full-stack.ps1 -SkipPull",
+    "verifyExitCode": 0,
+    "resultCheckedUtc": "2026-12-18T17:37:32.7284286Z"
+  },
+  "baseImage": {
+    "reference": "python:3.12-slim-bookworm",
+    "platform": "linux/amd64",
+    "pythonVersion": "3.12.16",
+    "offlineImported": true,
+    "dockerHubReachable": false,
+    "defaultPullPathVerified": false,
+    "tagPinnedByDigest": false,
+    "source": "offline import from public.ecr.aws docker/library namespace via .runtime/solve-docker/import_python_base.py",
+    "indexDigest": "sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+    "amd64ManifestDigest": "sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+    "configDigest": "sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23",
+    "importedTarSha256": "2c383fbb956ece6ab37b7dca45830c950bf9aca7d6cf4add1dcefbea01d28512",
+    "importLog": ".runtime/solve-docker/import_python_base.log",
+    "importRecord": ".runtime/solve-docker/README.md"
+  },
+  "limitations": [
+    "Offline-imported python:3.12-slim-bookworm with -SkipPull; Docker Hub remains unreachable and the default online --pull cold-build path is not verified.",
+    "Cold build means --no-cache project build with local/offline base images (node, postgres, redis local; python imported from public.ecr.aws); it is not a Docker Hub online pull.",
+    "Dockerfile still references the mutable tag python:3.12-slim-bookworm, not a digest; provenance relies on the import log/record and tar hash above, so version drift risk remains when the tag is re-pulled.",
+    "B scope is a date-bound runtime acceptance: cold build, empty-volume migration, API/media, persistent Worker retry/recovery, restart persistence and one real browser journey; it is not production release, public deployment, TLS, backup/restore, performance/capacity, nine-role completion or business-chain completion.",
+    "Required artifacts are unchanged since c597 at re-sign; any future change to the 19 foundation artifacts invalidates this gate via foundation-gate.ts. A dev-only project-center catalog.ts changed after c597 and is not part of the B required artifact set."
+  ],
   "artifacts": {
-    "package-lock.json": "1625549e10b3394af64d459628749ef050a3303da9cb96386510378d450c6a21",
-    "apps/api/requirements.lock": "ceb458103804dae2c2cf2ea4a4ac341d4610575355d264e527a1de2e13098f9f",
+    "package-lock.json": "03b7ab28b125c3c7cdc81d4273044701560c0b02d3f99a1babd5c05d8adc20d5",
+    "apps/api/requirements.lock": "af76f21e46931b0bf9c632b467915543170467d22e0d740fcab64e03af5a681f",
     "apps/api/app/worker.py": "d5fde6da03b96646e198cf38f11bb09fada2016bf0fd3ae46601f2852ebc97e5",
     "apps/api/app/worker_cli.py": "b43fdceafef7b6ad8a48de9935c2dead3869424b495b9a45eefc31e99d63d7a6",
     "apps/api/app/services/worker_cleanup.py": "9a82f7c32e86b8cb505e4e211f93b32d708b9a8bb60aa23dd2f5200cc30d622a",
     "apps/api/app/services/worker_runtime.py": "70485b63e477b1ad9d97ed8d099fd8552f358d6fdb005b9a177192df2b6ad621",
     "apps/api/app/config.py": "f9e4767ae9d938b00363f4d2cd13d6ba9a5db0cd38fc153b2a7e777d359f0011",
-    "apps/api/app/main.py": "77b5ae60dc5393b642613ce83732f21315117c7ffd6562f1200229a0cceec428",
+    "apps/api/app/main.py": "73f15de2b17f0d27f874959bde96caf5a9c0a16decfbe8d5ac8a4ec49eef3648",
     "apps/api/app/routes/catalog.py": "9ed84e599be55e552d7c345d2ace6264c73e0ecdb92c6de7f723889e420a8cc9",
     "apps/api/app/services/catalog_media.py": "c5d35772e52242a39bb9b9934116399e6d5396806e22189a4424cfdd90873d5c",
     "infra/api.Dockerfile": "dff1ce451b69cdb72177672db3d51c645058a07179cb4d6b844b48caf3049aa0",
@@ -34,8 +69,8 @@
     "infra/init-full-stack-db.sh": "101b3f557f64c67dc088b7a885237c771fe3e63386f5de99c314d358fab516c7",
     ".dockerignore": "0c3ac98f07301086cb63d9d3d95c592f7d1dafd3ba061e3108d87de0213cb7ec",
     "tests/infra-common.ps1": "3e65d0fd97c719f1b1a2915e0551c551faf8915842545611817515c3208f7eb5",
-    "scripts/start-full-stack.ps1": "2144e984c3d9523210cb78c96e4784c16e4c339a2655140eb17727f2e9be63fc",
-    "scripts/verify-full-stack.ps1": "2a1d73d609261484a8873e41c680dde2d36c2e0583cd70a3ea288f04312613a1",
+    "scripts/start-full-stack.ps1": "e2ecef3e017c5b50a97711c11bd5cc6115a6f12c1abe17e0c9dd6c0a041afb6f",
+    "scripts/verify-full-stack.ps1": "f95e208835634160ca453ce3b5e304fc211d9adb82d40fb130e7d351e61faa5f",
     "tests/e2e/full-stack-foundation.spec.ts": "c8f6fd632a941a68d5f2660d8a1d981bb5e82a2756ff6f52064c97d819796f6f"
   }
 }

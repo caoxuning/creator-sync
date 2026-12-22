@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$KeepRunning, [switch]$SkipColdBuild)
+param([switch]$KeepRunning, [switch]$SkipColdBuild, [switch]$SkipPull)
 . "$PSScriptRoot/../tests/infra-common.ps1"
 $project = 'bcp-full-stack-verify-' + [Guid]::NewGuid().ToString('N').Substring(0,12)
 $recordPath = "$script:BRoot/.runtime/$project.json"
@@ -11,7 +11,7 @@ $diagnosticPath = $null
 $permissionBlocked = $false
 $stage = 'start'
 try {
-    $started = & "$PSScriptRoot/start-full-stack.ps1" -ProjectName $project -Verification -ColdBuild:(-not $SkipColdBuild)
+    $started = & "$PSScriptRoot/start-full-stack.ps1" -ProjectName $project -Verification -ColdBuild:(-not $SkipColdBuild) -SkipPull:$SkipPull
     $record = Read-BRecord $recordPath
     $base = $started.webUrl
     $headers = @{ Origin=$base }
@@ -128,6 +128,7 @@ with d.sessions() as db:
     }
     if (Test-Path -LiteralPath $recordPath) {
         $result = @{project=$project;passed=$passed;stage=$stage;coldBuild=(-not $SkipColdBuild);emptyProof="$project.empty.json";apiWorkerVerified=$apiWorkerVerified;browserVerified=$browserVerified;recordPath=$recordPath;checkedUtc=[DateTime]::UtcNow.ToString('o')}
+        if ($SkipPull) { $result.skipPull = $true }
         if ($diagnosticPath) { $result.diagnosticPath = $diagnosticPath }
         if ($null -ne (Get-Variable started -ErrorAction SilentlyContinue)) { $result.webUrl=$started.webUrl; $result.apiUrl=$started.apiUrl }
         Write-BPrivate $resultPath ($result | ConvertTo-Json)

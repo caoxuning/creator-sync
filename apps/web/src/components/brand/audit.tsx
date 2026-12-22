@@ -12,7 +12,7 @@ import "./roles.css";
 
 export function BrandAuditPage() {
   const {workspace}=useWorkspace();
-  const manager=workspace.kind==='client' && ['owner','admin'].includes(workspace.role);
+  const manager=['owner','admin'].includes(workspace.role);
   const [offset,setOffset]=useState(0);
   const rows=useResource<PageResult<BrandActivity>>(manager ? `/workspaces/${workspace.id}/brand/audit?limit=24&offset=${offset}` : null);
   if(!manager) return <section className="brand-page"><h1>无权查看操作记录</h1></section>;

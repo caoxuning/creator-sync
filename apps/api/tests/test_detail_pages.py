@@ -470,24 +470,27 @@ def test_missing_file_snapshot_fails_atomically_and_limit_is_50(client, page, da
     error(snapshot(client, c), 409, 'page_snapshot_limit')
 
 
-def test_migration_empty_roundtrip_and_nonempty_downgrade_refused(client, page, database):
+def test_migration_empty_roundtrip(database):
     from alembic import command as migration
     from sqlalchemy import inspect
     from test_multi_cooperation import migration_config
+    from _migration_head import current_head
     with database.engine.begin() as conn:
         migration.downgrade(migration_config(conn), '0014_creative_planning')
         assert 'detail_page_documents' not in inspect(conn).get_table_names()
         assert 'detail_page_versions' not in inspect(conn).get_table_names()
         migration.upgrade(migration_config(conn), 'head')
         assert {'detail_page_documents', 'detail_page_versions'} <= set(inspect(conn).get_table_names())
-        from _migration_head import current_head
         assert conn.scalar(text('SELECT version_num FROM alembic_version')) == current_head()
+
+
+def test_0015_revision_body_nonempty_downgrade_refused(client, page, database):
+    from _migration_head import current_head, run_revision
     before = ok(save(client, page))
     with pytest.raises(RuntimeError, match='Detail page data exists'):
         with database.engine.begin() as conn:
-            migration.downgrade(migration_config(conn), '0014_creative_planning')
+            run_revision(conn, '0015_detail_pages', 'downgrade')
     with database.engine.connect() as conn:
-        from _migration_head import current_head
         assert conn.scalar(text('SELECT version_num FROM alembic_version')) == current_head()
     assert view(client, page) == before
 

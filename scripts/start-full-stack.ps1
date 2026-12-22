@@ -5,6 +5,7 @@ param(
     [int]$ApiPort = 9042,
     [switch]$Resume,
     [switch]$ColdBuild,
+    [switch]$SkipPull,
     [switch]$Verification
 )
 . "$PSScriptRoot/../tests/infra-common.ps1"
@@ -33,9 +34,10 @@ if ($Resume) {
     Write-BPrivate $recordPath ($record | ConvertTo-Json)
 }
 [void](Invoke-BCompose $record @('config','--quiet'))
-$buildArgs = @('build','--pull')
+$buildArgs = @('build')
+if (-not $SkipPull) { $buildArgs += '--pull' }
 if ($ColdBuild) { $buildArgs += '--no-cache' }
-Write-Host 'Building isolated full stack from locks (this can take several minutes).'
+if ($SkipPull) { Write-Host 'Building isolated full stack without pulling base images (local images/cache only).' } else { Write-Host 'Building isolated full stack from locks (this can take several minutes).' }
 [void](Invoke-BCompose $record $buildArgs)
 # Before migrations, prove this verifier started with a genuinely empty DB/media/Redis.
 if ($Verification) {

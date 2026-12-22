@@ -63,7 +63,7 @@ def targets(workspace_id: UUID, kind: s.TargetKind, db: DB, actor: Actor, limit:
 async def create_reuse(workspace_id: UUID, data: s.LibraryReuseCreate, request: Request, db: DB, actor: Actor):
     original = await request.json()
     from starlette.concurrency import run_in_threadpool
-    return await run_in_threadpool(service.create_reuse, db, actor, workspace_id, data, original)
+    return await run_in_threadpool(service.create_reuse, db, actor, workspace_id, data, original, root(request))
 
 
 @router.get('/reuses', response_model=s.LibraryPage[s.LibraryReuseOut])
@@ -81,13 +81,13 @@ def reuse(workspace_id: UUID, reuse_id: UUID, db: DB, actor: Actor):
 
 
 @router.post('/reuses/{reuse_id}/decision', response_model=s.LibraryReuseOut)
-def decision(workspace_id: UUID, reuse_id: UUID, data: s.LibraryDecision, db: DB, actor: Actor):
-    return service.decide(db, actor, workspace_id, reuse_id, data)
+def decision(workspace_id: UUID, reuse_id: UUID, data: s.LibraryDecision, request: Request, db: DB, actor: Actor):
+    return service.decide(db, actor, workspace_id, reuse_id, data, root(request))
 
 
 @router.post('/reuses/{reuse_id}/cancel', response_model=s.LibraryReuseOut)
-def cancel(workspace_id: UUID, reuse_id: UUID, data: s.LibraryCancel, db: DB, actor: Actor):
-    return service.decide(db, actor, workspace_id, reuse_id, data, cancel=True)
+def cancel(workspace_id: UUID, reuse_id: UUID, data: s.LibraryCancel, request: Request, db: DB, actor: Actor):
+    return service.decide(db, actor, workspace_id, reuse_id, data, root(request), cancel=True)
 
 
 @router.get('/reuses/{reuse_id}/download')

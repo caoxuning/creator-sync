@@ -32,6 +32,26 @@ test('project center reads actual catalog, roadmap dependencies and documents', 
   await expect(page.getByText(doc.path, { exact: true }).last()).toBeVisible();
 });
 
+test('project center shows scope-limited closure, boundaries and non-completion instead of stale release wording', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: /六链范围限定正式关闭/ })).toBeVisible();
+  await expect(page.locator('.pc-status-scoped')).toHaveCount(7);
+  for (const stale of ['未完成双端统一放行', '待统一放行', '待整链放行', '待最终放行', '六条业务链未统一放行']) {
+    await expect(page.getByText(stale, { exact: false })).toHaveCount(0);
+  }
+  await expect(page.locator('.pc-focus')).toContainText('九角色关键流程范围限定交付（非角色完成）');
+  await expect(page.locator('.pc-focus')).toContainText('完整容器栈已完成当前源码冷构建复验');
+  await expect(page.locator('.pc-focus')).toContainText('GHI H');
+  for (const role of ['品牌端 0/4', '创作者端 0/4', '平台管理端 0/1']) await expect(page.getByLabel(role, { exact: true })).toBeVisible();
+  await expect(page.locator('.pc-roles').getByText('关键流程范围限定交付（非角色完成）')).toHaveCount(3);
+  await page.getByRole('button', { name: '联调验收', exact: true }).click();
+  await expect(page.locator('.pc-status-scoped')).toHaveCount(7);
+  await expect(page.getByText('范围边界与未宣称', { exact: true })).toHaveCount(6);
+  await expect(page.getByText('放行缺口', { exact: true })).toHaveCount(0);
+  for (const id of ['U01', 'U02', 'U03', 'U04', 'U05', 'U06']) await expect(page.locator(`[data-chain="${id}"]`)).toContainText('范围限定正式关闭');
+  await expect(page.locator('[data-chain="U04"]')).toContainText('不宣称双边合法来源修订');
+  await expect(page.locator('[data-chain="U04"] .pc-missing h3')).toHaveText('范围边界与未宣称');
+});
+
 test('project center narrow layouts have no horizontal page overflow', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '项目中心', exact: true })).toBeVisible();
   for (const width of [1440, 1024, 390]) {

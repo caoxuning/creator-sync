@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-11-21T15:39:46.490Z",
+  "verified_at": "2026-12-18T04:18:53Z",
   "scope": "Bounded N/O/P business acceptance, not all roles/chains/security/release.",
   "report": "docs/acceptance/2026-11-21-NOP-completion.md",
   "packages": {
@@ -14,17 +14,17 @@
         "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
         "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
         "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
-        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/conftest.py": "91d770077be24b010ec4c5cad72f890e437ed55a5158c720f64a7f57ecb18ddf",
         "apps/api/tests/_migration_head.py": "16829e40cef3d0d4092e321857817d402b7600bfd2a9b4d2b736d3e0f8583566",
         "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
         "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
-        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "tests/e2e/helpers/platform-api.ts": "52563f2f6d06a043cf8dd155bb8bd3ccbd6ec16dcf4603520d40d49ad7b0e10f",
         "apps/api/app/library_models.py": "afc1e6c917412de468d7ae61d0f0f673a29ced0c16271c771d8374a93a86a5c5",
-        "apps/api/app/services/accepted_library.py": "ff22aa8f863899eb9212c5b15dbaf10972d6f8a9e410704b0c31831975732162",
-        "apps/api/app/routes/accepted_library.py": "3b28cfb8ae4dd3c8b0ee3cc56dcdb6070724a22e452bd854a8d704d3bcb8fc1b",
+        "apps/api/app/services/accepted_library.py": "3b9f4a72717294f9b19cf8366649f60e9c6f368e658108d62b6fbfde8fccf316",
+        "apps/api/app/routes/accepted_library.py": "9d7be763e8ec9b35d448095d444fea89bdddec7c6ec7ac3ab8b3c58c8d85ef9e",
         "apps/web/src/components/accepted-library/content.tsx": "01ce8aad8a6f3d3872ae775bd9eba7419c5e9354e3b4041220e28ef6f89459a4",
         "apps/web/src/components/accepted-library/domain.ts": "bb9ca7a205363cd7d942408f6e2c05b125c192c2ef6f63cbe82fe3e589ba1371",
-        "apps/api/tests/test_accepted_library.py": "c3cb56512d050d747b7cf21c91b89709811546f7f0a5e18efee84b5482ab8e30",
+        "apps/api/tests/test_accepted_library.py": "de7b938f108453fc22e48f20db3e5045210e991fc84c8be2812c676603218605",
         "apps/api/tests/test_acceptance_n_20261117.py": "4bcce6639035c0656a8ecccb1566ee74baa370bfe74955cf3fc9e0764c11b071",
         "tests/e2e/acceptance-n-20261117.spec.ts": "9b588b0adaf6421b880b8d815745774b2ef2a8581b35ce862e0e304442fa7ac1"
       }
@@ -41,11 +41,11 @@
         "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
         "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
         "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
-        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/conftest.py": "91d770077be24b010ec4c5cad72f890e437ed55a5158c720f64a7f57ecb18ddf",
         "apps/api/tests/_migration_head.py": "16829e40cef3d0d4092e321857817d402b7600bfd2a9b4d2b736d3e0f8583566",
         "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
         "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
-        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "tests/e2e/helpers/platform-api.ts": "52563f2f6d06a043cf8dd155bb8bd3ccbd6ec16dcf4603520d40d49ad7b0e10f",
         "apps/api/app/messaging_models.py": "d015bc2cf75d7f416aed187f996179270f9688b2f15260f7eac2ce3a975aca37",
         "apps/api/app/services/messaging.py": "46ffd36ad9c6d289d22c4e1e7d24c14ef53c03472c8f003fb0c667ffdd3287ed",
         "apps/api/app/services/inbox.py": "0163790d751c971935e66f3b67a48589e68f5e3979feea27f2bd3796dd40ac06",
@@ -68,11 +68,11 @@
         "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
         "apps/api/app/dependencies.py": "c9442402678ee9b2ebf013caf35f431cfaa636787f329af9f3394da20da69974",
         "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
-        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/conftest.py": "91d770077be24b010ec4c5cad72f890e437ed55a5158c720f64a7f57ecb18ddf",
         "apps/api/tests/_migration_head.py": "16829e40cef3d0d4092e321857817d402b7600bfd2a9b4d2b736d3e0f8583566",
         "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
         "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
-        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
+        "tests/e2e/helpers/platform-api.ts": "52563f2f6d06a043cf8dd155bb8bd3ccbd6ec16dcf4603520d40d49ad7b0e10f",
         "apps/api/app/services/reporting.py": "19f6169bf8681ae4d04716177ed9e1fafd3ceffc09a4962924eff1a4495acdd1",
         "apps/api/app/services/platform_accounts.py": "7d0fcba845a9d49c75764ddb60ad9d6fad61a5601707cf4092c70ce2848f1810",
         "apps/api/app/services/platform_operations.py": "dbad023904aad882eca516c04f6ad81494f22943cd7dff6a04b41620f99ee3c0",
@@ -85,5 +85,67 @@
         "tests/e2e/acceptance-p-20261117.spec.ts": "caf4e40006d8a68cd9ab407b6ed77c392b583901351a2d05efc0452c4e8437df"
       }
     }
+  },
+  "previous_verified_at": "2026-11-21T15:39:46.490Z",
+  "compatibility_recheck": {
+    "report": "docs/acceptance/2026-12-17-JK-NOP-compatibility-recheck.md",
+    "date_utc": "2026-12-16T19:59:42Z",
+    "summary": "Test infrastructure and line-ending-only lock compatibility recheck; production sources and original business scope unchanged.",
+    "updated_artifacts": {
+      "N": [
+        "apps/api/tests/conftest.py"
+      ],
+      "O": [
+        "apps/api/tests/conftest.py"
+      ],
+      "P": [
+        "apps/api/tests/conftest.py"
+      ]
+    }
+  },
+  "fixture_recheck": {
+    "report": "docs/acceptance/2026-12-17-JK-NOP-compatibility-recheck.md",
+    "date_utc": "2026-12-17T13:32:13Z",
+    "summary": "Test-only platformFixture teardown now unroutes in-flight handlers with ignoreErrors before closing contexts; no production or assertion change.",
+    "updated_artifacts": {
+      "N": [
+        "tests/e2e/helpers/platform-api.ts"
+      ],
+      "O": [
+        "tests/e2e/helpers/platform-api.ts"
+      ],
+      "P": [
+        "tests/e2e/helpers/platform-api.ts"
+      ]
+    }
+  },
+  "isolated_api_note": {
+    "report": "docs/acceptance/2026-12-17-JK-NOP-compatibility-recheck.md",
+    "date_utc": "2026-12-17T14:43:01Z",
+    "summary": "Shared isolated test API script keep-alive changed; current NOP artifact list does not include the script. O affected browser tests were rerun and passed."
+  },
+  "source_revalidation": {
+    "report": "docs/acceptance/2026-12-18-N-source-revalidation-review.md",
+    "date_utc": "2026-12-18T04:18:53Z",
+    "summary": "N accepted scope revalidated after source-file integrity rechecks were added to new reuse creation and approved reuse decisions; independent read-only review concluded N may be re-signed without changing role/chain counts.",
+    "updated_artifacts": {
+      "N": [
+        "apps/api/app/services/accepted_library.py",
+        "apps/api/app/routes/accepted_library.py",
+        "apps/api/tests/test_accepted_library.py"
+      ]
+    },
+    "verification": {
+      "n_backend": ".runtime/long-task/round-078/n-gate-backend.log (61 passed, 3 warnings in 194.31s)",
+      "n_browser": ".runtime/long-task/round-078/n-gate-browser.log (1 passed, 13.2s)",
+      "u06_source_loss_browser": ".runtime/long-task/round-078/u06-reuse-source-loss.log (1 passed, 12.7s)",
+      "u01_u06_combined": ".runtime/long-task/round-078/u01-u06-with-u06-reuse-source-loss.log (8 passed, 1.4m)",
+      "independent_review": "docs/acceptance/2026-12-18-N-source-revalidation-review.md"
+    },
+    "limitations": [
+      "N's own browser spec was not expanded; source-loss browser evidence comes from the U06 spec.",
+      "Source-loss rejection of pending reuse and idempotent replay without file access are code-reviewed, not separately tested.",
+      "Re-registration source validation remains an open U06 unified-chain gap."
+    ]
   }
 }

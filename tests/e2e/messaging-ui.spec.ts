@@ -50,7 +50,7 @@ test('P3 same-scope stale read body 1 cannot regress displayed cursor after read
  try{
   await open(page);await page.getByRole('button',{name:'打开 春季影像合作',exact:true}).click();await page.clock.runFor(50);await expect.poll(()=>captured).toBe(true);
   f.messages([1,2,3].map(sequence=>({...message(sequence),attachment:null,text:`消息${sequence}`})));
-  const refreshedAfter3=listResponse();await page.clock.runFor(15000);const fresh=await refreshedAfter3;await fresh.finished();
+  const refreshedAfter3=listResponse();await page.clock.runFor(15000);await page.waitForTimeout(50);await page.clock.runFor(50);const fresh=await refreshedAfter3;await fresh.finished();
   await expect(page.getByText('本人已读至第3条 / 会话共3条',{exact:true})).toBeVisible();expect(readBodies).toEqual([1,3]);
   const oldResponse=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/read')&&r.request().postDataJSON().up_to_sequence===1),refreshedAfter1=listResponse();
   release();const old=await oldResponse;expect((await old.json()).read_sequence).toBe(1);await old.finished();const lastRefresh=await refreshedAfter1;await lastRefresh.finished();
@@ -83,11 +83,12 @@ for(const mode of ['ack','unknown','poll','pages','away'])test(`R1 ${mode} send 
  if(mode==='poll'){await page.clock.runFor(15000);await expect.poll(()=>held).toBe(true);}
  await page.getByLabel('消息正文').fill('原始待发送');await page.getByRole('button',{name:'核对发送',exact:true}).click();await dialog(page).getByRole('button',{name:'确认发送',exact:true}).click();
  if(mode==='unknown'){await expect(dialog(page)).toContainText('原请求');await dialog(page).getByRole('button',{name:'取消',exact:true}).click();await page.getByRole('button',{name:'重试原请求',exact:true}).click();await dialog(page).getByRole('button',{name:'确认发送',exact:true}).click();}
- await page.clock.runFor(50);await expect(dialog(page)).toHaveCount(1);expect(f.writes.filter(w=>w.s.endsWith('/read')).every(w=>w.body.up_to_sequence<=start)).toBe(true);expect(after).toContain(start);release();allow=true;
+ await page.clock.runFor(50);await expect.poll(()=>held).toBe(true);await expect(dialog(page)).toHaveCount(1);expect(f.writes.filter(w=>w.s.endsWith('/read')).every(w=>w.body.up_to_sequence<=start)).toBe(true);expect(after).toContain(start);release();allow=true;
  await expect(page.getByRole('log').getByText('对方中间'+(start+1),{exact:true})).toHaveCount(1);await expect(dialog(page)).toHaveCount(0);await page.clock.runFor(50);
  expect(after[0]).toBe(start);if(mode==='pages')expect(after).toEqual([1,51,101]);
+ if(mode==='pages'){await expect(page.getByRole('log').getByText('本人回执',{exact:true})).toHaveCount(1);await page.getByRole('log').evaluate(el=>{el.scrollTop=el.scrollHeight;el.dispatchEvent(new Event('scroll'));});}
  if(mode==='away'){expect(f.writes.filter(w=>w.s.endsWith('/read')).every(w=>w.body.up_to_sequence<=start)).toBe(true);await page.getByRole('button',{name:'查看新消息',exact:true}).click();}
- await page.clock.runFor(50);await expect.poll(()=>f.writes.filter(w=>w.s.endsWith('/read')).at(-1)?.body.up_to_sequence).toBe(target);
+ await expect.poll(async()=>{await page.clock.runFor(50);return f.writes.filter(w=>w.s.endsWith('/read')).at(-1)?.body.up_to_sequence;}).toBe(target);
  }finally{if(!allow)release();}
 });
 test('O1 read indicator explicitly describes self cursor and captured conversation count',async({page})=>{await fixture(page);await open(page);await page.getByRole('button',{name:'打开 春季影像合作',exact:true}).click();await expect(page.getByText('本人已读至第1条 / 会话共1条',{exact:true})).toBeVisible();await expect(page.getByText(/本次读取上界/)).toHaveCount(0);});

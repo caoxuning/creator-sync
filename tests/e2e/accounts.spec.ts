@@ -45,6 +45,36 @@ test('register, create workspace, navigate members and sign out', async ({page})
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test('late session expiry after explicit sign-out does not add a return destination', async ({page}) => {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const response = await original(input, init);
+      if (String(input).includes('/api/v1/auth/logout')) {
+        setTimeout(() => window.dispatchEvent(new Event('bcp:unauthenticated')), 0);
+      }
+      return response;
+    };
+  });
+  await page.goto('/register');
+  await page.getByLabel('姓名').fill('退出竞态验收');
+  await page.getByLabel('邮箱', {exact:true}).fill(unique());
+  await page.getByLabel(/^密码/).fill(password);
+  await page.getByRole('button', {name:'注册并登录', exact:true}).click();
+  await expect(page).toHaveURL(/\/workspaces$/);
+  await page.getByRole('button',{name:'新建工作区',exact:true}).click();
+  await page.getByTestId('workspace-name').fill('退出竞态工作区');
+  await page.getByTestId('workspace-kind').selectOption('creator');
+  await page.getByTestId('workspace-create').click();
+  await expect(page).toHaveURL(/\/app\/[^/]+\/overview$/);
+  await page.goto(`${new URL(page.url()).pathname.replace(/\/overview$/, '/members')}`);
+  await expect(page.getByRole('heading',{name:'成员与邀请',exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'成员与邀请',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'退出登录'}).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 test('invitation link works with matching account and member controls are restricted', async ({browser}) => {
   const owner = await account(browser,'空间所有者');
   const member = await account(browser,'受邀成员');

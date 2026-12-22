@@ -61,8 +61,9 @@ async function ignoreAbort(page:Page){
   await page.addInitScript(()=>{
     const original=window.fetch.bind(window);window.artifactTrace=[];
     window.fetch=async(input,init)=>{
-      const signal=init?.signal,response=await original(input,{...init,signal:undefined});
-      const trace={path:String(input),read:false,aborted:!!signal?.aborted};window.artifactTrace.push(trace);
+      const signal=init?.signal,trace={path:String(input),read:false,aborted:!!signal?.aborted};window.artifactTrace.push(trace);
+      signal?.addEventListener('abort',()=>{trace.aborted=true;},{once:true});
+      const response=await original(input,{...init,signal:undefined});
       const json=response.json.bind(response),blob=response.blob.bind(response);
       response.json=async()=>{const value:unknown=await json();trace.read=true;trace.aborted=!!signal?.aborted;return value;};
       response.blob=async()=>{const value=await blob();trace.read=true;trace.aborted=!!signal?.aborted;return value;};return response;
@@ -89,7 +90,7 @@ test('export HTTP failures are visible and never trigger download',async({page})
 });
 for(const status of [200,401])for(const action of ['account','base','unmount'])test(`late formal export ${status} after ${action} never downloads or expires the new identity`,async({page})=>{
   await ignoreAbort(page);let downloads=0;page.on('download',()=>downloads++);let release=()=>{};const held=new Promise<void>(resolve=>{release=resolve;});await page.route('**/artifact/export/zip',async route=>{await held;await route.fulfill({status,contentType:status===200?'application/zip':'application/json',body:status===200?'frozen ZIP':'{"error":{"code":"unauthenticated"}}'});});
-  try{await openArtifact(page);const sent=page.waitForRequest(r=>r.url().endsWith('/artifact/export/zip'));await page.getByRole('button',{name:'下载 ZIP',exact:true}).click();await sent;await page.evaluate(action=>window.dispatchEvent(new Event(`fixture-${action}`)),action);release();await expect.poll(()=>page.evaluate(()=>window.artifactTrace.some(t=>t.path.endsWith('/artifact/export/zip')&&t.aborted))).toBe(true);expect(downloads).toBe(0);expect(await page.evaluate(()=>window.expired??0)).toBe(0);}finally{release();}
+  try{await openArtifact(page);const sent=page.waitForRequest(r=>r.url().endsWith('/artifact/export/zip'));await page.getByRole('button',{name:'下载 ZIP',exact:true}).click();await sent;await page.evaluate(action=>window.dispatchEvent(new Event(`fixture-${action}`)),action);await expect.poll(()=>page.evaluate(()=>window.artifactTrace.some(t=>t.path.endsWith('/artifact/export/zip')&&t.aborted))).toBe(true);release();expect(downloads).toBe(0);expect(await page.evaluate(()=>window.expired??0)).toBe(0);}finally{release();}
 });
 test('active formal-export 401 hides content and download controls',async({page})=>{
   await openArtifact(page);await page.route('**/artifact/export/html',r=>r.fulfill({status:401,json:{error:{code:'unauthenticated'}}}));await page.getByRole('button',{name:'下载 HTML',exact:true}).click();await expect(page.getByRole('alert')).toContainText('登录已失效');await expect(page.getByRole('button',{name:'下载 ZIP',exact:true})).toHaveCount(0);expect(await page.evaluate(()=>window.expired)).toBe(1);

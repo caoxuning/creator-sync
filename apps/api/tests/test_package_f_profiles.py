@@ -97,20 +97,10 @@ def test_taxonomy_rejects_foreign_unknown_and_nonservice_categories(client, mark
     assert client.post('/api/v1/marketplace/service-categories', json={'id': 'invented', 'name': 'Private'}).status_code == 405
 
 
-def migration_config(database):
-    from pathlib import Path
-    from alembic.config import Config
-    root = Path(__file__).parents[1]
-    cfg = Config(str(root / 'alembic.ini'))
-    cfg.set_main_option('script_location', str(root / 'migrations'))
-    return cfg
-
-
 def test_migration_only_seeds_static_categories_and_conserves_existing_rows(database, market):
-    from alembic import command
+    from _migration_head import run_revision
     from sqlalchemy import inspect, text
     new_tables = {'public_profiles', 'service_categories', 'listing_service_categories'}
-    cfg = migration_config(database)
     with database.engine.begin() as conn:
         tables = set(inspect(conn).get_table_names()) - new_tables - {'alembic_version'}
         def snapshot():
@@ -119,22 +109,19 @@ def test_migration_only_seeds_static_categories_and_conserves_existing_rows(data
         assert conn.scalar(text('SELECT count(*) FROM public_profiles')) == 0
         assert conn.scalar(text('SELECT count(*) FROM listing_service_categories')) == 0
         assert conn.scalar(text('SELECT count(*) FROM service_categories')) == 4
-        cfg.attributes['connection'] = conn
-        command.downgrade(cfg, '0029_cooperation_termination')
+        run_revision(conn, '0030_public_profiles_categories', 'downgrade')
         assert new_tables.isdisjoint(inspect(conn).get_table_names())
         assert snapshot() == before
-        command.upgrade(cfg, '0030_public_profiles_categories')
+        run_revision(conn, '0030_public_profiles_categories', 'upgrade')
         assert snapshot() == before
         assert conn.scalar(text('SELECT count(*) FROM public_profiles')) == 0
 
 
 def test_nonempty_profile_downgrade_refuses_data_loss(client, market, database):
-    from alembic import command
+    from _migration_head import run_revision
     auth(client, market['ct'])
     ok(client.put(market['cw'] + '/marketplace/profile', json={'version': 0, 'payload': {'display_name': 'Preserve', 'description': '', 'specialties': []}}))
-    cfg = migration_config(database)
     with pytest.raises(RuntimeError, match='preserve public profile'):
         with database.engine.begin() as conn:
-            cfg.attributes['connection'] = conn
-            command.downgrade(cfg, '0029_cooperation_termination')
+            run_revision(conn, '0030_public_profiles_categories', 'downgrade')
     assert ok(client.get(market['cw'] + '/marketplace/profile'))['draft']['display_name'] == 'Preserve'

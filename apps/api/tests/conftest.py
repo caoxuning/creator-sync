@@ -7,7 +7,9 @@ import pytest
 
 def pytest_configure(config):
     if config.option.basetemp is None:
-        config.option.basetemp = str(Path(__file__).parents[1] / ".pytest_cache" / ("tmp_" + uuid.uuid4().hex))
+        basetemp = Path(__file__).parents[1] / ".pytest_cache" / ("tmp_" + uuid.uuid4().hex)
+        basetemp.mkdir(parents=True, exist_ok=True)
+        config.option.basetemp = str(basetemp)
 
 
 @pytest.fixture(autouse=True)

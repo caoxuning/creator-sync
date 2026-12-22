@@ -267,7 +267,7 @@ test('published demand receives a private application and routes to the existing
     await page.getByLabel('申请说明',{exact:true}).fill('可以完成两张商品图，具体条款后续报价。');
     await page.getByRole('button',{name:'核对申请',exact:true}).click();
     await page.getByRole('alertdialog').getByRole('button',{name:'确认提交申请',exact:true}).click();
-    await expect(page.getByText('待处理',{exact:true}).first()).toBeVisible();
+    await expect(page.getByRole('article').getByText('待处理',{exact:true})).toBeVisible();
     const app=(await call(a.context,`/workspaces/${aw.id}/marketplace/applications`)).items[0];
     expect((await call(b.context,`/workspaces/${bw.id}/marketplace/applications`)).total).toBe(0);
     expect((await b.context.request.post(`/api/v1/workspaces/${bw.id}/marketplace/applications/${app.id}/withdraw`,{headers,data:{version:app.version}})).status()).toBe(404);
@@ -275,7 +275,7 @@ test('published demand receives a private application and routes to the existing
     await expect(bp.getByText('申请影像团队',{exact:true}).first()).toBeVisible();
     await bp.getByRole('button',{name:'邀请报价 申请影像团队',exact:true}).click();
     await bp.getByRole('alertdialog').getByRole('button',{name:'确认邀请报价',exact:true}).click();
-    await expect(bp.getByText('已邀请报价',{exact:true})).toBeVisible();
+    await expect(bp.getByRole('article').getByText('已邀请报价',{exact:true})).toBeVisible();
     const invited=(await call(f.owner.context,`${mp}/listings/${listing.id}/applications`)).items[0];
     expect(invited.status).toBe('invited');expect(invited.cooperation_id).toBeTruthy();
     expect((await call(a.context,`/workspaces/${aw.id}/cooperations/${invited.cooperation_id}`)).status).toBe('pending');

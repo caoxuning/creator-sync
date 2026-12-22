@@ -78,7 +78,7 @@ test('creator stages stay private while member board, draft guard and real brand
     const modal=cp.getByRole('dialog',{name:'完成里程碑',exact:true});await modal.getByLabel('核对说明',{exact:true}).fill('品牌已验收两张图片，阶段数量核对完成');
     await modal.getByRole('button',{name:'核对并继续',exact:true}).click();
     await cp.getByRole('alertdialog').getByRole('button',{name:'确认完成',exact:true}).click();await expect(modal).toHaveCount(0);
-    const phases=await body(f.owner.context,`${f.pp}/milestones`);expect(phases.items.find((row:{id:string})=>row.id===milestone.id).status).toBe('completed');
+    await expect.poll(async()=>{const phases=await body(f.owner.context,`${f.pp}/milestones`);return phases.items.find((row:{id:string})=>row.id===milestone.id).status;}).toBe('completed');
     project=await body(f.owner.context,f.pp);expect(project.creator_completed_at).toBeNull();expect(project.status).toBe('active');
     await capture(cp,'creator-milestones-real');
     const vp=await f.viewer.context.newPage();await vp.goto(cp.url());await expect(vp.getByRole('heading',{name:'本方里程碑',exact:true})).toBeVisible();

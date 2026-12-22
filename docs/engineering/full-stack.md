@@ -37,6 +37,8 @@ Windows使用PowerShell7。Docker Desktop和WSL已经得到用户授权并安装
 
 成功或失败均保留分阶段结果；未成功不宣称B通过。结果分开登记`coldBuild`、`apiWorkerVerified`、`browserVerified`，不可把`-SkipColdBuild`开发捷径作为冷构建证据。`-KeepRunning`便于实际检查；不带该选项时，仅完全成功的本次一次性验收环境自动回收。失败环境不会自动删除。
 
+网络不可达但本机已有全部基础镜像时，可显式使用 `./scripts/verify-full-stack.ps1 -SkipColdBuild -SkipPull` 尝试离线复验；该模式不拉取基础镜像，不等同冷构建，结果会标记 `skipPull`。2026-12-19 已从可达的 `public.ecr.aws` 官方镜像命名空间导入 linux/amd64 的 `python:3.12-slim-bookworm`（index `sha256:44cf1793...`、amd64 manifest `sha256:1475c4f5...`、config `sha256:f4a31709...`，Python 3.12.16）并以本地标签加载；随后 `./scripts/verify-full-stack.ps1 -SkipPull` 以当前源码完成冷构建并通过空库迁移、Worker 重试恢复、重启持久化与真实浏览器，结果 `passed=true / coldBuild=true / skipPull=true`（项目 `bcp-full-stack-verify-c597654c6d54`）。Docker Hub 本身仍不可达，默认 `--pull` 路径仍会失败，不能据此宣称生产发布。
+
 检查结束可按输出的`recordPath`停止本次验收栈；只有明确标为一次性验收、名称及Docker所有权匹配的记录才能使用`-RemoveVerificationVolumes`移除新建验收卷。正常开发栈停止保留数据。不要把原环境、未知卷或任意用户路径交给清理命令。
 
 浏览器验收需项目锁定的Playwright与浏览器：本机沿用Edge；CI使用安装的Chromium。浏览器测试只接收脚本设置的显式验收项目与9xxx地址，禁止9001/9002、远程地址或含凭据URL；缺少验收环境时不运行，不能将跳过计为通过。

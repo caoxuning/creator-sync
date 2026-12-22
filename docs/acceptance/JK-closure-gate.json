@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-11-18T17:43:12.254Z",
+  "verified_at": "2026-12-17T14:43:01Z",
   "scope": "J reserved generation handoff and K business acceptance only; no live model, full-role, six-chain or release certification.",
   "report": "docs/acceptance/2026-11-19-JK-completion.md",
   "evidence": {
@@ -38,7 +38,7 @@
         "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
         "apps/api/app/services/brand_common.py": "2c6d43cbfe241b207646ef344d573de1e2ff4d564c27cf473a0133f43f294ea3",
         "apps/api/app/services/creator_production_common.py": "2e102c0e8807b2e95d093b589267e0fdf94e784f6b7dc20f47a62da001ca4973",
-        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/conftest.py": "91d770077be24b010ec4c5cad72f890e437ed55a5158c720f64a7f57ecb18ddf",
         "apps/api/tests/test_catalog.py": "d0c71d30f9353f531835d2f34a4132950ccc97e000afce0f3ee3c1749a4cf7ef",
         "apps/api/tests/test_brand.py": "9d247dd325929e0c896fdbfd725008f4ddcc05ab279b49bb668b77ae112accd6",
         "apps/api/tests/test_cooperations.py": "543c3b7071bf537f81ae79aca4d8ae2da436fd33d3502865d66838e35909296a",
@@ -46,8 +46,8 @@
         "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
         "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
         "apps/web/src/components/ui.tsx": "1cdd2149a7cb7e592bacdcd5ce26b57c365d2150ec401896815c1cb2affae9ec",
-        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
-        "scripts/isolated-platform-api.py": "104d6adaf337c972e68d6b600deb97187c192e8ea7a854496b0e66c5ff396526",
+        "tests/e2e/helpers/platform-api.ts": "52563f2f6d06a043cf8dd155bb8bd3ccbd6ec16dcf4603520d40d49ad7b0e10f",
+        "scripts/isolated-platform-api.py": "c77af948673e94f1e57fe14c0ed6105fae92c734a5b88f96fcb056a74683e33d",
         "apps/api/app/page_schemas.py": "14b0562b5fc5437d617fd0ece7ea2ebcb27817e177661baa68ca4940d6b0aea9",
         "apps/api/app/services/detail_pages.py": "a3570c5a224fc0824e7dd4712bdffbc054e3d3eaacfcd2df6c9d21f7a3cdf43e",
         "apps/api/app/services/page_artifacts.py": "0c47cad826fc131367e5d77f4908316b218f7b7e00753e6db65c537bb675ea3f",
@@ -57,9 +57,9 @@
         "apps/web/src/components/detail-page/domain.ts": "d0f8f79250425c67746f846893f7336f713db4e09bcdee662a1b98f6443b9d10",
         "apps/web/tests/block-generation.test.mjs": "077a64f5a6e37ddb62ff3f667f97c3a05594283d6c1eaac184cfc0ec9efdb431",
         "apps/web/tests/detail-page-contract.test.mjs": "6f0d20aa2a23ac7f50fb1c4bcb3fa651c7b22da1d3dad5e6e8639d0294b37d0e",
-        "apps/api/tests/test_detail_pages.py": "12fc779e3052b08d965229797b0837978eeac2628d775d81c2b71f7534828199",
-        "tests/e2e/block-generation-ui.spec.ts": "5fded5280173e3a727f5953e731280e9edbc69f5ff32cb3b6fd4a257eec05306",
-        "tests/e2e/acceptance-j-20261117.spec.ts": "258a9f4ce133ac676d35f1c238ddcec65d8862bcc364055ee2126229e94eb3a4"
+        "apps/api/tests/test_detail_pages.py": "bb1eb5dc99e2dfcb8a1ce13c56a707ef28f491a0e6efe3489281416cd757c15e",
+        "tests/e2e/block-generation-ui.spec.ts": "af8fb48394fc69624d49a0d5941a6646d5a50fb7568ac20e534afb383c4cc617",
+        "tests/e2e/acceptance-j-20261117.spec.ts": "a601d3bdc6cfcd66507341cd8da7e1c414aec342d69526b18017d3913a6ee60f"
       }
     },
     "K": {
@@ -74,7 +74,7 @@
         "apps/api/app/services/common.py": "b9533515ae96b75fe1d404d42ebacb9bad5cdb1e01e1745c4ed271051e155ce5",
         "apps/api/app/services/brand_common.py": "2c6d43cbfe241b207646ef344d573de1e2ff4d564c27cf473a0133f43f294ea3",
         "apps/api/app/services/creator_production_common.py": "2e102c0e8807b2e95d093b589267e0fdf94e784f6b7dc20f47a62da001ca4973",
-        "apps/api/tests/conftest.py": "06044bc5b5f3b33f27428c67ae827e76936d2b8d20452d6b0ce08f344b292d8d",
+        "apps/api/tests/conftest.py": "91d770077be24b010ec4c5cad72f890e437ed55a5158c720f64a7f57ecb18ddf",
         "apps/api/tests/test_catalog.py": "d0c71d30f9353f531835d2f34a4132950ccc97e000afce0f3ee3c1749a4cf7ef",
         "apps/api/tests/test_brand.py": "9d247dd325929e0c896fdbfd725008f4ddcc05ab279b49bb668b77ae112accd6",
         "apps/api/tests/test_cooperations.py": "543c3b7071bf537f81ae79aca4d8ae2da436fd33d3502865d66838e35909296a",
@@ -82,8 +82,8 @@
         "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
         "apps/web/src/lib/generated-api.d.ts": "a37525b5a7eafa4dcf7ad0076d5ca7780e653367d5e7487b3173c14868c03a39",
         "apps/web/src/components/ui.tsx": "1cdd2149a7cb7e592bacdcd5ce26b57c365d2150ec401896815c1cb2affae9ec",
-        "tests/e2e/helpers/platform-api.ts": "6b8a74d4adae0f15ad2345da938ca104468d6d48de5e675833d37fee3c3a142e",
-        "scripts/isolated-platform-api.py": "104d6adaf337c972e68d6b600deb97187c192e8ea7a854496b0e66c5ff396526",
+        "tests/e2e/helpers/platform-api.ts": "52563f2f6d06a043cf8dd155bb8bd3ccbd6ec16dcf4603520d40d49ad7b0e10f",
+        "scripts/isolated-platform-api.py": "c77af948673e94f1e57fe14c0ed6105fae92c734a5b88f96fcb056a74683e33d",
         "apps/api/app/video_models.py": "4d549b845adb2568d4ac172a4845e0f48a33a866366f9c3d625fe8cdfcf7250c",
         "apps/api/app/video_schemas.py": "45b6adcfe4d95607ff4cb87d9978ffd6571f0604a157be307da6394ef3173283",
         "apps/api/app/services/formal_videos.py": "91a37c97a3a4db44952a1ada10ddf3cd5169d111c60be512425eb19148f39a23",
@@ -100,7 +100,7 @@
         "apps/api/migrations/versions/0033_formal_videos.py": "801454e580059522bb5736d6f3926616a9f61082384958b7f16055bcf36d71cc",
         "apps/api/migrations/versions/0034_cooperation_disputes.py": "d5af682ef4bff60e237d1a64ac0c5ec7de6b5c6e1d053632c12907af5ca9ce18",
         "apps/api/pyproject.toml": "c9131e7e7a23798d6256f87d9dbbd587951dadf0c4e5bfa2e611b86db9c686bf",
-        "apps/api/requirements.lock": "4e1397ea30db84d4736835e89537f0515d1d292c978806a7950234deb1a9f8af",
+        "apps/api/requirements.lock": "af76f21e46931b0bf9c632b467915543170467d22e0d740fcab64e03af5a681f",
         "apps/web/src/components/formal-video/workspace.tsx": "498ac33db1510132241b752ba19502681ab1be859836d3f24ff06e4de38dc0c6",
         "apps/web/src/components/formal-video/review.tsx": "59791fdd7154dc658abb2a210c8e539a81a7653f0ef1a542ae65574483cb8ad5",
         "apps/web/src/components/submission-feedback/panel.tsx": "65798d56d7e291e40272d001a1eb167969bd5b1470cbe77375f79748a6196a70",
@@ -115,6 +115,50 @@
         "tests/e2e/formal-video.spec.ts": "40473d582130e0a4cb0d00d778a38b3eda5de10afba666f73fe0f8e1ea83efbc",
         "tests/e2e/cooperation-disputes.spec.ts": "d5f5b0f75c78547387070d4326135e6fe88d41e6e2e56be8e3733772e62d879a"
       }
+    }
+  },
+  "previous_verified_at": "2026-11-18T17:43:12.254Z",
+  "compatibility_recheck": {
+    "report": "docs/acceptance/2026-12-17-JK-NOP-compatibility-recheck.md",
+    "date_utc": "2026-12-16T19:59:42Z",
+    "summary": "Test infrastructure and line-ending-only lock compatibility recheck; production sources and original business scope unchanged.",
+    "updated_artifacts": {
+      "J": [
+        "apps/api/tests/conftest.py",
+        "apps/api/tests/test_detail_pages.py",
+        "tests/e2e/block-generation-ui.spec.ts",
+        "tests/e2e/acceptance-j-20261117.spec.ts"
+      ],
+      "K": [
+        "apps/api/tests/conftest.py",
+        "apps/api/requirements.lock"
+      ]
+    }
+  },
+  "fixture_recheck": {
+    "report": "docs/acceptance/2026-12-17-JK-NOP-compatibility-recheck.md",
+    "date_utc": "2026-12-17T13:32:13Z",
+    "summary": "Test-only platformFixture teardown now unroutes in-flight handlers with ignoreErrors before closing contexts; no production or assertion change.",
+    "updated_artifacts": {
+      "J": [
+        "tests/e2e/helpers/platform-api.ts"
+      ],
+      "K": [
+        "tests/e2e/helpers/platform-api.ts"
+      ]
+    }
+  },
+  "isolated_api_recheck": {
+    "report": "docs/acceptance/2026-12-17-JK-NOP-compatibility-recheck.md",
+    "date_utc": "2026-12-17T14:43:01Z",
+    "summary": "Test-only isolated Uvicorn keep-alive raised to 60s to avoid idle connection resets; production configuration unchanged.",
+    "updated_artifacts": {
+      "J": [
+        "scripts/isolated-platform-api.py"
+      ],
+      "K": [
+        "scripts/isolated-platform-api.py"
+      ]
     }
   }
 }

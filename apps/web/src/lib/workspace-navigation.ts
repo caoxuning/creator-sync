@@ -28,7 +28,7 @@ export function workspaceNavigation(space?: Space): Navigation {
     ]},
   ], management: {id:'management',label:'工作区管理',href:`${base}/settings`,icon:'settings',items:[
     {label:'基本设置',href:`${base}/settings`}, {label:'成员与邀请',href:`${base}/members`},
-    ...(manager ? [{label:'预算与收支',href:`${base}/finance`},{label:'经营统计',href:`${base}/reports`}] : []),
+    ...(manager ? [{label:'预算与收支',href:`${base}/finance`},{label:'经营统计',href:`${base}/reports`},{label:'操作记录',href:`${base}/audit`}] : []),
   ]}};
   return {
     main: [

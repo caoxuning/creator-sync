@@ -71,7 +71,7 @@ export function loginDestination(
                 "members",
                 "settings",
               ]
-            : ["overview", "work", "projects", "resources", "library", "messages", "notifications", "cooperations", "profile", "marketplace", "members", "settings",...(['owner','admin'].includes(space.role ?? '') ? ['finance','reports'] : [])];
+            : ["overview", "work", "projects", "resources", "library", "messages", "notifications", "cooperations", "profile", "marketplace", "members", "settings",...(['owner','admin'].includes(space.role ?? '') ? ['finance','reports','audit'] : [])];
         const detail = match[3];
         const validDetail =
           (section === 'cooperations' ? detail === 'list' || /^[0-9a-f-]{36}(?:\/changes)?$/i.test(detail ?? '') : !detail) ||
@@ -109,9 +109,9 @@ export function workspaceSwitchDestination(space: Space, current: string): strin
   if (section === 'notifications') return `${base}/notifications`;
   if (section === 'finance') return ['owner','admin'].includes(space.role ?? '') ? `${base}/finance` : workspaceHome(space);
   if (section === 'reports') return ['owner','admin'].includes(space.role ?? '') ? `${base}/reports` : workspaceHome(space);
+  if (section === 'audit') return ['owner','admin'].includes(space.role ?? '') ? `${base}/audit` : workspaceHome(space);
   if (space.kind === 'creator') return section === 'profile' ? `${base}/profile` : workspaceHome(space);
-  if (section === 'audit' && ['owner','admin'].includes(space.role ?? '')) return `${base}/audit`;
-  if (['overview','work','audit','profile'].includes(section)) return workspaceHome(space);
+  if (['overview','work','profile'].includes(section)) return workspaceHome(space);
   if (['catalog','plans','briefs','projects','engagements','assets','partners'].includes(section)) return `${base}/${section}`;
   return `${base}/members`;
 }

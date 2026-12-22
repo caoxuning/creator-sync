@@ -24,7 +24,7 @@ test('brand navigation exposes five business groups and contextual destination l
     await page.getByRole('link',{name:'工作区管理',exact:true}).click();
     await expect(page).toHaveURL(new RegExp(`/app/${f.ws.id}/settings$`));
     const management = page.getByRole('navigation',{name:'工作区管理页面',exact:true});
-    await expect(management.getByRole('link')).toHaveText(['基本设置','成员与邀请','操作记录']);
+    await expect(management.getByRole('link')).toHaveText(['基本设置','成员与邀请','预算与收支','经营统计','操作记录']);
     await management.getByRole('link',{name:'成员与邀请',exact:true}).click();
     await expect(page.getByRole('heading',{name:'成员与邀请',exact:true})).toBeVisible();
     const task = await f.task('导航深链接任务',f.owner.user.id);

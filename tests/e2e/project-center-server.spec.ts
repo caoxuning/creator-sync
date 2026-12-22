@@ -3,7 +3,13 @@ import {test,expect} from '@playwright/test';
 test('local development catalog serves actual admitted docs and refuses arbitrary paths or cross-site reads',async({request})=>{
  const response=await request.get('/dev/project/data');expect(response.status()).toBe(200);
  expect(response.headers()['cache-control']).toContain('no-store');
- const data=await response.json();expect(data.roadmap.map((r:{code:string})=>r.code).join('')).toBe('ABCDEFGHIJKLMNOPQRS');expect(data.chains).toHaveLength(6);expect(data.chains.every((r:{status:string})=>r.status!=='verified')).toBe(true);
+ const data=await response.json();expect(data.roadmap.map((r:{code:string})=>r.code).join('')).toBe('ABCDEFGHIJKLMNOPQRS');expect(data.chains).toHaveLength(6);
+ expect(data.chains.map((r:{status:string})=>r.status)).toEqual(['scoped','scoped','scoped','scoped','scoped','scoped']);
+ expect(data.roles.map((r:{completed:number;total:number})=>[r.completed,r.total])).toEqual([[0,4],[0,4],[0,1]]);
+ expect(data.focus.steps.join(' ')).not.toContain('六条业务链未统一放行');
+ expect(data.focus.steps.join(' ')).toContain('完整容器栈已完成当前源码冷构建复验');
+ const closure=data.documents.find((d:{path:string})=>d.path==='docs/acceptance/2026-12-19-U04-formal-closure-review.md');expect(closure).toBeTruthy();
+ expect(data.chains.find((r:{id:string})=>r.id==='U04').evidenceDocIds).toContain(closure.id);
  expect(data.documents.length).toBeGreaterThanOrEqual(62);expect(data.documents.some((d:{path:string})=>d.path.startsWith('planning/'))).toBe(true);
  const guide=data.documents.find((d:{path:string})=>d.path==='docs/功能说明.md');
  const document=await request.get('/dev/project/document?id='+guide.id);expect(document.status()).toBe(200);expect((await document.json()).content).toContain('任务资料检索');
@@ -24,7 +30,10 @@ test('N/O/P bounded acceptance retains host limitation and independent role stat
  expect((await report.json()).content).toContain('宿主符号链接安全项未验证');
  await page.goto('/dev/project');
  await page.waitForLoadState('networkidle');
- await expect(page.getByRole('heading',{name:/N\/O\/P限定业务专项已通过/})).toBeVisible();
+ expect(data.roles.map((r:{completed:number;total:number})=>[r.completed,r.total])).toEqual([[0,4],[0,4],[0,1]]);
+ await expect(page.getByRole('heading',{name:/六链范围限定正式关闭.*角色计数保持 0\/4、0\/4、0\/1/})).toBeVisible();
+ await expect(page.getByText('未完成双端统一放行')).toHaveCount(0);
+ await expect(page.getByText('待统一放行')).toHaveCount(0);
  await page.getByRole('button',{name:'开发顺序',exact:true}).click();
  await expect(page.getByRole('button',{name:'开发顺序',exact:true})).toHaveAttribute('aria-current','page');
  await page.locator('[data-stage="P"]').click();

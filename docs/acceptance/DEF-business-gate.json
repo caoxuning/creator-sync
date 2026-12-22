@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-11-17T00:28:23.164Z",
+  "verified_at": "2026-12-21T13:29:08.508Z",
   "packages": {
     "D": {
       "decision": "accepted",
       "apiVerified": true,
       "browserVerified": true,
       "reviewed": true,
-      "apiProof": ".runtime/ghi-final-api.xml",
-      "browserProof": ".runtime/ghi-release-browser.log",
-      "reviewProof": ".runtime/package-de-review.md",
+      "apiProof": ".runtime/long-task/round-128/def-backend-pytest.xml",
+      "browserProof": ".runtime/long-task/round-128/def-browser.log",
+      "reviewProof": "docs/acceptance/2026-12-21-DEF-review.md",
       "artifacts": {
-        "apps/api/app/models.py": "7978eccf303236528aa4e58ceeafca1d95fcc37d297da3e01a8d410d7fc65826",
+        "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
         "apps/api/app/catalog_schemas.py": "3d7b0f5480f4ff3255dada5ac89a955473cbb78595415094a94dd8a82706e8fe",
         "apps/api/app/routes/catalog.py": "9ed84e599be55e552d7c345d2ace6264c73e0ecdb92c6de7f723889e420a8cc9",
         "apps/api/app/services/catalog.py": "92999ddb3c5bf130ec2f292fcf58db53c57d876a3b2457a990d8c88f9c2c89cc",
@@ -31,23 +31,47 @@
         "tests/e2e/package-d-pickers.spec.ts": "862e41031db1e1bdad7432b75c26bae04f991f18446a331e4e2425c07b09478c",
         "tests/e2e/package-d-library-ui.spec.ts": "03521233cce241fd9b066f053b3fb5ae2c505960fdccbf4cb01bf6700bab2c25"
       },
-      "compatibilityReview": ".runtime/package-g-review.md"
+      "compatibilityReview": "docs/acceptance/2026-12-21-DEF-review.md",
+      "compatibility_recheck": {
+        "reviewed_at": "2026-12-21T13:29:08.508Z",
+        "original_verified_at": "2026-11-17T00:28:23.164Z",
+        "scope": "compatibility-only re-sign; original D scope and limits retained (effective media lifecycle, current sources, product relations navigation; not full DAM, role, chain or release certification)",
+        "changed_artifacts": ["apps/api/app/models.py"],
+        "evidence": {
+          "backend": ".runtime/long-task/round-128/def-backend-pytest.log",
+          "backend_junit": ".runtime/long-task/round-128/def-backend-pytest.xml",
+          "browser": ".runtime/long-task/round-128/def-browser.log",
+          "full_e2e": ".runtime/long-task/round-117/full-e2e-current.log",
+          "current_source_e2e_partial": ".runtime/long-task/round-123/full-e2e-current.log",
+          "full_stack": ".runtime/bcp-full-stack-verify-c597654c6d54.result.json",
+          "original_report": "docs/acceptance/2026-11-16-DEF-completion.md",
+          "review": "docs/acceptance/2026-12-21-DEF-review.md"
+        },
+        "package_tests": {
+          "backend_passed": 11,
+          "backend_failed": 0,
+          "browser_passed": 22,
+          "browser_failed": 0,
+          "browser_note": "4 real isolated-API business tests plus 18 component contract tests"
+        },
+        "limits": "No scope expansion; not full-chain, role or release certification. Legacy 2026-11-17 proof files are not present in the current workspace. Current DEF package tests were rerun on 2026-12-21; current-source full 891 E2E remains environment-blocked (round-123), while latest complete full E2E is round-117 890 with unchanged DEF required artifacts."
+      }
     },
     "E": {
       "decision": "accepted",
       "apiVerified": true,
       "browserVerified": true,
       "reviewed": true,
-      "apiProof": ".runtime/ghi-final-api.xml",
-      "browserProof": ".runtime/ghi-release-browser.log",
-      "reviewProof": ".runtime/package-de-review.md",
+      "apiProof": ".runtime/long-task/round-128/def-backend-pytest.xml",
+      "browserProof": ".runtime/long-task/round-128/def-browser.log",
+      "reviewProof": "docs/acceptance/2026-12-21-DEF-review.md",
       "artifacts": {
-        "apps/api/app/main.py": "77b5ae60dc5393b642613ce83732f21315117c7ffd6562f1200229a0cceec428",
-        "apps/api/app/models.py": "7978eccf303236528aa4e58ceeafca1d95fcc37d297da3e01a8d410d7fc65826",
+        "apps/api/app/main.py": "73f15de2b17f0d27f874959bde96caf5a9c0a16decfbe8d5ac8a4ec49eef3648",
+        "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
         "apps/web/src/lib/api.ts": "589c25de3aa5eb3910e0fa3b24abe792f97e4b6e4ca6352d85e17b6dcced4f7f",
         "apps/web/src/components/plans/plan-detail.tsx": "daa57f7c9e84331acd66d87fd966d673654a3e36a1d5fe31cadb71ad4a2903a9",
         "apps/web/src/components/creator-production/detail.tsx": "ec06ccac746b3914060e0f142a7b57127f8cb9b463dfa31d1f1d589ac09f1dd1",
-        "apps/web/src/components/creator-production/domain.ts": "6fe776216af2b4609e5da657d3972f8b08e6c06ad5e1a6eb7d858dddc3df69f2",
+        "apps/web/src/components/creator-production/domain.ts": "9f42cc0d41d6c9d2954ead2e2886b45e0498238a308c4b0f21d8d66d687d5eee",
         "apps/web/src/components/creator-production/types.ts": "2da5456160105ff714df5139241398bb41ba2a5d6bcd8b6271a3b7f73965fbc3",
         "apps/api/app/cooperation_termination_models.py": "079945ecb7724534709e04bdae04c6c00c35cb9cca149b703ba598fed410fe1d",
         "apps/api/app/cooperation_termination_schemas.py": "a70858dae0394501a199c4cc354db5c4dfffa7e5faf70b64931014f54eab07d2",
@@ -65,23 +89,47 @@
         "apps/api/app/production_schemas.py": "ed5a45230c222c0f296d45e8a2104daf3d7e06a0d29a4646ae01cfcebd39d204",
         "apps/api/migrations/versions/0029_cooperation_termination.py": "6c1eb0e9b5a87ac1da8ada0e14f10ef4380e8f20becff1661526b740bb5ecc9a",
         "apps/web/src/components/cooperations/termination.tsx": "6cfaded65956017123b7b311a0f28c211008059ab32118bff29f6b5b70cb954a",
-        "apps/web/src/components/cooperations/detail.tsx": "4be920c18b1f7a266508edb8700b8a3e3362c3fc9da8e5eace1e13f315b1d6f0",
+        "apps/web/src/components/cooperations/detail.tsx": "ecefe377481b5d8b3e7a33b3353262b3583d4983913442621e3cecc4d474a322",
         "apps/web/src/components/brand-workflow/projects.tsx": "20bb97fa59cf68833a4dd3c9c4e9ae453881d1367fd5370488b1c375d5f15b17",
         "apps/api/tests/test_package_e_termination.py": "24a528bf8b0eaced7cd42777e9246d51a38d8782aa1a2bc4bb909e393c939862",
         "tests/e2e/package-e.spec.ts": "79643ad90943f0cb82872fe94ba8194dc8b35a6ef08e1f330e10472af7781488"
       },
-      "compatibilityReview": ".runtime/package-g-review.md"
+      "compatibilityReview": "docs/acceptance/2026-12-21-DEF-review.md",
+      "compatibility_recheck": {
+        "reviewed_at": "2026-12-21T13:29:08.508Z",
+        "original_verified_at": "2026-11-17T00:28:23.164Z",
+        "scope": "compatibility-only re-sign; original E scope and limits retained (formal bilateral termination, blockers, allocation release and plan recomputation; no auto-refund, reopen or auto-rehire; not K/L/M, role, chain or release certification)",
+        "changed_artifacts": ["apps/api/app/main.py", "apps/api/app/models.py", "apps/web/src/components/creator-production/domain.ts", "apps/web/src/components/cooperations/detail.tsx"],
+        "evidence": {
+          "backend": ".runtime/long-task/round-128/def-backend-pytest.log",
+          "backend_junit": ".runtime/long-task/round-128/def-backend-pytest.xml",
+          "browser": ".runtime/long-task/round-128/def-browser.log",
+          "full_e2e": ".runtime/long-task/round-117/full-e2e-current.log",
+          "current_source_e2e_partial": ".runtime/long-task/round-123/full-e2e-current.log",
+          "full_stack": ".runtime/bcp-full-stack-verify-c597654c6d54.result.json",
+          "original_report": "docs/acceptance/2026-11-16-DEF-completion.md",
+          "review": "docs/acceptance/2026-12-21-DEF-review.md"
+        },
+        "package_tests": {
+          "backend_passed": 20,
+          "backend_failed": 0,
+          "browser_passed": 1,
+          "browser_failed": 0,
+          "browser_note": "1 real isolated-API business test"
+        },
+        "limits": "No scope expansion; not full-chain, role or release certification. Legacy 2026-11-17 proof files are not present in the current workspace. Current DEF package tests were rerun on 2026-12-21; current-source full 891 E2E remains environment-blocked (round-123), while latest complete full E2E is round-117 890 with unchanged DEF required artifacts."
+      }
     },
     "F": {
       "decision": "accepted",
       "apiVerified": true,
       "browserVerified": true,
       "reviewed": true,
-      "apiProof": ".runtime/ghi-final-api.xml",
-      "browserProof": ".runtime/ghi-release-browser.log",
-      "reviewProof": ".runtime/package-f-review.md",
+      "apiProof": ".runtime/long-task/round-128/def-backend-pytest.xml",
+      "browserProof": ".runtime/long-task/round-128/def-browser.log",
+      "reviewProof": "docs/acceptance/2026-12-21-DEF-review.md",
       "artifacts": {
-        "apps/api/app/models.py": "7978eccf303236528aa4e58ceeafca1d95fcc37d297da3e01a8d410d7fc65826",
+        "apps/api/app/models.py": "7b08052732c96cc5682ad2bd3a5b29be2413a375416ed69562c096b92a41cbca",
         "apps/api/app/public_profile_models.py": "cedf9a29f3beeded9c51cc851660fe044f2bf196a59f230b2788a9cd8f721c22",
         "apps/api/app/marketplace_schemas.py": "00cde501b7fe15738fd0a8302fbb4839b40cfd0395423eacdb971dc59aeab56c",
         "apps/api/app/routes/marketplace.py": "8468cf8c88c8b6db8c77aae5080950477132e8b5ae2daef8823f25d4609565a7",
@@ -93,11 +141,35 @@
         "apps/web/src/components/marketplace/marketplace.css": "d151f33571a15cba5ce98ce9d4812f28f4d16697299182f703b152ea780876c8",
         "apps/web/src/app/discover/profiles/page.tsx": "bc6e847041760fdaea2d7bbd5051e43f97f1ba60a1191f589820ca4a5c4c4b04",
         "apps/web/src/app/discover/profiles/[id]/page.tsx": "0da2a2a0577efbe6616c46cd515603c82a259e4f69240976826e81d1daafbd93",
-        "apps/api/tests/test_package_f_profiles.py": "d9f942e69db2de0c022407bf4568ee91230a1b3db25a48fcce277f5f6027ed98",
+        "apps/api/tests/test_package_f_profiles.py": "6400c3f44464411b3ff3436d12b718bb8e73369e43f68cbdd3ad5e7f5693d3ea",
         "apps/api/tests/test_package_f_termination_capacity.py": "55ee1507dffdfc9dd87106d4fc82b64c86ecfa25261ae0ad050af7215b5fb6c1",
         "tests/e2e/package-f.spec.ts": "c13c90a525363145285618aa7a7cdf603c29803f4408765e78ffe1962908dc2e"
       },
-      "compatibilityReview": ".runtime/package-g-review.md"
+      "compatibilityReview": "docs/acceptance/2026-12-21-DEF-review.md",
+      "compatibility_recheck": {
+        "reviewed_at": "2026-12-21T13:29:08.508Z",
+        "original_verified_at": "2026-11-17T00:28:23.164Z",
+        "scope": "compatibility-only re-sign; original F scope and limits retained (explicit public profiles, publish snapshots/withdraw, service categories and published filters; no external publishing, payment, role, chain or release certification)",
+        "changed_artifacts": ["apps/api/app/models.py", "apps/api/tests/test_package_f_profiles.py"],
+        "evidence": {
+          "backend": ".runtime/long-task/round-128/def-backend-pytest.log",
+          "backend_junit": ".runtime/long-task/round-128/def-backend-pytest.xml",
+          "browser": ".runtime/long-task/round-128/def-browser.log",
+          "full_e2e": ".runtime/long-task/round-117/full-e2e-current.log",
+          "current_source_e2e_partial": ".runtime/long-task/round-123/full-e2e-current.log",
+          "full_stack": ".runtime/bcp-full-stack-verify-c597654c6d54.result.json",
+          "original_report": "docs/acceptance/2026-11-16-DEF-completion.md",
+          "review": "docs/acceptance/2026-12-21-DEF-review.md"
+        },
+        "package_tests": {
+          "backend_passed": 11,
+          "backend_failed": 0,
+          "browser_passed": 2,
+          "browser_failed": 0,
+          "browser_note": "2 real isolated-API business tests"
+        },
+        "limits": "No scope expansion; not full-chain, role or release certification. Legacy 2026-11-17 proof files are not present in the current workspace. Current DEF package tests were rerun on 2026-12-21; current-source full 891 E2E remains environment-blocked (round-123), while latest complete full E2E is round-117 890 with unchanged DEF required artifacts."
+      }
     }
   }
 }

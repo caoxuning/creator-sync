@@ -127,7 +127,11 @@ def test_new_reads_reject_outsider_creator_workspace_and_missing_session(client,
     register("outsider@example.com")
     error(client.get(base + suffix), 404, "workspace_not_found")
     creator = ok(client.post("/api/v1/workspaces", json={"name": "Creator", "kind": "creator"}))
-    error(client.get(f"/api/v1/workspaces/{creator['id']}/brand" + suffix), 403, "brand_workspace_required")
+    if route == "audit":
+        page = ok(client.get(f"/api/v1/workspaces/{creator['id']}/brand" + suffix))
+        assert page["total"] >= 1
+    else:
+        error(client.get(f"/api/v1/workspaces/{creator['id']}/brand" + suffix), 403, "brand_workspace_required")
     client.cookies.clear()
     error(client.get(base + suffix), 401, "unauthenticated")
 
