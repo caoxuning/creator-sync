@@ -437,3 +437,178 @@ test('U02 creator viewer removal and creator admin demotion revoke U02 writes, k
     await f.close();
   }
 });
+
+test('U02 remaining pages: quote editor, works, legacy profile and cooperation lists lose permission with real 403/404 and keep typed input', async ({ browser }) => {
+  test.setTimeout(300000);
+  const f = await platformFixture(browser);
+  try {
+    const brandOwner = await f.account('U02-role3 brand owner');
+    const creatorOwner = await f.account('U02-role3 creator owner');
+    const creatorMember = await f.account('U02-role3 creator member');
+    const creatorAdmin = await f.account('U02-role3 creator admin');
+    const bw = await createWorkspace(f, brandOwner, 'U02-role3 brand workspace', 'client');
+    const cw = await createWorkspace(f, creatorOwner, 'U02-role3 creator workspace', 'creator');
+    const bp = `/workspaces/${bw.id}`;
+    const cp = `/workspaces/${cw.id}`;
+    await invite(f, creatorOwner, cw, creatorMember, 'member');
+    await invite(f, creatorOwner, cw, creatorAdmin, 'admin');
+
+    // A pending accepted cooperation without a confirmed quote keeps the quote editor active.
+    const service = await publishService(f, creatorAdmin, cp, 'U02 role3 service');
+    const brandRow = await f.json(brandOwner.context, `${bp}/catalog/brands`, 'POST', { name: 'U02 role3 brand' });
+    const consultation = await f.json(brandOwner.context, `${bp}/marketplace/consultations`, 'POST', consultationInput(service, brandRow.id, 'U02 role3 demand'));
+    const brief = await readyBrief(f, brandOwner, bp, consultation.brief_id);
+    const invited = await f.json(brandOwner.context, `${bp}/marketplace/consultations/${consultation.id}/invite`, 'POST', {
+      version: consultation.version, brief_version: brief.version,
+    });
+    const cooperationId = invited.cooperation_id as string;
+    let cooperation = await f.json(creatorAdmin.context, `${cp}/cooperations/${cooperationId}`);
+    cooperation = await f.json(creatorAdmin.context, `${cp}/cooperations/${cooperationId}/respond`, 'POST', { version: cooperation.version, decision: 'accepted' });
+    expect(cooperation.status).toBe('accepted');
+    expect(cooperation.project_id).toBeNull();
+
+    // The member may draft quotes and edit work drafts, but may not publish or edit the legacy profile.
+    const work = await f.json(creatorMember.context, `${cp}/marketplace/listings`, 'POST', {
+      kind: 'work', payload: { ...SERVICE_PAYLOAD, title: 'U02 role3 work', media_ids: [] },
+    });
+    expect(work.status).toBe('draft');
+    await expectApiError(f, creatorMember.context, 'PUT', `${cp}/creator-profile`, { version: 1, specialty: 'member attempt', bio: '', contact_email: '' }, 403, 'forbidden');
+    await expectApiError(f, creatorMember.context, 'POST', `${cp}/marketplace/listings/${work.id}/publish`, { version: work.version, rights_confirmed: true }, 403, 'forbidden');
+
+    // Open real pages before any role change: quote editor (member), works tab (member),
+    // legacy creator profile (admin), cooperation list and detail (admin).
+    const quotePage = await creatorMember.context.newPage();
+    await quotePage.goto(`/app/${cw.id}/cooperations/${cooperationId}`);
+    await expect(quotePage.getByRole('heading', { name: '方案草稿', exact: true })).toBeVisible();
+    await quotePage.getByLabel('方案说明', { exact: true }).fill('U02 role3 member scope kept after demotion');
+    await quotePage.getByLabel('报价备注', { exact: true }).fill('U02 role3 typed notes');
+    await expect(quotePage.getByRole('button', { name: '保存方案草稿', exact: true })).toBeEnabled();
+
+    const workPage = await creatorMember.context.newPage();
+    await workPage.goto(`/app/${cw.id}/marketplace?tab=work`);
+    await expect(workPage.getByText('U02 role3 work', { exact: true })).toBeVisible();
+    await expect(workPage.getByText('可维护作品草稿 · 发布由负责人确认', { exact: true })).toBeVisible();
+    await workPage.getByRole('button', { name: '编辑U02 role3 work', exact: true }).click();
+    const workDialog = workPage.getByRole('dialog', { name: '编辑作品', exact: true });
+    await expect(workDialog).toBeVisible();
+    await workDialog.getByLabel('标题', { exact: true }).fill('U02 role3 work edited before demotion');
+
+    const profilePage = await creatorAdmin.context.newPage();
+    await profilePage.goto(`/app/${cw.id}/profile`);
+    await expect(profilePage.getByRole('heading', { name: '创作者档案', exact: true })).toBeVisible();
+    await expect(profilePage.getByRole('button', { name: '保存档案', exact: true })).toBeEnabled();
+    await profilePage.getByLabel('专长', { exact: true }).fill('U02 role3 admin specialty kept');
+
+    const coopListPage = await creatorAdmin.context.newPage();
+    await coopListPage.goto(`/app/${cw.id}/cooperations/list`);
+    await expect(coopListPage.getByRole('heading', { name: 'U02 role3 demand', exact: true })).toBeVisible();
+    const coopDetailPage = await creatorAdmin.context.newPage();
+    await coopDetailPage.goto(`/app/${cw.id}/cooperations/${cooperationId}`);
+    await expect(coopDetailPage.getByRole('heading', { name: 'U02 role3 demand', exact: true })).toBeVisible();
+
+    // Demote the member to viewer and the admin to viewer while their pages stay open.
+    const memberMembership = await membershipId(f, creatorOwner, cw.id, creatorMember.user.id);
+    expect((await f.json(creatorOwner.context, `${cp}/members/${memberMembership}`, 'PATCH', { role: 'viewer' })).role).toBe('viewer');
+    const adminMembership = await membershipId(f, creatorOwner, cw.id, creatorAdmin.user.id);
+    expect((await f.json(creatorOwner.context, `${cp}/members/${adminMembership}`, 'PATCH', { role: 'viewer' })).role).toBe('viewer');
+
+    // The stale quote page still submits its save; the real server answers 403 and the typed scope/notes stay.
+    const quoteReply = quotePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/cooperations/${cooperationId}/quotes`));
+    await quotePage.getByRole('button', { name: '保存方案草稿', exact: true }).click();
+    const quoteResponse = await quoteReply;
+    expect(quoteResponse.status()).toBe(403);
+    expect((await quoteResponse.json()).error.code).toBe('forbidden');
+    await expectPageAlert(quotePage, '你没有执行此操作的权限。');
+    await expect(quotePage.getByLabel('方案说明', { exact: true })).toHaveValue('U02 role3 member scope kept after demotion');
+    await expect(quotePage.getByLabel('报价备注', { exact: true })).toHaveValue('U02 role3 typed notes');
+    expect((await f.json(creatorOwner.context, `${cp}/cooperations/${cooperationId}`)).quotes).toHaveLength(0);
+
+    // Reloading resolves the viewer role: the unsaved quote survives as a read-only copy with no save button.
+    await quotePage.reload();
+    await expect(quotePage.getByRole('heading', { name: 'U02 role3 demand', exact: true })).toBeVisible();
+    await expect(quotePage.getByRole('button', { name: '保存方案草稿', exact: true })).toHaveCount(0);
+    await expect(quotePage.getByRole('button', { name: '正式提交报价', exact: true })).toHaveCount(0);
+
+    // The stale work editor still submits; the real server answers 403 and keeps the typed title.
+    const workReply = workPage.waitForResponse(r => r.request().method() === 'PATCH' && new URL(r.url()).pathname.endsWith(`/marketplace/listings/${work.id}`));
+    await workDialog.getByRole('button', { name: '保存草稿', exact: true }).click();
+    const workResponse = await workReply;
+    expect(workResponse.status()).toBe(403);
+    expect((await workResponse.json()).error.code).toBe('forbidden');
+    await expect(workDialog.getByRole('alert')).toContainText('你没有执行此操作的权限。');
+    await expect(workDialog.getByLabel('标题', { exact: true })).toHaveValue('U02 role3 work edited before demotion');
+    await workDialog.getByRole('button', { name: '取消', exact: true }).click();
+    await expect(workDialog).toHaveCount(0);
+    expect((await f.json(creatorOwner.context, `${cp}/marketplace/listings/${work.id}`)).draft.title).toBe('U02 role3 work');
+
+    // Reloading the works tab resolves the viewer role: read-only with no edit or create affordance.
+    await workPage.reload();
+    await expect(workPage.getByText('U02 role3 work', { exact: true })).toBeVisible();
+    await expect(workPage.getByText('团队内可见 · 只读', { exact: true })).toBeVisible();
+    await expect(workPage.getByRole('button', { name: '新建作品', exact: true })).toHaveCount(0);
+    await expect(workPage.getByRole('button', { name: '编辑U02 role3 work', exact: true })).toHaveCount(0);
+
+    // The stale legacy profile page still saves; the real server answers 403 and keeps the typed specialty.
+    const profileReply = profilePage.waitForResponse(r => r.request().method() === 'PUT' && new URL(r.url()).pathname.endsWith('/creator-profile'));
+    await profilePage.getByRole('button', { name: '保存档案', exact: true }).click();
+    const profileResponse = await profileReply;
+    expect(profileResponse.status()).toBe(403);
+    expect((await profileResponse.json()).error.code).toBe('forbidden');
+    await expectPageAlert(profilePage, '你没有执行此操作的权限。');
+    await expect(profilePage.getByLabel('专长', { exact: true })).toHaveValue('U02 role3 admin specialty kept');
+    // Reloading resolves the read-only profile without any save affordance.
+    await profilePage.reload();
+    await expect(profilePage.getByRole('heading', { name: '创作者档案', exact: true })).toBeVisible();
+    await expect(profilePage.getByRole('button', { name: '保存档案', exact: true })).toHaveCount(0);
+    await expect(profilePage.getByLabel('专长', { exact: true })).toHaveCount(0);
+    await profilePage.close();
+
+    // The stale cooperation list and detail refresh keep read access as a viewer.
+    const listReply = coopListPage.waitForResponse(r => r.request().method() === 'GET' && new URL(r.url()).pathname.endsWith('/cooperations'));
+    await coopListPage.getByRole('button', { name: '刷新合作邀请', exact: true }).click();
+    expect((await listReply).ok()).toBeTruthy();
+    await expect(coopListPage.getByRole('heading', { name: 'U02 role3 demand', exact: true })).toBeVisible();
+    const detailReply = coopDetailPage.waitForResponse(r => r.request().method() === 'GET' && new URL(r.url()).pathname.endsWith(`/cooperations/${cooperationId}`));
+    await coopDetailPage.getByRole('button', { name: '刷新合作详情', exact: true }).click();
+    expect((await detailReply).ok()).toBeTruthy();
+    await expect(coopDetailPage.getByRole('button', { name: '正式提交报价', exact: true })).toHaveCount(0);
+    await expect(coopDetailPage.getByRole('button', { name: '接受邀请', exact: true })).toHaveCount(0);
+
+    // Backend authority after demotion: reads stay, every write is a real 403.
+    await expectApiError(f, creatorMember.context, 'POST', `${cp}/cooperations/${cooperationId}/quotes`, { version: cooperation.version, amount_minor: 12000, due_date: '2028-04-20', scope: 'U02 demoted scope', revision_limit: 1, notes: '' }, 403, 'forbidden');
+    await expectApiError(f, creatorMember.context, 'PATCH', `${cp}/marketplace/listings/${work.id}`, { version: work.version, payload: { ...SERVICE_PAYLOAD, title: 'U02 demoted work write', media_ids: [] } }, 403, 'forbidden');
+    await expectApiError(f, creatorAdmin.context, 'PUT', `${cp}/creator-profile`, { version: 1, specialty: 'U02 demoted specialty', bio: '', contact_email: '' }, 403, 'forbidden');
+    await expectApiError(f, creatorAdmin.context, 'POST', `${cp}/cooperations/${cooperationId}/respond`, { version: cooperation.version, decision: 'accepted' }, 403, 'forbidden');
+    expect((await f.json(creatorMember.context, `${cp}/cooperations/${cooperationId}`)).status).toBe('accepted');
+    expect((await f.json(creatorAdmin.context, `${cp}/creator-profile`)).specialty).not.toBe('U02 demoted specialty');
+
+    // Now remove the demoted member entirely: the open quote page denies refresh AND reload with real 404s.
+    await removeMember(f, creatorOwner, cw.id, creatorMember.user.id);
+    const removedReply = quotePage.waitForResponse(r => r.request().method() === 'GET' && new URL(r.url()).pathname.endsWith(`/cooperations/${cooperationId}`));
+    await quotePage.getByRole('button', { name: '刷新合作详情', exact: true }).click();
+    expect((await removedReply).status()).toBe(404);
+    await expectPageAlert(quotePage, '工作区不存在，或你已没有访问权限。');
+    await quotePage.reload();
+    await expectPageAlert(quotePage, '工作区不存在，或你已没有访问权限。');
+    const removedWorkReply = workPage.waitForResponse(r => r.request().method() === 'GET' && new URL(r.url()).pathname.endsWith('/marketplace/listings'));
+    await workPage.getByRole('button', { name: '刷新作品列表', exact: true }).click();
+    expect((await removedWorkReply).status()).toBe(404);
+    await expectPageAlert(workPage, '工作区不存在，或你已没有访问权限。');
+    await expect(workPage.getByText('U02 role3 work', { exact: true })).toHaveCount(0);
+    await expectApiError(f, creatorMember.context, 'GET', `${cp}/cooperations/${cooperationId}`, undefined, 404, 'workspace_not_found');
+    await expectApiError(f, creatorMember.context, 'GET', `${cp}/cooperations`, undefined, 404, 'workspace_not_found');
+    await expectApiError(f, creatorMember.context, 'GET', `${cp}/creator-profile`, undefined, 404, 'workspace_not_found');
+    await expectApiError(f, creatorMember.context, 'GET', `${cp}/marketplace/listings?kind=work`, undefined, 404, 'workspace_not_found');
+    await quotePage.close();
+    await workPage.close();
+
+    // The demoted admin keeps viewer read access on list and detail; the owner still sees the untouched records.
+    expect((await f.json(creatorAdmin.context, `${cp}/cooperations`)).items.some((row: { id: string }) => row.id === cooperationId)).toBe(true);
+    expect((await f.json(creatorOwner.context, `${cp}/cooperations/${cooperationId}`)).quotes).toHaveLength(0);
+    expect((await f.json(creatorOwner.context, `${cp}/marketplace/listings/${work.id}`)).draft.title).toBe('U02 role3 work');
+    await coopListPage.close();
+    await coopDetailPage.close();
+  } finally {
+    await f.close();
+  }
+});
