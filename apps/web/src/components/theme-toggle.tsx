@@ -2,8 +2,10 @@
 
 // 昼夜天体开关（F「苔原与潮池」，docs/design-review/昼夜合并系统F.md）。
 // 显式选择存 localStorage（bcp:theme）；未选择时跟随系统 prefers-color-scheme。
-// 首帧主题由 layout.tsx 的内联脚本在绘制前写入 data-theme，本组件只负责交互与同步。
-import { useEffect, useState } from "react";
+// 首帧主题由 theme-boot.tsx 的内联脚本在绘制前写入 data-theme，本组件只负责交互与同步。
+// 开发模式 Strict Mode 的重挂载会把 <html> 属性重置回 JSX 管理的值（清掉脚本写的 data-theme），
+// 故初始回写用 useLayoutEffect 在绘制前补上；生产构建中这是无操作（官方指引同名章节）。
+import { useEffect, useLayoutEffect, useState } from "react";
 
 type Theme = "day" | "night";
 
@@ -26,10 +28,12 @@ function applyTheme(theme: Theme) {
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("day");
-  useEffect(() => {
+  useLayoutEffect(() => {
     const initial = storedTheme() ?? systemTheme();
     setTheme(initial);
     applyTheme(initial);
+  }, []);
+  useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
       // 用户未显式选择时才跟随系统实时变化。

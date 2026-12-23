@@ -71,19 +71,37 @@ test('theme toggle component persists choice, respects system preference, guards
   assert.ok(stored !== -1 && system !== -1, 'both stored and system lookups required');
   assert.match(src, /addEventListener\("change"/, 'must follow live system changes when unset');
   assert.match(src, /removeEventListener\("change"/, 'listener must be cleaned up');
+  // Dev Strict-Mode remounts reset <html> attributes to the JSX-managed ones, wiping
+  // the boot script's data-theme; the initial re-apply must run before paint
+  // (useLayoutEffect), per preventing-flash-before-hydration.md.
+  assert.match(src, /useLayoutEffect/, 'initial theme re-apply must run before paint');
 });
 
 test('root layout applies the stored theme before paint and tolerates hydration', () => {
   const layout = read('src/app/layout.tsx');
   assert.match(layout, /suppressHydrationWarning/);
-  assert.match(layout, /dangerouslySetInnerHTML/);
-  assert.match(layout, /bcp:theme/);
-  assert.match(layout, /data-theme/);
+  // The boot script must NOT be a raw <script> in JSX: React 19 warns and never
+  // executes it on client navigations. It lives in ThemeBoot via useServerInsertedHTML
+  // (node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md).
+  assert.ok(!layout.includes('<script'), 'layout must not render a raw JSX script');
+  assert.match(layout, /import\s*\{\s*ThemeBoot\s*\}\s*from\s*['"]@\/components\/theme-boot['"]/);
+  assert.match(layout, /<head><ThemeBoot\s*\/><\/head>/, 'ThemeBoot must render inside <head>, before anything can suspend');
+
+  const boot = read('src/components/theme-boot.tsx');
+  assert.match(boot, /^"use client"/);
+  assert.match(boot, /useServerInsertedHTML/);
+  assert.match(boot, /next\/navigation/);
+  // The callback fires once per server flush: a useRef flag must keep the script single.
+  assert.match(boot, /useRef/);
+  assert.match(boot, /\.current/);
+  assert.match(boot, /dangerouslySetInnerHTML/);
+  assert.match(boot, /bcp:theme/);
   // The inline script must be defensive: storage can throw in private mode.
-  const script = layout.match(/const themeBoot = `([\s\S]*?)`;/)?.[1] ?? '';
+  const script = boot.match(/const themeBoot = `([\s\S]*?)`;/)?.[1] ?? '';
   assert.ok(script, 'boot script missing');
   assert.match(script, /try\s*\{/);
   assert.match(script, /catch/);
+  assert.match(script, /data(?:set\.theme|-theme)/);
 });
 
 test('shell renders the toggle without dropping any navigation hook', () => {
