@@ -1006,3 +1006,180 @@ test('U01-02 full zero-delivery termination: final state, read-only archives, re
     await f.close();
   }
 });
+
+test('U01-03/05 same-chain failure branches: catalog sources, plan writes, brief-cancel, service options and application boundaries', async ({browser}) => {
+  test.setTimeout(240000);
+  const f = await platformFixture(browser);
+  try {
+    const brand = await f.account('U01F brand');
+    const creatorA = await f.account('U01F creator A');
+    const creatorB = await f.account('U01F creator B');
+    const bw = await f.json(brand.context, '/workspaces', 'POST', {name: 'U01F brand space', kind: 'client'});
+    const ca = await f.json(creatorA.context, '/workspaces', 'POST', {name: 'U01F creator A space', kind: 'creator'});
+    const cb = await f.json(creatorB.context, '/workspaces', 'POST', {name: 'U01F creator B space', kind: 'creator'});
+    const bp = `/workspaces/${bw.id}`, cap = `/workspaces/${ca.id}`, cbp = `/workspaces/${cb.id}`;
+    async function apiError(context: typeof brand.context, method: string, path: string, data: unknown, status: number, code?: string) {
+      const response = await context.request.fetch(f.apiBase + `/api/v1${path}`, {method, headers, data});
+      expect(response.status(), `${method} ${path}: ${await response.text()}`).toBe(status);
+      if (code) expect((await response.json()).error.code).toBe(code);
+    }
+    const viewer = await (async () => {
+      const person = await f.account('U01F brand viewer');
+      const issued = await f.json(brand.context, `${bp}/invitations`, 'POST', {email: person.email, role: 'viewer'});
+      await f.json(person.context, '/invitations/accept', 'POST', {token: issued.token});
+      return person;
+    })();
+
+    const brandRow = await f.json(brand.context, `${bp}/catalog/brands`, 'POST', {name: 'U01F brand'});
+    const productA = await f.json(brand.context, `${bp}/catalog/products`, 'POST', {brand_id: brandRow.id, name: 'U01F product A', description: 'First product'});
+    const productB = await f.json(brand.context, `${bp}/catalog/products`, 'POST', {brand_id: brandRow.id, name: 'U01F product B', description: 'Second product'});
+    const skuA = await f.json(brand.context, `${bp}/catalog/products/${productA.id}/skus`, 'POST', {code: 'U01F-A', name: 'A 款', parameters: []});
+    const skuB = await f.json(brand.context, `${bp}/catalog/products/${productB.id}/skus`, 'POST', {code: 'U01F-B', name: 'B 款', parameters: []});
+    let plan = await f.json(brand.context, `${bp}/content-plans`, 'POST', {name: 'U01F plan', brand_id: brandRow.id, start_date: '2028-07-01', end_date: '2028-07-31'});
+    const itemBody = {
+      title: 'U01F source item', product_id: productA.id, sku_id: skuA.id, channel: 'website', content_type: 'image',
+      quantity: 2, specification: 'U01F specification', purpose: 'U01F purpose', due_date: '2028-07-20', reference_media_ids: [],
+    };
+
+    // U01-03 (跨商品 SKU / 无商品 SKU): both fail without creating an item.
+    await apiError(brand.context, 'POST', `${bp}/content-plans/${plan.id}/items`, {...itemBody, product_id: productB.id}, 404, 'sku_not_found');
+    await apiError(brand.context, 'POST', `${bp}/content-plans/${plan.id}/items`, {...itemBody, product_id: null}, 422, 'invalid_input');
+    expect((await f.json(brand.context, `${bp}/content-plans/${plan.id}/items`)).items).toHaveLength(0);
+    const item = await f.json(brand.context, `${bp}/content-plans/${plan.id}/items`, 'POST', itemBody);
+
+    // U01-03 (被引用删除): deleting a referenced SKU on the real catalog page keeps the dialog open with the mapped error.
+    const catalogPage = await brand.context.newPage();
+    await catalogPage.goto(`/app/${bw.id}/catalog`);
+    await catalogPage.getByRole('button', {name: '查看 U01F product A', exact: true}).click();
+    await catalogPage.getByRole('tab', {name: 'SKU 与参数', exact: true}).click();
+    await catalogPage.getByRole('button', {name: '删除 SKU U01F-A', exact: true}).click();
+    const deleteSkuDialog = catalogPage.getByRole('dialog', {name: '删除规格？', exact: true});
+    const deleteSkuReply = catalogPage.waitForResponse(r => r.request().method() === 'DELETE' && new URL(r.url()).pathname.endsWith(`/skus/${skuA.id}`));
+    await deleteSkuDialog.getByRole('button', {name: '确认删除', exact: true}).click();
+    expect((await deleteSkuReply).status()).toBe(409);
+    await expect(deleteSkuDialog.locator('.feedback.error')).toContainText('此规格仍有关联图片或被内容计划引用');
+    await deleteSkuDialog.getByRole('button', {name: '取消', exact: true}).click();
+    await expect(deleteSkuDialog).toHaveCount(0);
+    expect((await f.json(brand.context, `${bp}/catalog/products/${productA.id}/skus`)).items.some((row: {id: string}) => row.id === skuA.id)).toBe(true);
+    await catalogPage.getByRole('button', {name: '关闭商品详情', exact: true}).click();
+    await catalogPage.close();
+    await apiError(brand.context, 'DELETE', `${bp}/catalog/products/${productA.id}/skus/${skuA.id}`, undefined, 409, 'sku_in_use');
+
+    // U01-03 (旧版本提交 / 无权写入): a stale item version conflicts; a viewer cannot write items or briefs.
+    const bumpedItem = await f.json(brand.context, `${bp}/content-plans/${plan.id}/items/${item.id}`, 'PATCH', {version: item.version, purpose: 'U01F purpose revised'});
+    await apiError(brand.context, 'PATCH', `${bp}/content-plans/${plan.id}/items/${item.id}`, {version: item.version, purpose: 'stale write'}, 409, 'version_conflict');
+    await apiError(viewer.context, 'PATCH', `${bp}/content-plans/${plan.id}/items/${item.id}`, {version: bumpedItem.version, purpose: 'viewer write'}, 403, 'forbidden');
+    await apiError(viewer.context, 'POST', `${bp}/content-plans/${plan.id}/items`, {...itemBody, title: 'U01F viewer item'}, 403, 'forbidden');
+
+    // U01-03 (取消创建简报确认不写入): cancelling the real dialog writes nothing; confirming creates exactly one brief.
+    plan = await f.json(brand.context, `${bp}/content-plans/${plan.id}`);
+    plan = await f.json(brand.context, `${bp}/content-plans/${plan.id}`, 'PATCH', {version: plan.version, status: 'active'});
+    const planPage = await brand.context.newPage();
+    await planPage.goto(`/app/${bw.id}/plans`);
+    await planPage.getByRole('button', {name: '打开计划 U01F plan', exact: true}).click();
+    await planPage.getByRole('button', {name: '创建需求简报 U01F source item', exact: true}).click();
+    const briefDialog = planPage.getByRole('dialog', {name: '创建需求简报？', exact: true});
+    await briefDialog.getByRole('button', {name: '取消', exact: true}).click();
+    await expect(briefDialog).toHaveCount(0);
+    expect((await f.json(brand.context, `${bp}/brand/briefs`)).total).toBe(0);
+    await planPage.getByRole('button', {name: '创建需求简报 U01F source item', exact: true}).click();
+    await planPage.getByRole('dialog', {name: '创建需求简报？', exact: true}).getByRole('button', {name: '确认创建并打开', exact: true}).click();
+    await expect(planPage).toHaveURL(/\/briefs\/[0-9a-f-]+$/);
+    const briefsAfterCreate = await f.json(brand.context, `${bp}/brand/briefs`);
+    expect(briefsAfterCreate.total).toBe(1);
+    const brief = briefsAfterCreate.items[0];
+    await planPage.close();
+    // The linked item's demand definition is frozen; only its status may change.
+    await apiError(brand.context, 'PATCH', `${bp}/content-plans/${plan.id}/items/${item.id}`, {version: bumpedItem.version, quantity: 3}, 409, 'plan_item_brief_linked');
+    // A ready brief requires objective and requirements: the item purpose/specification are copied, so mark ready then edit.
+    let readyBrief = await f.json(brand.context, `${bp}/brand/briefs/${brief.id}`, 'PATCH', {version: brief.version, status: 'ready'});
+
+    // U01-05 (服务可选项 / 旧选项): a service with a real option; consultation replay is idempotent,
+    // a changed payload under the same request id conflicts, and an unknown option key is invalid.
+    const servicePayload = {
+      title: 'U01F option service', description: 'U01F service description', content_type: 'image', quantity: 1,
+      amount_minor: 9000, delivery_days: 5, revision_limit: 1, due_date: null,
+      options: [{key: 'detail', label: '追加细节图', amount_minor: 3000}], media_ids: [],
+    };
+    let service = await f.json(creatorA.context, `${cap}/marketplace/listings`, 'POST', {kind: 'service', payload: servicePayload});
+    service = await f.json(creatorA.context, `${cap}/marketplace/listings/${service.id}/publish`, 'POST', {version: service.version, rights_confirmed: true});
+    const consultBody = {
+      service_id: service.id, service_version: service.published_version, brand_id: brandRow.id,
+      title: 'U01F option demand', requirements: 'U01F option requirements', due_date: '2028-07-20',
+      option_keys: ['detail'], request_id: crypto.randomUUID(),
+    };
+    const consultation = await f.json(brand.context, `${bp}/marketplace/consultations`, 'POST', consultBody);
+    expect(consultation.reference_amount_minor).toBe(12000);
+    const replayedConsultation = await f.json(brand.context, `${bp}/marketplace/consultations`, 'POST', consultBody);
+    expect(replayedConsultation.id).toBe(consultation.id);
+    expect((await f.json(brand.context, `${bp}/marketplace/consultations`)).total).toBe(1);
+    await apiError(brand.context, 'POST', `${bp}/marketplace/consultations`, {...consultBody, requirements: 'changed requirements'}, 409, 'marketplace_request_conflict');
+    await apiError(brand.context, 'POST', `${bp}/marketplace/consultations`, {...consultBody, request_id: crypto.randomUUID(), option_keys: ['ghost']}, 422, 'invalid_input');
+    // A consultation created against the old published version cannot be created again after re-publish.
+    const republished = await f.json(creatorA.context, `${cap}/marketplace/listings/${service.id}/publish`, 'POST', {version: service.version, rights_confirmed: true});
+    expect(republished.published_version).toBeGreaterThan(service.published_version);
+    await apiError(brand.context, 'POST', `${bp}/marketplace/consultations`, {...consultBody, request_id: crypto.randomUUID()}, 409, 'marketplace_version_conflict');
+    // The original consultation keeps its old-version agreement but cannot invite against the new published version.
+    let consultBrief = await f.json(brand.context, `${bp}/brand/briefs/${consultation.brief_id}`);
+    consultBrief = await f.json(brand.context, `${bp}/brand/briefs/${consultBrief.id}`, 'PATCH', {version: consultBrief.version, status: 'ready'});
+    await apiError(brand.context, 'POST', `${bp}/marketplace/consultations/${consultation.id}/invite`, {version: consultation.version, brief_version: consultBrief.version}, 409, 'marketplace_version_conflict');
+    expect((await f.json(brand.context, `${bp}/marketplace/consultations/${consultation.id}`)).cooperation_id).toBeNull();
+    // A fresh consultation on the current version invites normally with the selected option carried into the shared brief.
+    const freshConsultation = await f.json(brand.context, `${bp}/marketplace/consultations`, 'POST', {...consultBody, request_id: crypto.randomUUID(), service_version: republished.published_version, title: 'U01F fresh option demand'});
+    let freshBrief = await f.json(brand.context, `${bp}/brand/briefs/${freshConsultation.brief_id}`);
+    freshBrief = await f.json(brand.context, `${bp}/brand/briefs/${freshBrief.id}`, 'PATCH', {version: freshBrief.version, status: 'ready'});
+    const freshInvited = await f.json(brand.context, `${bp}/marketplace/consultations/${freshConsultation.id}/invite`, 'POST', {version: freshConsultation.version, brief_version: freshBrief.version});
+    const freshCoop = await f.json(creatorA.context, `${cap}/cooperations/${freshInvited.cooperation_id}`);
+    expect(freshCoop.shared_brief.service_source.selected_options).toEqual([{key: 'detail', title: '追加细节图', amount_minor: 3000}]);
+    // Re-inviting the same consultation is idempotent, never a second cooperation.
+    const replayedInvite = await f.json(brand.context, `${bp}/marketplace/consultations/${freshConsultation.id}/invite`, 'POST', {version: freshConsultation.version, brief_version: freshBrief.version});
+    expect(replayedInvite.cooperation_id).toBe(freshInvited.cooperation_id);
+
+    // U01-05 (重复/失效申请): replay is idempotent, a changed application conflicts, a stale published version conflicts.
+    let demandBrief = await f.json(brand.context, `${bp}/brand/briefs`, 'POST', {
+      brand_id: brandRow.id, title: 'U01F application demand', objective: 'U01F applications', requirements: 'U01F demand requirements',
+      audience: '', channel: 'website', content_type: 'image', quantity: 2, due_date: '2028-07-25', budget_minor: 20000,
+    });
+    demandBrief = await f.json(brand.context, `${bp}/brand/briefs/${demandBrief.id}`, 'PATCH', {version: demandBrief.version, status: 'ready'});
+    let demand = await f.json(brand.context, `${bp}/marketplace/listings`, 'POST', {kind: 'demand', brief_id: demandBrief.id, payload: {
+      title: 'U01F public demand', description: 'U01F public demand description', content_type: 'image', quantity: 2,
+      amount_minor: 10000, delivery_days: 7, revision_limit: 1, due_date: '2028-07-25', options: [], media_ids: [],
+    }});
+    demand = await f.json(brand.context, `${bp}/marketplace/listings/${demand.id}/publish`, 'POST', {version: demand.version, rights_confirmed: true});
+    const applicationBody = {listing_id: demand.id, listing_version: demand.published_version, message: 'U01F creator A application', quantity: 1};
+    const application = await f.json(creatorA.context, `${cap}/marketplace/applications`, 'POST', applicationBody);
+    const replayedApplication = await f.json(creatorA.context, `${cap}/marketplace/applications`, 'POST', applicationBody);
+    expect(replayedApplication.id).toBe(application.id);
+    expect((await f.json(creatorA.context, `${cap}/marketplace/applications`)).total).toBe(1);
+    await apiError(creatorA.context, 'POST', `${cap}/marketplace/applications`, {...applicationBody, message: 'changed message'}, 409, 'marketplace_application_exists');
+    await apiError(creatorB.context, 'POST', `${cbp}/marketplace/applications`, {...applicationBody, listing_version: demand.published_version - 1, message: 'U01F stale version'}, 409, 'marketplace_version_conflict');
+    await apiError(creatorB.context, 'POST', `${cbp}/marketplace/applications`, {...applicationBody, message: 'U01F over quantity', quantity: 3}, 409, 'marketplace_unavailable');
+
+    // U01-05 (跨申请人访问/撤回): the other creator can neither see nor withdraw this application; the brand side cannot withdraw either.
+    expect((await f.json(creatorB.context, `${cbp}/marketplace/applications`)).items.some((row: {id: string}) => row.id === application.id)).toBe(false);
+    await apiError(creatorB.context, 'POST', `${cbp}/marketplace/applications/${application.id}/withdraw`, {version: application.version}, 404, 'marketplace_not_found');
+    await apiError(brand.context, 'POST', `${bp}/marketplace/applications/${application.id}/withdraw`, {version: application.version}, 403, 'forbidden');
+    // The real owner withdraws on the real page; a stale-version retry then conflicts and a second withdraw is unavailable.
+    const withdrawPage = await creatorA.context.newPage();
+    await withdrawPage.goto(`/app/${ca.id}/marketplace?tab=applications`);
+    await withdrawPage.getByRole('button', {name: '撤回申请', exact: true}).click();
+    const withdrawDialog = withdrawPage.getByRole('alertdialog');
+    const withdrawReply = withdrawPage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/marketplace/applications/${application.id}/withdraw`));
+    await withdrawDialog.getByRole('button', {name: '确认撤回申请', exact: true}).click();
+    expect((await withdrawReply).ok()).toBeTruthy();
+    await expect(withdrawPage.getByRole('alertdialog')).toHaveCount(0);
+    await expect(withdrawPage.getByRole('button', {name: '撤回申请', exact: true})).toHaveCount(0);
+    await withdrawPage.close();
+    const withdrawn = (await f.json(creatorA.context, `${cap}/marketplace/applications`)).items.find((row: {id: string}) => row.id === application.id);
+    expect(withdrawn.status).toBe('withdrawn');
+    await apiError(creatorA.context, 'POST', `${cap}/marketplace/applications/${application.id}/withdraw`, {version: withdrawn.version}, 409, 'marketplace_unavailable');
+    await apiError(creatorA.context, 'POST', `${cap}/marketplace/applications/${application.id}/withdraw`, {version: application.version}, 409, 'marketplace_version_conflict');
+    // A withdrawn application blocks the brand invitation: the stale invite is refused and no cooperation exists.
+    await apiError(brand.context, 'POST', `${bp}/marketplace/applications/${application.id}/invite`, {version: withdrawn.version, brief_version: demandBrief.version}, 409, 'marketplace_unavailable');
+    expect((await f.json(brand.context, `${bp}/marketplace/listings/${demand.id}/applications`)).items.find((row: {id: string}) => row.id === application.id).cooperation_id).toBeNull();
+    expect((await f.json(brand.context, `${bp}/brand/projects`)).total).toBe(0);
+    expect(readyBrief.id).toBe(brief.id);
+  } finally {
+    await f.close();
+  }
+});

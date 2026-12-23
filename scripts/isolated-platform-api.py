@@ -6,8 +6,9 @@ import socket
 import sys
 import threading
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from alembic import command
 from alembic.config import Config
@@ -80,6 +81,19 @@ def run():
         for line in sys.stdin:
             if line.strip() == 'stop':
                 break
+            if line.strip().startswith('expire-invitation '):
+                # Test preparation only (U02-01): move a real invitation's expiry
+                # into the past inside this disposable schema; no product clock API.
+                from app.models import Invitation
+                identifier = line.strip().split(' ', 1)[1]
+                with database.sessions() as session:
+                    assert session.execute(text('SELECT current_schema()')).scalar_one() == schema
+                    invitation = session.get(Invitation, UUID(identifier))
+                    if invitation is None:
+                        raise ValueError('Invitation not found in isolated schema')
+                    invitation.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+                    session.commit()
+                print(json.dumps({'expired_invitation': identifier}), flush=True)
             if line.strip() == 'revoke-test-admin':
                 with database.sessions() as session:
                     assert session.execute(text('SELECT current_schema()')).scalar_one() == schema

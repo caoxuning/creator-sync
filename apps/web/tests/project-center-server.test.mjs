@@ -109,10 +109,11 @@ test('macro plan exposes stage bands, backlog batches and next-line decisions wi
  // Backlog batches mirror docs/acceptance/2026-12-22-U01-U06-integration-backlog.md §9.
  const batches=data.macro.batches;assert.ok(Array.isArray(batches)&&batches.length>=5,'batches present');
  const byId=Object.fromEntries(batches.map(b=>[b.id,b]));
- for(const id of ['p0-batch1','p0-decisions','p1-batch2','p1-tail'])assert.equal(byId[id]?.status,'done',`${id} recorded done`);
- assert.equal(byId['p2-edges']?.status,'next');
- assert.ok(byId['p2-edges'].items.join(' ').includes('U02-01')&&byId['p2-edges'].items.join(' ').includes('U06-04'),'P2 remaining items listed');
- assert.ok(byId['p2-edges'].items.every(i=>!/U01-04|U04-05|U02-04|U01-01|U01-02/.test(i)),'finished items not re-listed as P2 remaining');
+ for(const id of ['p0-batch1','p0-decisions','p1-batch2','p1-tail','p2-edges'])assert.equal(byId[id]?.status,'done',`${id} recorded done`);
+ assert.ok(byId['p2-edges'].date==='2026-12-23','P2 execution date recorded');
+ assert.ok(byId['p2-edges'].items.join(' ').includes('U02-01')&&byId['p2-edges'].items.join(' ').includes('U06-04'),'P2 executed items listed');
+ assert.match(byId['p2-edges'].evidence,/16\/16/,'P2 regression evidence recorded');
+ assert.ok(byId['p2-edges'].items.every(i=>!/U01-04|U04-05|U02-04|U01-01|U01-02/.test(i)),'items finished in earlier batches not re-listed under P2');
  // Next lines: X-03 is the only line that can move role counts; platform authorization stays a user decision.
  const lines=data.macro.lines;assert.ok(Array.isArray(lines)&&lines.length>=3);
  const x03=lines.find(l=>l.id==='x03');assert.ok(x03);assert.match(x03.summary,/0\/4|角色/);

@@ -257,6 +257,95 @@ test('registered accounts cannot join through wrong-email, revoked or invalid in
   }
 });
 
+test('U02-01/05 expired invitations show the real expired page and every malformed token path fails without membership', async ({ browser }) => {
+  test.setTimeout(180000);
+  const f = await platformFixture(browser);
+  try {
+    const brandOwner = await f.account('Invitation expiry brand owner');
+    const brand = await createWorkspace(f, brandOwner, 'client', 'Invitation expiry brand workspace');
+    const invited = await f.account('Invitation expiry invited account');
+    const issued = await inviteAccount(f, brandOwner, brand, invited, 'member');
+
+    // Test preparation inside the disposable schema moves the real expiry into
+    // the past; the server clock and every guard stay authoritative.
+    await f.expireInvitation(issued.invitation.id);
+    const previewResponse = await invited.context.request.post(f.apiBase + '/api/v1/invitations/preview', { headers, data: { token: issued.token } });
+    expect(previewResponse.ok()).toBeTruthy();
+    expect((await previewResponse.json()).status).toBe('expired');
+    for (const path of ['/invitations/accept', '/invitations/decline']) {
+      const response = await invited.context.request.post(f.apiBase + `/api/v1${path}`, { headers, data: { token: issued.token } });
+      expect(response.status(), `POST ${path}`).toBe(410);
+      expect((await response.json()).error.code).toBe('invitation_expired');
+    }
+    const revokeResponse = await brandOwner.context.request.post(
+      f.apiBase + `/api/v1/workspaces/${brand.id}/invitations/${issued.invitation.id}/revoke`, { headers });
+    expect(revokeResponse.status()).toBe(410);
+    expect((await revokeResponse.json()).error.code).toBe('invitation_expired');
+    expect((await f.json(invited.context, '/workspaces')).items).toHaveLength(0);
+
+    // Signed-out real page: expired notice, no accept entry and no login link.
+    await logout(f, invited);
+    const signedOutPage = await invited.context.newPage();
+    await signedOutPage.goto(`/invite#${issued.token}`);
+    await expect(signedOutPage.getByText('此邀请已过期，请联系工作区管理员重新邀请。', { exact: false })).toBeVisible();
+    await expect(signedOutPage.getByTestId('invite-accept')).toHaveCount(0);
+    await expect(signedOutPage.getByTestId('invite-decline')).toHaveCount(0);
+    await expect(signedOutPage.getByRole('link', { name: '登录并继续', exact: true })).toHaveCount(0);
+    await signedOutPage.close();
+    // Signed-in invited account sees the same expired state, not an accept button.
+    const signedInPage = await invited.context.newPage();
+    await signedInPage.goto('/login');
+    await signIn(signedInPage, f, invited);
+    await signedInPage.goto(`/invite#${issued.token}`);
+    await expect(signedInPage.getByText('此邀请已过期，请联系工作区管理员重新邀请。', { exact: false })).toBeVisible();
+    await expect(signedInPage.getByTestId('invite-accept')).toHaveCount(0);
+    await signedInPage.close();
+    const expiredRows = await f.json(brandOwner.context, `/workspaces/${brand.id}/invitations`);
+    expect(expiredRows.items.find((row: { id: string }) => row.id === issued.invitation.id).status).toBe('expired');
+
+    // Re-inviting the same email retires the expired row and issues a fresh token;
+    // the old token stays rejected and only the new one creates the membership.
+    const reissued = await inviteAccount(f, brandOwner, brand, invited, 'member');
+    expect(reissued.invitation.id).not.toBe(issued.invitation.id);
+    const oldAccept = await invited.context.request.post(f.apiBase + '/api/v1/invitations/accept', { headers, data: { token: issued.token } });
+    expect(oldAccept.status()).toBe(410);
+    const rePage = await invited.context.newPage();
+    await rePage.goto(`/invite#${reissued.token}`);
+    await expect(rePage.getByTestId('invite-accept')).toBeVisible();
+    await acceptInvitation(rePage, f, invited, brand, 'member');
+    await rePage.close();
+    const finalRows = await f.json(brandOwner.context, `/workspaces/${brand.id}/invitations`);
+    expect(finalRows.items.find((row: { id: string }) => row.id === issued.invitation.id).status).toBe('expired');
+    expect(finalRows.items.find((row: { id: string }) => row.id === reissued.invitation.id).status).toBe('accepted');
+
+    // U02-05: malformed tokens (too short / too long) fail schema validation on
+    // the real page with the invalid-input message and a retry, never an accept.
+    const malformed = await f.account('Invitation malformed token account');
+    await logout(f, malformed);
+    for (const token of ['short-token', 'x'.repeat(300)]) {
+      const apiResponse = await malformed.context.request.post(f.apiBase + '/api/v1/invitations/preview', { headers, data: { token } });
+      expect(apiResponse.status()).toBe(422);
+      expect((await apiResponse.json()).error.code).toBe('invalid_input');
+      const page = await malformed.context.newPage();
+      await page.goto(`/invite#${token}`);
+      // The Next.js route announcer is also role=alert; scope to the visible feedback.
+      await expect(page.locator('.feedback.error')).toContainText('填写的内容不符合要求，请检查后重试。');
+      await expect(page.getByTestId('invite-accept')).toHaveCount(0);
+      await expect(page.getByRole('link', { name: '登录并继续', exact: true })).toHaveCount(0);
+      const retryReply = page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/invitations/preview'));
+      await page.getByRole('button', { name: '重试', exact: true }).click();
+      expect((await retryReply).status()).toBe(422);
+      await expect(page.locator('.feedback.error')).toContainText('填写的内容不符合要求，请检查后重试。');
+      await page.close();
+    }
+    // The malformed-token account stayed signed out; no membership was created.
+    const finalMembers = await f.json(brandOwner.context, `/workspaces/${brand.id}/members`);
+    expect(finalMembers.items.some((row: { email: string }) => row.email === malformed.email)).toBe(false);
+  } finally {
+    await f.close();
+  }
+});
+
 test('signed-out roles resume confirmed cooperation and project links; invalid targets fall back', async ({ browser }) => {
   test.setTimeout(300000);
   const f = await platformFixture(browser);

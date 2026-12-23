@@ -164,10 +164,10 @@ export async function projectData():Promise<ProjectCenterData>{
    {id:'p0-decisions',title:'P0 范围决策 · 主控已定',status:'done',date:'2026-12-23',items:['U04-01 来源冻结为产品边界（不立项双边来源修订）','U04-02 视频保持独立 S10 专项（生命周期转 U04-05）','U01-04 线下报价记为品牌内部提案能力'],evidence:'docs/acceptance/2026-12-23-P0-decisions-U04-U01.md；零代码'},
    {id:'p1-batch2',title:'P1 第二批 · 真实页面补强',status:'done',date:'2026-12-23',items:['U04-03 图片区域批注同链','U05-01…05 变更/终止/财务/争议同链','U06-02/03 下载与上游验收','U03-02/03/05 同 projectId 主链','X-02 角色转换矩阵'],evidence:'合并回归 28/28（p1-batch2-regression2.log）；唯一产品改动为终止预约冲突提示文案'},
    {id:'p1-tail',title:'P1 尾批 · 四项先行',status:'done',date:'2026-12-23',items:['U04-05 视频完整生命周期','U02-04 剩余旧页权限失效','U01-01 双候选比较/陈旧冲突','U01-02 零交付全终止/再采购'],evidence:'合并回归 35/35（p1-tail-regression.log，16 spec）；零产品代码改动'},
-   {id:'p2-edges',title:'P2 边界批次 · 约 9 项',status:'next',date:null,items:['U02-01 邀请过期真实页面','U02-02 双页面并发确认','U02-03 失败分支同链','U02-05 畸形 token 错误路径','U01-03 计划/简报失败分支','U01-05 服务咨询补充分支','U03-04 来源冻结同链','U05-06 变更差额凭据组合','U06-04 损坏源/撤权次级分支'],evidence:'backlog §9 第4批剩余项；全部测试为主，不改变角色计数'},
+   {id:'p2-edges',title:'P2 边界批次 · 9 项',status:'done',date:'2026-12-23',items:['U02-01 邀请过期真实页面','U02-02 双页面并发确认（同 payload 幂等）','U02-03 失败分支同链','U02-05 畸形 token 错误路径','U01-03 计划/简报失败分支','U01-05 服务咨询补充分支','U03-04 来源冻结同链','U05-06 变更差额凭据组合','U06-04 损坏源/撤权次级分支'],evidence:'合并回归 16/16（p2-batch-regression.log，6 spec）；零产品代码改动；DB 真并发仍由后端并发套件承担'},
   ],
   lines:[
-   {id:'x03',title:'X-03 角色级完整目标矩阵',status:'later',summary:'唯一能把品牌端 0/4、创作者端 0/4 计入分子的线：逐角色绑定完整目标操作＋加载/失败/冲突/重放，满足《角色权限与进度》第4节口径并独立复核；建议排在 P2 之后（失败分支证据届时基本就绪）。'},
+   {id:'x03',title:'X-03 角色级完整目标矩阵',status:'next',summary:'唯一能把品牌端 0/4、创作者端 0/4 计入分子的线：逐角色绑定完整目标操作＋加载/失败/冲突/重放，满足《角色权限与进度》第4节口径并独立复核。P2 边界批已于 2026-12-23 完成，逐角色证据绑定见 docs/acceptance/2026-12-23-X03-role-target-matrix.md；计数上调仍须独立复核。'},
    {id:'x04',title:'X-04 发布基础设施',status:'blocked',summary:'生产部署、备份恢复、性能容量与安全审计未验收，releaseReady 仍 false；独立专项，需主控明确授权后启动。'},
    {id:'s-docs',title:'S 论文与学校交付',status:'blocked',summary:'过程材料与论文交付按原规划推进；不由代码完成推定通过，本中心不代写结论。'},
   ],

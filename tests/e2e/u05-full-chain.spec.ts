@@ -389,6 +389,99 @@ test('U05 full chain: English change pages, new-scope acceptance, termination bl
     // Private isolation: neither ledger contains the other party's rows.
     expect((await f.json(brandAdmin.context, brandFinanceProject)).entries.some((row: {id: string}) => row.id === creatorChangeEntry.id)).toBe(false);
     expect(creatorLedger.entries.some((row: {id: string}) => row.id === brandEntry.id)).toBe(false);
+
+    // ---- U05-06: receipt combination on the applied bilateral change (brand payable side) ----
+    // The same applied change books a payable on the brand ledger; settle it, attach a
+    // receipt, then void the settlement and prove the locked record refuses new receipts.
+    await brandFinancePage.getByRole('tab', {name: '商业变更', exact: true}).click();
+    await brandFinancePage.getByRole('button', {name: '选择 English detail page', exact: true}).click();
+    const brandChangeDraft = brandFinancePage.getByRole('form', {name: '变更记账草稿', exact: true});
+    await brandChangeDraft.getByLabel('往来方', {exact: true}).fill('U05F studio');
+    await brandChangeDraft.getByLabel('截止日期', {exact: true}).fill('2028-01-24');
+    await brandChangeDraft.getByLabel('变更记账说明', {exact: true}).fill('Brand-side payable for the English page');
+    await brandChangeDraft.getByRole('button', {name: '核对记账', exact: true}).click();
+    await brandFinancePage.getByRole('alertdialog').getByRole('button', {name: '取消', exact: true}).click();
+    expect((await f.json(brandAdmin.context, brandFinanceProject)).entries).toHaveLength(1);
+    const brandChangeReply = brandFinancePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/change-entries'));
+    await brandChangeDraft.getByRole('button', {name: '核对记账', exact: true}).click();
+    await brandFinancePage.getByRole('alertdialog').getByRole('button', {name: '确认变更记账', exact: true}).click();
+    const brandChangeResponse = await brandChangeReply;
+    expect(brandChangeResponse.status()).toBe(201);
+    const brandChangeBody = brandChangeResponse.request().postDataJSON();
+    await expect(brandChangeDraft).toHaveCount(0);
+    brandLedger = await f.json(brandAdmin.context, brandFinanceProject);
+    const brandChangeEntry = brandLedger.entries.find((row: {title: string}) => row.title === 'English detail page');
+    expect([brandChangeEntry.kind, brandChangeEntry.amount_minor]).toEqual(['payable', 3000]);
+    // Replay of the identical booking is idempotent; a second link to the same source is refused.
+    const brandChangeReplay = await f.json(brandAdmin.context, `${brandFinanceProject}/change-entries`, 'POST', brandChangeBody);
+    expect(brandChangeReplay.entries).toHaveLength(2);
+    await expectError(brandAdmin.context, 'POST', `${brandFinanceProject}/change-entries`, {...brandChangeBody, request_id: crypto.randomUUID()}, 409, 'finance_source_conflict');
+    // Private isolation: the creator ledger never sees the brand's payable booking.
+    expect((await f.json(creatorAdmin.context, creatorFinanceProject)).entries.some((row: {id: string}) => row.id === brandChangeEntry.id)).toBe(false);
+    await brandFinancePage.getByRole('tab', {name: '收支', exact: true}).click();
+    await brandFinancePage.getByRole('button', {name: '展开 English detail page', exact: true}).click();
+    const changeCard = brandFinancePage.locator('article.fin-entry').filter({hasText: 'English detail page'});
+    await changeCard.getByRole('button', {name: '登记付款', exact: true}).click();
+    const changePaymentModal = brandFinancePage.getByRole('dialog', {name: '登记分次收付', exact: true});
+    await changePaymentModal.getByLabel('金额（元）', {exact: true}).fill('20');
+    await changePaymentModal.getByLabel('收付日期', {exact: true}).fill('2028-01-20');
+    await changePaymentModal.getByLabel('凭据编号', {exact: true}).fill('U05F-change-pay');
+    await changePaymentModal.getByRole('button', {name: '核对', exact: true}).click();
+    const changePayReply = brandFinancePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/settlements'));
+    await brandFinancePage.getByRole('alertdialog').getByRole('button', {name: '确认登记', exact: true}).click();
+    expect((await changePayReply).ok()).toBeTruthy();
+    await expect(changePaymentModal).toHaveCount(0);
+    brandLedger = await f.json(brandAdmin.context, brandFinanceProject);
+    let changeEntryNow = brandLedger.entries.find((row: {id: string}) => row.id === brandChangeEntry.id);
+    expect([changeEntryNow.settled_minor, changeEntryNow.remaining_minor]).toEqual([2000, 1000]);
+    const changeSettlement = changeEntryNow.settlements.find((row: {reference: string}) => row.reference === 'U05F-change-pay');
+    const changeReceiptPath = `${bp}/finance/entries/${brandChangeEntry.id}/settlements/${changeSettlement.id}/receipts`;
+    await changeCard.getByRole('button', {name: '凭据图片', exact: true}).click();
+    await brandFinancePage.getByLabel('凭据文件', {exact: true}).setInputFiles({name: 'u05f-change-receipt.jpg', mimeType: 'image/jpeg', buffer: await readFile('apps/web/public/design-lab/mountain.jpg')});
+    await brandFinancePage.getByLabel('凭据备注', {exact: true}).fill('U05F change payable receipt');
+    await brandFinancePage.getByRole('button', {name: '核对上传', exact: true}).click();
+    const changeReceiptReply = brandFinancePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/receipts'));
+    await brandFinancePage.getByRole('alertdialog').getByRole('button', {name: '确认上传凭据', exact: true}).click();
+    expect((await changeReceiptReply).ok()).toBeTruthy();
+    const changeReceiptImage = brandFinancePage.getByRole('img', {name: 'u05f-change-receipt.jpg', exact: true});
+    await expect(changeReceiptImage).toBeVisible();
+    await expect.poll(() => changeReceiptImage.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    const changeReceipts = await f.json(brandAdmin.context, changeReceiptPath);
+    expect(changeReceipts.items).toHaveLength(1);
+    const receiptContent = await brandAdmin.context.request.get(f.apiBase + `/api/v1${changeReceiptPath}/${changeReceipts.items[0].id}/content`, {headers});
+    expect(receiptContent.status()).toBe(200);
+    // The other party cannot read this private receipt at all.
+    const foreignReceipt = await creatorAdmin.context.request.get(f.apiBase + `/api/v1${changeReceiptPath}`, {headers});
+    expect(foreignReceipt.status()).toBe(404);
+    expect((await foreignReceipt.json()).error.code).toBe('finance_not_found');
+    // Void the settlement on the real page; the balance restores and the record locks.
+    brandLedger = await f.json(brandAdmin.context, brandFinanceProject);
+    changeEntryNow = brandLedger.entries.find((row: {id: string}) => row.id === brandChangeEntry.id);
+    const changeVoidRow = changeCard.locator('ol.fin-history > li').filter({hasText: 'U05F-change-pay'});
+    await changeVoidRow.getByRole('button', {name: '作废收付', exact: true}).click();
+    const changeVoidModal = brandFinancePage.getByRole('dialog', {name: '作废登记', exact: true});
+    await changeVoidModal.getByLabel('作废原因', {exact: true}).fill('U05F change receipt combination void');
+    await changeVoidModal.getByRole('button', {name: '核对', exact: true}).click();
+    const changeVoidReply = brandFinancePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/void'));
+    await brandFinancePage.getByRole('alertdialog').getByRole('button', {name: '确认登记', exact: true}).click();
+    expect((await changeVoidReply).ok()).toBeTruthy();
+    await expect(changeVoidModal).toHaveCount(0);
+    brandLedger = await f.json(brandAdmin.context, brandFinanceProject);
+    changeEntryNow = brandLedger.entries.find((row: {id: string}) => row.id === brandChangeEntry.id);
+    expect([changeEntryNow.settled_minor, changeEntryNow.remaining_minor]).toEqual([0, 3000]);
+    // A voided settlement refuses further receipts and repeat voids; the kept receipt stays downloadable.
+    const lockedReceipt = await brandAdmin.context.request.post(f.apiBase + `/api/v1${changeReceiptPath}`, {
+      headers, multipart: {request_id: crypto.randomUUID(), entry_version: String(changeEntryNow.version), notes: 'U05F after void', file: {name: 'late.jpg', mimeType: 'image/jpeg', buffer: await readFile('apps/web/public/design-lab/forest.jpg')}},
+    });
+    expect(lockedReceipt.status()).toBe(409);
+    expect((await lockedReceipt.json()).error.code).toBe('finance_locked');
+    await expectError(brandAdmin.context, 'POST', `${bp}/finance/entries/${brandChangeEntry.id}/settlements/${changeSettlement.id}/void`, {entry_version: changeEntryNow.version, reason: 'repeat void'}, 409, 'finance_locked');
+    expect((await brandAdmin.context.request.get(f.apiBase + `/api/v1${changeReceiptPath}/${changeReceipts.items[0].id}/content`, {headers})).status()).toBe(200);
+    // The real page removes the upload form for the locked settlement.
+    await expect(changeCard.getByLabel('凭据文件', {exact: true})).toHaveCount(0);
+    await expect(changeVoidRow).toContainText('已作废');
+    // The entry itself can now be voided (no active settlements remain) — but keep it
+    // alive here: the termination section later asserts paid totals stay 11000.
     await brandFinancePage.close();
     await creatorFinancePage.close();
 

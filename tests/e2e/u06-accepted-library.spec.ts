@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
-import {readdirSync,unlinkSync} from 'node:fs';
+import {readFileSync,readdirSync,unlinkSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {platformFixture} from './helpers/platform-api';
 import {headers} from './helpers/roles';
@@ -319,6 +319,73 @@ test('U06 accepted library: registration, policy, reuse approval, controlled dow
     });
     expect(pendingBeforeLoss.status).toBe('pending');
 
+    // ---- U06-04: corrupted source bytes (same size, wrong content) are a REAL 409 ----
+    // The library reads the original formal media file on every preview/reuse/approval;
+    // a byte-corrupt file fails the size/PIL/manifest checks with resource_invalid,
+    // distinct from the 503 storage_unavailable of a missing file below.
+    const sourceMediaPath = resolve(storageRoot, sourceMediaKey);
+    const originalBytes = readFileSync(sourceMediaPath);
+    writeFileSync(sourceMediaPath, Buffer.alloc(originalBytes.length, 0));
+    const corruptPreview = await brandViewer.context.request.get(f.apiBase + asset.preview_url, {headers});
+    expect(corruptPreview.status()).toBe(409);
+    expect((await corruptPreview.json()).error.code).toBe('library_resource_invalid');
+    // A brand-new reuse against the corrupt source is refused with no record.
+    const corruptItem = await f.json(brandOwner.context, `${bp}/content-plans/${plan.id}/items`, 'POST', {
+      title: 'U06 corrupt source target', product_id: product.id, channel: 'website', content_type: 'image', quantity: 1,
+      due_date: '2028-01-25', specification: 'U06 target', purpose: 'U06 corrupt source target',
+    });
+    const corruptTargets = await f.json(brandOwner.context, brandLibrary + '/targets?kind=plan_item&limit=100');
+    const corruptTarget = corruptTargets.items.find((row: {id: string}) => row.id === corruptItem.id);
+    // brandMember was removed from the workspace above; the owner requests new reuses.
+    await expectError(brandOwner.context, 'POST', brandLibrary + '/reuses', {
+      request_id: crypto.randomUUID(), asset_id: asset.id, asset_version: restoredAsset.version, target_kind: 'plan_item',
+      target_id: corruptItem.id, target_version: corruptTarget.version, channel: 'website', purpose: 'U06 corrupt source reuse',
+    }, 409, 'library_resource_invalid');
+    expect((await f.json(brandOwner.context, `${brandLibrary}/reuses?asset_id=${asset.id}`)).items.some((row: {purpose: string}) => row.purpose === 'U06 corrupt source reuse')).toBe(false);
+    // Approving the pending reuse against the corrupt source is refused; the record stays pending.
+    await expectError(brandAdmin.context, 'POST', `${brandLibrary}/reuses/${pendingBeforeLoss.id}/decision`, {
+      version: pendingBeforeLoss.version, asset_version: restoredAsset.version, decision: 'approved', reason: 'U06 corrupt approve', scope_confirmed: true,
+    }, 409, 'library_resource_invalid');
+    expect((await f.json(brandOwner.context, `${brandLibrary}/reuses/${pendingBeforeLoss.id}`)).status).toBe('pending');
+    // The approved old download is refused too while the bytes are corrupt.
+    const corruptDownload = await brandOwner.context.request.get(f.apiBase + `/api/v1${brandLibrary}/reuses/${projectReuse.id}/download`, {headers});
+    expect(corruptDownload.status()).toBe(409);
+    expect((await corruptDownload.json()).error.code).toBe('library_resource_invalid');
+    // Restore the true bytes: the same approval that just failed now succeeds,
+    // proving the 409 came from the bytes and not from a state change.
+    writeFileSync(sourceMediaPath, originalBytes);
+    const approvedAfterRestore = await f.json(brandAdmin.context, `${brandLibrary}/reuses/${pendingBeforeLoss.id}/decision`, 'POST', {
+      version: pendingBeforeLoss.version, asset_version: restoredAsset.version, decision: 'approved', reason: 'U06 restored approve', scope_confirmed: true,
+    });
+    expect(approvedAfterRestore.can_download).toBe(true);
+    expect((await brandOwner.context.request.get(f.apiBase + `/api/v1${brandLibrary}/reuses/${pendingBeforeLoss.id}/download`, {headers})).status()).toBe(200);
+    // Decision replays: the pre-decision version now conflicts; the current version is locked.
+    await expectError(brandAdmin.context, 'POST', `${brandLibrary}/reuses/${pendingBeforeLoss.id}/decision`, {
+      version: pendingBeforeLoss.version, asset_version: restoredAsset.version, decision: 'approved', reason: 'U06 stale replay', scope_confirmed: true,
+    }, 409, 'library_version_conflict');
+    await expectError(brandAdmin.context, 'POST', `${brandLibrary}/reuses/${pendingBeforeLoss.id}/decision`, {
+      version: approvedAfterRestore.version, asset_version: restoredAsset.version, decision: 'rejected', reason: 'U06 decided replay',
+    }, 409, 'library_locked');
+    // An archived asset refuses new approvals even with intact bytes.
+    const secondPending = await f.json(brandOwner.context, brandLibrary + '/reuses', 'POST', {
+      request_id: crypto.randomUUID(), asset_id: asset.id, asset_version: restoredAsset.version, target_kind: 'plan_item',
+      target_id: availableItem.id, target_version: availableTarget.version, channel: 'website', purpose: 'U06 archived approve target',
+    });
+    const reArchived = await f.json(brandAdmin.context, `${brandLibrary}/assets/${asset.id}`, 'PATCH', {
+      version: restoredAsset.version, archived: true,
+    });
+    await expectError(brandAdmin.context, 'POST', `${brandLibrary}/reuses/${secondPending.id}/decision`, {
+      version: secondPending.version, asset_version: reArchived.version, decision: 'approved', reason: 'U06 archived approve', scope_confirmed: true,
+    }, 409, 'library_locked');
+    const reRestored = await f.json(brandAdmin.context, `${brandLibrary}/assets/${asset.id}`, 'PATCH', {
+      version: reArchived.version, archived: false,
+    });
+    expect(reRestored.archived).toBe(false);
+    // Keep secondPending PENDING: the loss section below proves a missing file
+    // refuses approval with 503 and the requester can still cancel it.
+    // The loss section re-reads the asset version through this variable.
+    Object.assign(restoredAsset, reRestored);
+
     unlinkSync(resolve(storageRoot, sourceMediaKey));
     const lostBrandPreview = await brandViewer.context.request.get(f.apiBase + asset.preview_url, {headers});
     expect(lostBrandPreview.status()).toBe(503);
@@ -332,21 +399,31 @@ test('U06 accepted library: registration, policy, reuse approval, controlled dow
     const lostCreatorDownload = await creatorAdmin.context.request.get(f.apiBase + `/api/v1${creatorLibrary}/reuses/${creatorReuse.id}/download`, {headers});
     expect(lostCreatorDownload.status()).toBe(503);
     expect((await lostCreatorDownload.json()).error.code).toBe('library_storage_unavailable');
-    const pendingApproval = await brandOwner.context.request.post(f.apiBase + `/api/v1${brandLibrary}/reuses/${pendingBeforeLoss.id}/decision`, {
-      headers, data: {version: pendingBeforeLoss.version, asset_version: restoredAsset.version, decision: 'approved', reason: 'U06 source unavailable', scope_confirmed: true},
+    const pendingApproval = await brandOwner.context.request.post(f.apiBase + `/api/v1${brandLibrary}/reuses/${secondPending.id}/decision`, {
+      headers, data: {version: secondPending.version, asset_version: restoredAsset.version, decision: 'approved', reason: 'U06 source unavailable', scope_confirmed: true},
     });
     expect(pendingApproval.status()).toBe(503);
     expect((await pendingApproval.json()).error.code).toBe('library_storage_unavailable');
+    // The approved-before-loss reuse also loses its download once the file is gone.
+    const lostApprovedDownload = await brandOwner.context.request.get(f.apiBase + `/api/v1${brandLibrary}/reuses/${pendingBeforeLoss.id}/download`, {headers});
+    expect(lostApprovedDownload.status()).toBe(503);
+    expect((await lostApprovedDownload.json()).error.code).toBe('library_storage_unavailable');
+    const newAfterLossItem = await f.json(brandOwner.context, `${bp}/content-plans/${plan.id}/items`, 'POST', {
+      title: 'U06 fresh after-loss target', product_id: product.id, channel: 'website', content_type: 'image', quantity: 1,
+      due_date: '2028-01-26', specification: 'U06 target', purpose: 'U06 fresh after-loss target',
+    });
+    const freshTargets = await f.json(brandOwner.context, brandLibrary + '/targets?kind=plan_item&limit=100');
+    const freshTarget = freshTargets.items.find((row: {id: string}) => row.id === newAfterLossItem.id);
     const newAfterLoss = await brandOwner.context.request.post(f.apiBase + `/api/v1${brandLibrary}/reuses`, {
       headers, data: {
         request_id: crypto.randomUUID(), asset_id: asset.id, asset_version: restoredAsset.version, target_kind: 'plan_item',
-        target_id: availableItem.id, target_version: availableTarget.version, channel: 'website', purpose: 'U06 new reuse after source loss',
+        target_id: newAfterLossItem.id, target_version: freshTarget.version, channel: 'website', purpose: 'U06 new reuse after source loss',
       },
     });
     expect(newAfterLoss.status()).toBe(503);
     expect((await newAfterLoss.json()).error.code).toBe('library_storage_unavailable');
-    const cancelledPending = await f.json(brandOwner.context, `${brandLibrary}/reuses/${pendingBeforeLoss.id}/cancel`, 'POST', {
-      version: pendingBeforeLoss.version, reason: 'U06 source unavailable',
+    const cancelledPending = await f.json(brandOwner.context, `${brandLibrary}/reuses/${secondPending.id}/cancel`, 'POST', {
+      version: secondPending.version, reason: 'U06 source unavailable',
     });
     expect(cancelledPending.status).toBe('cancelled');
     const lostLibraryPage = await creatorAdmin.context.newPage();

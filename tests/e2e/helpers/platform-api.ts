@@ -40,6 +40,7 @@ export async function platformFixture(browser:Browser){
   }catch(error){for(const ctx of contexts)await ctx.close();await stop();throw error;}
   return {admin,adminId:ready.user_id,adminEmail:ready.email,password,apiBase,schema:ready.schema,context,json,
     async revokeAdmin(){await new Promise<void>((done,fail)=>{let output='';const timer=setTimeout(()=>{child.stdout?.off('data',read);fail(Error('Isolated grant revocation timed out'));},10000);const read=(chunk:Buffer)=>{output+=String(chunk);if(output.includes(`"revoked_test_admin": "${ready.user_id}"`)){clearTimeout(timer);child.stdout?.off('data',read);done();}};child.stdout?.on('data',read);child.stdin?.write('revoke-test-admin\n');});},
+    async expireInvitation(id:string){await new Promise<void>((done,fail)=>{let output='';const timer=setTimeout(()=>{child.stdout?.off('data',read);fail(Error('Isolated invitation expiry timed out'));},10000);const read=(chunk:Buffer)=>{output+=String(chunk);if(output.includes(`"expired_invitation": "${id}"`)){clearTimeout(timer);child.stdout?.off('data',read);done();}};child.stdout?.on('data',read);child.stdin?.write(`expire-invitation ${id}\n`);});},
     async account(name:string){const ctx=await context(),email=`platform-user-${randomUUID()}@example.com`,user=await json(ctx,'/auth/register','POST',{email,password,name});return {context:ctx,email,user};},
     async close(){for(const ctx of contexts){await ctx.unrouteAll({behavior:'ignoreErrors'});await ctx.close();}expect(await stop()).toBe(0);},
   };

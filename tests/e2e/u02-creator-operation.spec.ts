@@ -533,3 +533,279 @@ test('U02 creator operation: public profile, service, consultation, quote validi
     await f.close();
   }
 });
+
+test('U02-02/03 two-page concurrent confirmation and same-chain failure branches', async ({browser}) => {
+  test.setTimeout(240000);
+  const f = await platformFixture(browser);
+  try {
+    const brandOwner = await f.account('U02C brand owner');
+    const creatorOwner = await f.account('U02C creator owner');
+    const bw = await f.json(brandOwner.context, '/workspaces', 'POST', {name: 'U02C brand workspace', kind: 'client'});
+    const cw = await f.json(creatorOwner.context, '/workspaces', 'POST', {name: 'U02C creator workspace', kind: 'creator'});
+    const bp = `/workspaces/${bw.id}`;
+    const cp = `/workspaces/${cw.id}`;
+    const brandAdmin = await (async () => {
+      const person = await f.account('U02C brand admin');
+      const issued = await f.json(brandOwner.context, `${bp}/invitations`, 'POST', {email: person.email, role: 'admin'});
+      await f.json(person.context, '/invitations/accept', 'POST', {token: issued.token});
+      return person;
+    })();
+    const creatorAdmin = await (async () => {
+      const person = await f.account('U02C creator admin');
+      const issued = await f.json(creatorOwner.context, `${cp}/invitations`, 'POST', {email: person.email, role: 'admin'});
+      await f.json(person.context, '/invitations/accept', 'POST', {token: issued.token});
+      return person;
+    })();
+    async function expectError(context: typeof brandOwner.context, method: string, path: string, data: unknown, status: number, code: string) {
+      const response = await context.request.fetch(f.apiBase + `/api/v1${path}`, {method, headers, data});
+      expect(response.status(), `${method} ${path}`).toBe(status);
+      expect((await response.json()).error.code).toBe(code);
+    }
+    const brandRow = await f.json(brandOwner.context, `${bp}/catalog/brands`, 'POST', {name: 'U02C brand'});
+    const partner = await f.json(brandOwner.context, `${bp}/brand/partners`, 'POST', {name: 'U02C studio', kind: 'team'});
+    const briefInput = (title: string, quantity: number) => ({
+      brand_id: brandRow.id, title, objective: `U02C ${title}`, requirements: 'U02C requirements', audience: '',
+      channel: 'website', content_type: 'image', quantity, due_date: '2028-05-20', budget_minor: 30000,
+    });
+    const quoteInput = (version: number, quantity: number, extra: Record<string, unknown> = {}) => ({
+      version, quantity, amount_minor: 12000, due_date: '2028-05-19', scope: 'U02C quote scope', revision_limit: 1, notes: '',
+      valid_until: '2028-05-20T12:00:00Z', ...extra,
+    });
+    async function readyBrief(title: string, quantity: number) {
+      let brief = await f.json(brandOwner.context, `${bp}/brand/briefs`, 'POST', briefInput(title, quantity));
+      brief = await f.json(brandOwner.context, `${bp}/brand/briefs/${brief.id}`, 'PATCH', {version: brief.version, status: 'ready'});
+      return brief;
+    }
+    async function invite(brief: {id: string; version: number}) {
+      return f.json(brandOwner.context, `${bp}/cooperations`, 'POST', {
+        brief_id: brief.id, brief_version: brief.version, partner_id: partner.id,
+        creator_workspace_id: cw.id, share_product_facts: false, shared_media_ids: [],
+      });
+    }
+    async function submittedQuote(coop: {id: string; version: number}, quantity: number, extra: Record<string, unknown> = {}) {
+      const cc = `${cp}/cooperations/${coop.id}`;
+      let row = await f.json(creatorOwner.context, cc + '/respond', 'POST', {version: coop.version, decision: 'accepted'});
+      row = await f.json(creatorOwner.context, cc + '/quotes', 'POST', quoteInput(row.version, quantity, extra));
+      const quote = row.quotes[row.quotes.length - 1];
+      row = await f.json(creatorOwner.context, `${cc}/quotes/${quote.id}/submit`, 'POST', {version: row.version});
+      return row;
+    }
+
+    // U02-02: two real brand-manager pages race the same submitted quote.
+    // The confirmed branch is idempotent by design (see apps/api/tests/test_cooperations_concurrency.py):
+    // the same payload wins twice with exactly one project and one 'confirmed' event;
+    // DB-level true parallelism is proven by that backend suite, not by page timing.
+    const raceBrief = await readyBrief('U02C concurrent confirm', 2);
+    const raceCoop = await invite(raceBrief);
+    const racePath = `${bp}/cooperations/${raceCoop.id}`;
+    let raceRow = await submittedQuote(raceCoop, 2);
+    const raceQuote = raceRow.quotes[raceRow.quotes.length - 1];
+    const raceConfirmBody = {version: raceRow.version, brief_version: raceBrief.version, quote_version: raceQuote.version};
+    const projectsBeforeRace = await f.json(brandOwner.context, `${bp}/brand/projects`);
+    const racePages: Page[] = [];
+    const raceDialogs = [];
+    for (const person of [brandOwner, brandAdmin]) {
+      const page = await person.context.newPage();
+      racePages.push(page);
+      await page.goto(`/app/${bw.id}/cooperations/${raceCoop.id}`);
+      await page.getByRole('button', {name: '确认报价并立项', exact: true}).click();
+      const dialog = page.getByRole('alertdialog');
+      await expect(dialog).toContainText('确认第 1 版报价');
+      raceDialogs.push(dialog);
+    }
+    const raceReplies = racePages.map(page => page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/cooperations/${raceCoop.id}/quotes/${raceQuote.id}/confirm`)));
+    await Promise.all(raceDialogs.map(dialog => dialog.getByRole('button', {name: '确认立项', exact: true}).click()));
+    const raceResponses = await Promise.all(raceReplies);
+    for (const response of raceResponses) {
+      expect(response.status(), `concurrent confirm ${response.url()}`).toBe(200);
+    }
+    const raceResults = await Promise.all(raceResponses.map(response => response.json()));
+    expect(raceResults[0].project_id).toBeTruthy();
+    expect(raceResults[1].project_id).toBe(raceResults[0].project_id);
+    for (const page of racePages) {
+      await expect(page.getByRole('alertdialog')).toHaveCount(0);
+      await expect(page.locator('.coop-heading .coop-status')).toHaveText('已确认');
+      await page.close();
+    }
+    const projectsAfterRace = await f.json(brandOwner.context, `${bp}/brand/projects`);
+    expect(projectsAfterRace.total).toBe(projectsBeforeRace.total + 1);
+    expect(projectsAfterRace.items.filter((row: {id: string}) => row.id === raceResults[0].project_id)).toHaveLength(1);
+    raceRow = await f.json(brandOwner.context, racePath);
+    expect(raceRow.events.filter((event: {action: string}) => event.action === 'confirmed')).toHaveLength(1);
+    // Changed payload after confirmation must fail, never re-project.
+    await expectError(brandAdmin.context, 'POST', `${racePath}/quotes/${raceQuote.id}/confirm`, {...raceConfirmBody, quote_version: raceQuote.version - 1}, 409, 'confirmation_conflict');
+    expect((await f.json(brandOwner.context, `${bp}/brand/projects`)).total).toBe(projectsAfterRace.total);
+
+    // U02-03 (旧资料版本): a stale brief version is rejected at invitation time with no cooperation created.
+    const staleBrief = await readyBrief('U02C stale brief version', 1);
+    const editedBrief = await f.json(brandOwner.context, `${bp}/brand/briefs/${staleBrief.id}`, 'PATCH', {version: staleBrief.version, requirements: 'U02C requirements revised before inviting'});
+    expect(editedBrief.demand_version).toBe(staleBrief.demand_version + 1);
+    await expectError(brandOwner.context, 'POST', `${bp}/cooperations`, {
+      brief_id: staleBrief.id, brief_version: staleBrief.version, partner_id: partner.id,
+      creator_workspace_id: cw.id, share_product_facts: false, shared_media_ids: [],
+    }, 409, 'brief_version_conflict');
+    expect((await f.json(brandOwner.context, `${bp}/cooperations`)).items.filter((row: {brief_id: string}) => row.brief_id === staleBrief.id)).toHaveLength(0);
+    // A second open invitation on the same brief+creator is refused while the first is open.
+    const existsBrief = await readyBrief('U02C duplicate invitation', 2);
+    const existsCoop = await invite(existsBrief);
+    await expectError(brandOwner.context, 'POST', `${bp}/cooperations`, {
+      brief_id: existsBrief.id, brief_version: existsBrief.version, partner_id: partner.id,
+      creator_workspace_id: cw.id, share_product_facts: false, shared_media_ids: [],
+    }, 409, 'cooperation_exists');
+    expect((await f.json(brandOwner.context, `${bp}/cooperations`)).items.filter((row: {brief_id: string}) => row.brief_id === existsBrief.id)).toHaveLength(1);
+    // Draft brief cannot be invited at all.
+    const draftBrief = await f.json(brandOwner.context, `${bp}/brand/briefs`, 'POST', briefInput('U02C draft brief', 1));
+    await expectError(brandOwner.context, 'POST', `${bp}/cooperations`, {
+      brief_id: draftBrief.id, brief_version: draftBrief.version, partner_id: partner.id,
+      creator_workspace_id: cw.id, share_product_facts: false, shared_media_ids: [],
+    }, 409, 'brief_not_ready');
+
+    // U02-03 (来源无权/内容受限): only images explicitly attached to this brief may be shared;
+    // the creator cannot read the brand's private brief either.
+    const upload = await brandOwner.context.request.post(f.apiBase + `/api/v1${bp}/catalog/media`, {
+      headers, multipart: {brand_id: brandRow.id, file: {name: 'u02c-reference.jpg', mimeType: 'image/jpeg', buffer: await readFile('apps/web/public/design-lab/forest.jpg')}},
+    });
+    expect(upload.status()).toBe(201);
+    const media = await upload.json();
+    const mediaBrief = await readyBrief('U02C restricted sources', 1);
+    await expectError(brandOwner.context, 'POST', `${bp}/cooperations`, {
+      brief_id: mediaBrief.id, brief_version: mediaBrief.version, partner_id: partner.id,
+      creator_workspace_id: cw.id, share_product_facts: false, shared_media_ids: [media.id],
+    }, 422, 'shared_media_invalid');
+    await expectError(creatorOwner.context, 'GET', `${bp}/brand/briefs/${mediaBrief.id}`, undefined, 404, 'workspace_not_found');
+    expect((await f.json(brandOwner.context, `${bp}/cooperations`)).items.filter((row: {brief_id: string}) => row.brief_id === mediaBrief.id)).toHaveLength(0);
+
+    // U02-03 (服务可选项): the selected consultation option must be explicitly priced in the quote.
+    const optionService = await f.json(creatorOwner.context, `${cp}/marketplace/listings`, 'POST', {kind: 'service', payload: {
+      title: 'U02C option service', description: 'U02C option service description', content_type: 'image', quantity: 1,
+      amount_minor: 10000, delivery_days: 7, revision_limit: 1, due_date: null,
+      options: [{key: 'rush', label: '加急选项', amount_minor: 500}], media_ids: [],
+    }});
+    const optionPublished = await f.json(creatorOwner.context, `${cp}/marketplace/listings/${optionService.id}/publish`, 'POST', {version: optionService.version, rights_confirmed: true});
+    const optionConsultation = await f.json(brandOwner.context, `${bp}/marketplace/consultations`, 'POST', {
+      service_id: optionService.id, service_version: optionPublished.published_version, brand_id: brandRow.id,
+      title: 'U02C option demand', requirements: 'U02C option requirements', due_date: '2028-05-20', option_keys: ['rush'], request_id: crypto.randomUUID(),
+    });
+    let optionBrief = await f.json(brandOwner.context, `${bp}/brand/briefs/${optionConsultation.brief_id}`);
+    optionBrief = await f.json(brandOwner.context, `${bp}/brand/briefs/${optionBrief.id}`, 'PATCH', {version: optionBrief.version, status: 'ready'});
+    const optionInvited = await f.json(brandOwner.context, `${bp}/marketplace/consultations/${optionConsultation.id}/invite`, 'POST', {version: optionConsultation.version, brief_version: optionBrief.version});
+    const optionPath = `${cp}/cooperations/${optionInvited.cooperation_id}`;
+    // The invite endpoint returns the consultation row; the new cooperation starts at version 1.
+    let optionRow = await f.json(creatorOwner.context, optionPath + '/respond', 'POST', {version: 1, decision: 'accepted'});
+    expect(optionRow.shared_brief.service_source.selected_options).toEqual([{key: 'rush', title: '加急选项', amount_minor: 500}]);
+    // A quote referencing an option the consultation never selected is rejected on save.
+    await expectError(creatorOwner.context, 'POST', optionPath + '/quotes', quoteInput(optionRow.version, 1, {
+      line_items: [{id: crypto.randomUUID(), title: '虚构选项', quantity: 1, unit_amount_minor: 12000, optional: true, selected: true, source_option_key: 'ghost'}],
+    }), 409, 'quote_line_items_invalid');
+    // Base-only quote saves but cannot be submitted while the selected option is unpriced; the page keeps the error.
+    optionRow = await f.json(creatorOwner.context, optionPath + '/quotes', 'POST', quoteInput(optionRow.version, 1, {
+      line_items: [{id: crypto.randomUUID(), title: '基础制作', quantity: 1, unit_amount_minor: 12000, optional: false, selected: true, source_option_key: null}],
+    }));
+    const incompleteQuote = optionRow.quotes[optionRow.quotes.length - 1];
+    const incompleteSubmitPage = await creatorOwner.context.newPage();
+    await incompleteSubmitPage.goto(`/app/${cw.id}/cooperations/${optionInvited.cooperation_id}`);
+    await incompleteSubmitPage.getByRole('button', {name: '正式提交报价', exact: true}).click();
+    const incompleteReply = incompleteSubmitPage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/quotes/${incompleteQuote.id}/submit`));
+    await incompleteSubmitPage.getByRole('alertdialog').getByRole('button', {name: '确认提交', exact: true}).click();
+    expect((await incompleteReply).status()).toBe(409);
+    await expect(incompleteSubmitPage.getByRole('alertdialog').locator('.feedback.error')).toContainText('请逐项列明咨询选项');
+    await incompleteSubmitPage.getByRole('alertdialog').getByRole('button', {name: '取消', exact: true}).click();
+    await incompleteSubmitPage.close();
+    // Retrying the submit with the same version fails the same way: completeness needs a line per selected option.
+    await expectError(creatorOwner.context, 'POST', `${optionPath}/quotes/${incompleteQuote.id}/submit`, {version: optionRow.version}, 409, 'quote_source_items_incomplete');
+    // On the real page, seeding the package lines prices every selected option; submit and confirm then succeed.
+    const completeQuotePage = await creatorOwner.context.newPage();
+    await completeQuotePage.goto(`/app/${cw.id}/cooperations/${optionInvited.cooperation_id}`);
+    // The editor pre-fills the existing draft line; clear it so the package seeding is available.
+    await completeQuotePage.getByRole('button', {name: '删除计价行 1', exact: true}).click();
+    await completeQuotePage.getByRole('button', {name: '引用套餐明细', exact: true}).click();
+    await expect(completeQuotePage.getByRole('group', {name: '计价行 2'}).getByLabel('明细名称')).toHaveValue('加急选项');
+    await completeQuotePage.getByLabel('方案说明', {exact: true}).fill('U02C 全选项报价');
+    const completeSaveReply = completeQuotePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/cooperations/${optionInvited.cooperation_id}/quotes`));
+    await completeQuotePage.getByRole('button', {name: '保存方案草稿', exact: true}).click();
+    expect((await completeSaveReply).ok()).toBeTruthy();
+    optionRow = await (await completeSaveReply).json();
+    const completeQuote = optionRow.quotes[optionRow.quotes.length - 1];
+    expect(completeQuote.amount_minor).toBe(10500);
+    expect(completeQuote.line_items.find((line: {source_option_key: string | null}) => line.source_option_key === 'rush')).toMatchObject({selected: true, unit_amount_minor: 500});
+    const completeSubmitReply = completeQuotePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/quotes/${completeQuote.id}/submit`));
+    await completeQuotePage.getByRole('button', {name: '正式提交报价', exact: true}).click();
+    await completeQuotePage.getByRole('alertdialog').getByRole('button', {name: '确认提交', exact: true}).click();
+    expect((await completeSubmitReply).ok()).toBeTruthy();
+    optionRow = await (await completeSubmitReply).json();
+    await completeQuotePage.close();
+    const optionConfirmPage = await brandOwner.context.newPage();
+    await optionConfirmPage.goto(`/app/${bw.id}/cooperations/${optionInvited.cooperation_id}`);
+    const optionConfirmReply = optionConfirmPage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/quotes/${completeQuote.id}/confirm`));
+    await optionConfirmPage.getByRole('button', {name: '确认报价并立项', exact: true}).click();
+    await optionConfirmPage.getByRole('alertdialog').getByRole('button', {name: '确认立项', exact: true}).click();
+    expect((await optionConfirmReply).ok()).toBeTruthy();
+    const optionConfirmed = await (await optionConfirmReply).json();
+    expect(optionConfirmed.project_id).toBeTruthy();
+    await optionConfirmPage.close();
+    const optionProject = await f.json(brandOwner.context, `${bp}/brand/projects/${optionConfirmed.project_id}`);
+    expect(optionProject.scope_snapshot.service_source.selected_options[0].key).toBe('rush');
+    expect(optionProject.scope_snapshot.external_quote.line_items.find((line: {source_option_key: string | null}) => line.source_option_key === 'rush')).toMatchObject({selected: true, unit_amount_minor: 500});
+
+    // U02-03 (超量分配): a quote above the demand's remaining capacity fails at confirmation without creating a project.
+    const capacityBrief = await readyBrief('U02C capacity demand', 2);
+    const capacityCoop = await invite(capacityBrief);
+    const capacityPath = `${bp}/cooperations/${capacityCoop.id}`;
+    let capacityRow = await submittedQuote(capacityCoop, 3);
+    const capacityQuote = capacityRow.quotes[capacityRow.quotes.length - 1];
+    expect(capacityQuote.quantity).toBe(3);
+    const projectsBeforeCapacity = await f.json(brandOwner.context, `${bp}/brand/projects`);
+    await expectError(brandOwner.context, 'POST', `${capacityPath}/quotes/${capacityQuote.id}/confirm`, {
+      version: capacityRow.version, brief_version: capacityBrief.version, quote_version: capacityQuote.version,
+    }, 409, 'allocation_capacity_exceeded');
+    expect((await f.json(brandOwner.context, capacityPath)).project_id).toBeNull();
+    expect((await f.json(brandOwner.context, `${bp}/brand/projects`)).total).toBe(projectsBeforeCapacity.total);
+    // A revised in-capacity quote on the same invitation confirms cleanly.
+    await f.json(brandOwner.context, `${capacityPath}/quotes/${capacityQuote.id}/request-changes`, 'POST', {version: capacityRow.version, comment: '数量超出需求，请修订'});
+    capacityRow = await f.json(creatorOwner.context, `${cp}/cooperations/${capacityCoop.id}`);
+    capacityRow = await f.json(creatorOwner.context, `${cp}/cooperations/${capacityCoop.id}/quotes`, 'POST', quoteInput(capacityRow.version, 2));
+    const revisedCapacityQuote = capacityRow.quotes[capacityRow.quotes.length - 1];
+    capacityRow = await f.json(creatorOwner.context, `${cp}/cooperations/${capacityCoop.id}/quotes/${revisedCapacityQuote.id}/submit`, 'POST', {version: capacityRow.version});
+    const submittedCapacityQuote = capacityRow.quotes[capacityRow.quotes.length - 1];
+    const capacityConfirmed = await f.json(brandOwner.context, `${capacityPath}/quotes/${submittedCapacityQuote.id}/confirm`, 'POST', {
+      version: capacityRow.version, brief_version: capacityBrief.version, quote_version: submittedCapacityQuote.version,
+    });
+    expect(capacityConfirmed.project_id).toBeTruthy();
+    expect((await f.json(brandOwner.context, `${bp}/brand/projects`)).total).toBe(projectsBeforeCapacity.total + 1);
+
+    // U02-03 (撤销邀请拒绝): revocation on the real page stops sharing and every later retry is refused.
+    const revokeBrief = await readyBrief('U02C revoke demand', 1);
+    const revokeCoop = await invite(revokeBrief);
+    const revokeCreatorPath = `${cp}/cooperations/${revokeCoop.id}`;
+    let revokeRow = await submittedQuote(revokeCoop, 1);
+    const revokeQuote = revokeRow.quotes[revokeRow.quotes.length - 1];
+    const revokePage = await brandOwner.context.newPage();
+    await revokePage.goto(`/app/${bw.id}/cooperations/${revokeCoop.id}`);
+    await revokePage.getByRole('button', {name: '撤销邀请', exact: true}).click();
+    const revokeReply = revokePage.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/cooperations/${revokeCoop.id}/revoke`));
+    await revokePage.getByRole('alertdialog').getByRole('button', {name: '确认撤销', exact: true}).click();
+    expect((await revokeReply).ok()).toBeTruthy();
+    await expect(revokePage.locator('.coop-heading .coop-status')).toHaveText('已撤销');
+    await revokePage.close();
+    revokeRow = await f.json(brandOwner.context, `${bp}/cooperations/${revokeCoop.id}`);
+    expect(revokeRow.shared_brief).toBeNull();
+    expect(revokeRow.project_id).toBeNull();
+    await expectError(creatorOwner.context, 'POST', revokeCreatorPath + '/respond', {version: revokeRow.version, decision: 'accepted'}, 409, 'cooperation_state_conflict');
+    await expectError(creatorOwner.context, 'POST', revokeCreatorPath + '/quotes', quoteInput(revokeRow.version, 1), 409, 'cooperation_state_conflict');
+    await expectError(brandOwner.context, 'POST', `${bp}/cooperations/${revokeCoop.id}/quotes/${revokeQuote.id}/confirm`, {
+      version: revokeRow.version, brief_version: revokeBrief.version, quote_version: revokeQuote.version,
+    }, 409, 'cooperation_state_conflict');
+    await expectError(brandOwner.context, 'POST', `${bp}/cooperations/${revokeCoop.id}/revoke`, {version: revokeRow.version}, 409, 'cooperation_state_conflict');
+    // The creator's stale page shows the revoked state after refresh with no write affordances.
+    const revokedCreatorPage = await creatorOwner.context.newPage();
+    await revokedCreatorPage.goto(`/app/${cw.id}/cooperations/${revokeCoop.id}`);
+    await expect(revokedCreatorPage.locator('.coop-heading .coop-status')).toHaveText('已撤销');
+    await expect(revokedCreatorPage.getByText('共享已停止', {exact: true})).toBeVisible();
+    await expect(revokedCreatorPage.getByRole('button', {name: '接受邀请', exact: true})).toHaveCount(0);
+    await expect(revokedCreatorPage.getByRole('button', {name: '保存方案草稿', exact: true})).toHaveCount(0);
+    await revokedCreatorPage.close();
+    expect((await f.json(brandOwner.context, `${bp}/brand/projects`)).total).toBe(projectsBeforeCapacity.total + 1);
+  } finally {
+    await f.close();
+  }
+});
