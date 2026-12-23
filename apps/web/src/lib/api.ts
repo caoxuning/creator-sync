@@ -20,6 +20,7 @@ const codeMessages: Record<string, string> = {
   media_not_effective: '这份图片资料已停用，请为新计划或需求选择当前有效资料。历史项目仍保留原引用。',
   cooperation_terminated: '这笔合作已由双方确认终止，历史可查看，不能继续制作或修改。',
   termination_pending_work: '请先处理待审提交和未完成的变更，再确认终止合作。',
+  termination_active_bookings: '仍有有效的资源预约，请先取消本项目相关预约，再提出或确认终止合作。',
   termination_exists: '已有终止提议，请核对现有记录，不要重复创建。',
   termination_withdrawn: '终止提议已撤回，请刷新后核对当前状态。',
   termination_signer_ineligible: '此前确认人的管理权限已失效，请撤回提议并由当前负责人重新确认。',
