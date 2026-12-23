@@ -146,8 +146,36 @@ export async function projectData():Promise<ProjectCenterData>{
   reason:'U02 于 2026-12-18、U01/U03/U04/U05/U06 于 2026-12-19 经独立复核按主控范围决策正式关闭（范围限定，非无限定全链 verified）；B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、artifacts 失配 0（GHI releaseReady 仍 false），并完成 U 收尾审计；round-129 当前源码完整 891 项 887 通过/0 失败/4 跳过（39.3 分钟），A 门禁已按当前源码重新校验；九角色关键流程已范围限定交付但非角色完成，完整容器栈已通过离线基础镜像冷构建复验（Docker Hub 本身仍不可达），NOP 旧限制文字与生产部署等遗留保留；当前阶段转入联调验收（RAG暂停），首批 P0 X-01 10 项 + B1 4 项共 14 项通过。'+(useOriginal?'':'原始总规划不在本仓库（外部毕业设计目录），阶段标题取自仓库内验收文档，原规划估时不展示、不虚构；放回原文件后自动恢复原标题与估时。'),
   steps:['U01—U06 均为“范围限定正式整链关闭”：各链“范围边界与未宣称”保留未宣称事项与遗留项，不把模块/后端/组件等价证据写成同链真实页面覆盖。','九角色关键流程范围限定交付（非角色完成）：品牌端 0/4、创作者端 0/4、平台管理端 0/1；U01—U06 收尾审计完成，完整目标矩阵、角色级失败/并发/重放、完整转换矩阵与跨链权限失效仍待补。','当前源码 round-129 完整 891 项全量 887 通过/0 失败/4 跳过（39.3 分钟）；A 门禁已按当前源码重新校验；完整容器栈已完成当前源码冷构建复验：从可达镜像源导入官方 python:3.12-slim-bookworm 后以 -SkipPull 通过（passed=true、coldBuild=true、Worker 与真实浏览器通过，round-126）；Docker Hub 本身仍不可达，不宣称部署恢复或生产发布。','B—M 十二包已于 2026-12-21 全部复核，门禁均 accepted、required artifacts 失配 0（B/C/DEF/GHI/LM 兼容重签，J/K 0 失配保留）；GHI H 历史失配已关闭但 releaseReady 仍为 false；O 宿主符号链接 1 项跳过、平台管理员首次公共授权未完成等 NOP/平台遗留项保留。','联调验收首批 P0 已通过：X-01 跨链权限失效 10 项 + B1 团队角色转换/项目深链 4 项，共 14 项真实页面 + 真实 API/PG；下一步 U03-S05、U06 真实页面拒绝/取消/归档/政策与剩余角色组合。','RAG（Q）继续暂停；当前阶段为联调验收，按 U 链与九角色 backlog 分批执行；不宣称九角色完成、无限定全链 verified 或生产部署。'],
  };
+ // 宏观规划快照：按 backlog §9 与开发顺序文档人工核对（2026-12-23），不是自动测试结果。
+ // 分批状态只反映已登记的执行记录；P2 剩余项与批次口径以 backlog 原文为准。
+ // 分组状态严格跟随门禁：全组门禁通过=verified；至少一个通过=partial；否则 pending。
+ // 不用「有实现」抬升分组状态——J—P 有专项证据但门禁失配时仍如实显示待核查。
+ const bandStatus=(codes:string[]):'verified'|'partial'|'pending'=>codes.every(c=>accepted[c])?'verified':codes.some(c=>accepted[c])?'partial':'pending';
+ const macroBands=[
+  {title:'设计与运行骨架',codes:['A','B','C'],note:'设计包、完整栈冷环境与账户权限已按当日证据验收；门禁随关键文件哈希失配自动降级。'},
+  {title:'品牌与合作业务包',codes:['D','E','F','G','H','I'],note:'资料/计划/公开门户/报价确认/项目任务/策划已实现并通过整包复核；模块通过不等于角色完成。'},
+  {title:'交付与协作专项',codes:['J','K','L','M','N','O','P'],note:'局部生成接入、视频交付、排期、台账、成果复用、消息与平台治理均有专项证据；平台管理员首次公共授权仍未确认。'},
+  {title:'检索 · 发布 · 交付',codes:['Q','R','S'],note:'Q（RAG）按 2026-11-11 决定暂停；R 的部署/备份/性能/安全未验收（releaseReady=false）；S 论文与学校提交不由代码推定。'},
+ ];
+ const macro:import('../../../../components/project-center/types.ts').MacroPlan={
+  bands:macroBands.map(b=>({...b,status:bandStatus(b.codes)})),
+  batches:[
+   {id:'p0-batch1',title:'P0 第一批 · 真实联调',status:'done',date:'2026-12-23',items:['X-01 跨链权限失效（5链各1用例）','U06-01 成果库拒绝/取消/归档/政策修改','U03-01 S05 不可用时段真实页面'],evidence:'合并回归 22/22（p0-batch1-regression.log）；唯一产品改动为成果库下拉 aria-label'},
+   {id:'p0-decisions',title:'P0 范围决策 · 主控已定',status:'done',date:'2026-12-23',items:['U04-01 来源冻结为产品边界（不立项双边来源修订）','U04-02 视频保持独立 S10 专项（生命周期转 U04-05）','U01-04 线下报价记为品牌内部提案能力'],evidence:'docs/acceptance/2026-12-23-P0-decisions-U04-U01.md；零代码'},
+   {id:'p1-batch2',title:'P1 第二批 · 真实页面补强',status:'done',date:'2026-12-23',items:['U04-03 图片区域批注同链','U05-01…05 变更/终止/财务/争议同链','U06-02/03 下载与上游验收','U03-02/03/05 同 projectId 主链','X-02 角色转换矩阵'],evidence:'合并回归 28/28（p1-batch2-regression2.log）；唯一产品改动为终止预约冲突提示文案'},
+   {id:'p1-tail',title:'P1 尾批 · 四项先行',status:'done',date:'2026-12-23',items:['U04-05 视频完整生命周期','U02-04 剩余旧页权限失效','U01-01 双候选比较/陈旧冲突','U01-02 零交付全终止/再采购'],evidence:'合并回归 35/35（p1-tail-regression.log，16 spec）；零产品代码改动'},
+   {id:'p2-edges',title:'P2 边界批次 · 约 9 项',status:'next',date:null,items:['U02-01 邀请过期真实页面','U02-02 双页面并发确认','U02-03 失败分支同链','U02-05 畸形 token 错误路径','U01-03 计划/简报失败分支','U01-05 服务咨询补充分支','U03-04 来源冻结同链','U05-06 变更差额凭据组合','U06-04 损坏源/撤权次级分支'],evidence:'backlog §9 第4批剩余项；全部测试为主，不改变角色计数'},
+  ],
+  lines:[
+   {id:'x03',title:'X-03 角色级完整目标矩阵',status:'later',summary:'唯一能把品牌端 0/4、创作者端 0/4 计入分子的线：逐角色绑定完整目标操作＋加载/失败/冲突/重放，满足《角色权限与进度》第4节口径并独立复核；建议排在 P2 之后（失败分支证据届时基本就绪）。'},
+   {id:'x04',title:'X-04 发布基础设施',status:'blocked',summary:'生产部署、备份恢复、性能容量与安全审计未验收，releaseReady 仍 false；独立专项，需主控明确授权后启动。'},
+   {id:'s-docs',title:'S 论文与学校交付',status:'blocked',summary:'过程材料与论文交付按原规划推进；不由代码完成推定通过，本中心不代写结论。'},
+  ],
+  paused:['Q（RAG/图像编码/向量索引/生成）：按 2026-11-11 决定暂停新增，待基础业务联调结论出具后再放行','平台管理员首次公共授权：按 2026-12-23 主控决策暂不授权，主库不建平台管理员；隔离 fixture 中的测试管理员不算公共授权','远程推送：按主控决定暂不推送，本地分支领先远端'],
+  evidenceDocIds:ids(['2026-12-22-U01-U06-integration-backlog','开发顺序与联调放行','角色权限与进度','2026-12-23-P0-decisions-U04-U01','verification']),
+ };
  return {updatedAt:new Date().toISOString(),documents,roadmap,
   chains:chainNames.map((title,i)=>({id:`U0${i+1}`,title,status:'scoped',covered:covered[i],missing:missing[i],evidenceDocIds:ids([...closureDocs[i],'2026-12-21-U01-U06-closure-consolidation','verification','功能说明'])})),
   roles:[{name:'品牌端',completed:0,total:4,roles:['品牌所有者','品牌管理员','品牌成员','品牌只读成员']},{name:'创作者端',completed:0,total:4,roles:['创作者所有者','创作者管理员','创作者成员','创作者只读成员']},{name:'平台管理端',completed:0,total:1,roles:['平台管理员']}],
-  focus};
+  focus,macro};
 }

@@ -1,16 +1,18 @@
 'use client';
 
 import { Children, isValidElement, useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, ArrowRight, BookOpen, Check, ChevronRight, FileText, LayoutDashboard, ListOrdered, RefreshCw, Search } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, BookOpen, Check, ChevronRight, CirclePause, FileText, LayoutDashboard, ListOrdered, Map, RefreshCw, Search } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {DiagramBlock} from './diagram-block';
 import type { ProjectCenterData } from './types';
 import './project-center.css';
 
-type View = '总览' | '开发顺序' | '联调验收' | '文档库';
+type View = '总览' | '宏观规划' | '开发顺序' | '联调验收' | '文档库';
 type DocumentResponse = { document: ProjectCenterData['documents'][number]; content: string };
-const views = [{ name: '总览', icon: LayoutDashboard }, { name: '开发顺序', icon: ListOrdered }, { name: '联调验收', icon: ArrowLeftRight }, { name: '文档库', icon: BookOpen }] as const;
+const views = [{ name: '总览', icon: LayoutDashboard }, { name: '宏观规划', icon: Map }, { name: '开发顺序', icon: ListOrdered }, { name: '联调验收', icon: ArrowLeftRight }, { name: '文档库', icon: BookOpen }] as const;
+const batchLabels = { done: '已完成', next: '下一批', later: '待排期' } as const;
+const lineLabels = { next: '待启动', later: '排后', blocked: '待授权 / 独立推进' } as const;
 const labels = { partial: '已有实现 · 未整包放行', pending: '待实现 / 待核查', verified: '已验证', scoped: '范围限定正式关闭' };
 const date = (value: string) => new Date(value).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
 
@@ -124,11 +126,39 @@ export function ProjectCenterDashboard({ initialData }: { initialData: ProjectCe
         {refreshing && <p role="status" className="pc-empty">正在刷新项目资料…</p>}
         {refreshError && <div role="alert" className="pc-error">{refreshError}<button onClick={() => void refresh()}>重试刷新</button></div>}
         {data && view === '总览' && <>
-          <section className="pc-section pc-overview-intro"><div className="pc-section-title"><h2>双端主线</h2><Status value="scoped" /></div><div className="pc-mainline"><div><strong>品牌端</strong><span>需求 · 合作 · 验收</span></div><ArrowLeftRight size={24} /><div><strong>创作者端</strong><span>报价 · 执行 · 交付</span></div></div><div className="pc-gate"><strong>当前阶段：联调验收（RAG暂停）；U 收尾与 B—M 复核完成；九角色未完成</strong><p>U01—U06 已按主控范围决策完成独立复核与收尾审计（范围限定，非无限定全链 verified）；B—M 十二包门禁均 accepted、artifacts 失配 0（GHI releaseReady 仍 false）；联调验收首批 P0 已通过 X-01 跨链权限失效 10 项 + B1 团队角色转换/项目深链 4 项（真实页面+真实API/PG，共14项）；九角色关键流程仅范围限定交付，角色计数保持 0/4、0/4、0/1。</p><button className="pc-link" onClick={() => changeView('联调验收')}>查看范围边界 <ArrowRight size={15} /></button></div></section>
+          <section className="pc-section pc-overview-intro"><div className="pc-section-title"><h2>双端主线</h2><Status value="scoped" /></div><div className="pc-mainline"><div><strong>品牌端</strong><span>需求 · 合作 · 验收</span></div><ArrowLeftRight size={24} /><div><strong>创作者端</strong><span>报价 · 执行 · 交付</span></div></div><div className="pc-gate"><strong>当前阶段：联调验收（RAG暂停）；U 收尾与 B—M 复核完成；九角色未完成</strong><p>U01—U06 已按主控范围决策完成独立复核与收尾审计（范围限定，非无限定全链 verified）；B—M 十二包门禁均 accepted、artifacts 失配 0（GHI releaseReady 仍 false）；联调验收首批 P0 已通过 X-01 跨链权限失效 10 项 + B1 团队角色转换/项目深链 4 项（真实页面+真实API/PG，共14项）；九角色关键流程仅范围限定交付，角色计数保持 0/4、0/4、0/1。</p><button className="pc-link" onClick={() => changeView('联调验收')}>查看范围边界 <ArrowRight size={15} /></button> <button className="pc-link" onClick={() => changeView('宏观规划')}>宏观规划与后续批次 <ArrowRight size={15} /></button></div></section>
           <section className="pc-section pc-focus"><span className="pc-kicker">当前优先</span><h2>{data.focus.title}</h2><p>{data.focus.reason}</p><ol>{data.focus.steps.map((step, index) => <li key={index}>{step}</li>)}</ol><button className="pc-link" onClick={() => changeView('开发顺序')}>查看开发顺序 <ArrowRight size={15} /></button></section>
           <section className="pc-section"><div className="pc-section-title"><h2>角色放行</h2><span className="pc-muted">按完整验证计数</span></div><div className="pc-roles">{data.roles.map((role, index) => <div key={role.name}><div><h3>{role.name}</h3><strong aria-label={`${role.name} ${role.completed}/${role.total}`} data-role-count>{role.completed}/{role.total}</strong></div><p>{role.roles.join(' · ')}</p><span className="pc-muted">{index === 2 ? '独立平台管理角色' : '目标角色矩阵'} · 关键流程范围限定交付（非角色完成）</span></div>)}</div></section>
           <section className="pc-section"><div className="pc-section-title"><h2>联调清单</h2><button className="pc-link" onClick={() => changeView('联调验收')}>全部验收链 <ArrowRight size={15} /></button></div>{data.chains.map(chain => <button className="pc-chain-summary" key={chain.id} onClick={() => { changeView('联调验收'); window.requestAnimationFrame(() => window.document.getElementById(`chain-${chain.id}`)?.scrollIntoView({ block: 'start' })); }}><span className="pc-code">{chain.id}</span><strong>{chain.title}</strong><Status value={chain.status} chain /><ChevronRight size={16} /></button>)}</section>
           <section className="pc-section pc-doc-summary"><div><h2>项目文档</h2><p className="pc-muted">{data.documents.length} 份 · 原始规划、当前基准、设计、分包与核查记录</p></div><button className="pc-link" onClick={() => changeView('文档库')}>打开文档库 <ArrowRight size={15} /></button></section>
+        </>}
+        {data && view === '宏观规划' && <>
+          <section className="pc-section">
+            <div className="pc-section-title"><div><h2>宏观规划</h2><p className="pc-muted">A—S 十九个工作包 · 联调批次 · 后续主线 · 状态据文档核对（2026-12-23），非实时测试</p></div></div>
+            <div className="pc-bands" aria-label="工作包分组进度">{data.macro.bands.map(band => <div key={band.title} className="pc-band" data-band-status={band.status}>
+              <div className="pc-band-head"><strong>{band.title}</strong><Status value={band.status} /></div>
+              <div className="pc-band-codes">{band.codes.map(code => { const item = data.roadmap.find(r => r.code === code); return <button key={code} data-band-stage={code} title={item?.title ?? code} aria-label={`${code} ${item?.title ?? ''}`} onClick={() => { changeView('开发顺序'); setStageCode(code); }}><span className="pc-band-code">{code}</span><span className={`pc-band-dot pc-band-dot-${item?.status ?? 'pending'}`} /></button>; })}</div>
+              <p>{band.note}</p>
+            </div>)}</div>
+            <p className="pc-muted pc-band-legend"><span className="pc-band-dot pc-band-dot-verified" />门禁已验证　<span className="pc-band-dot pc-band-dot-partial" />已有实现 · 未整包放行　<span className="pc-band-dot pc-band-dot-pending" />待实现 / 待核查；点击字母进入该阶段详情</p>
+          </section>
+          <section className="pc-section">
+            <div className="pc-section-title"><div><h2>联调验收批次</h2><p className="pc-muted">按 U01—U06 backlog §9 · 全部真实页面 + 真实 API/PostgreSQL，不以 mock 折算证据</p></div></div>
+            <ol className="pc-batches" aria-label="联调批次时间线">{data.macro.batches.map(batch => <li key={batch.id} className="pc-batch" data-batch-status={batch.status}>
+              <div className="pc-batch-head"><span className={`pc-batch-state pc-batch-state-${batch.status}`}>{batch.status === 'done' && <Check size={12} />}{batchLabels[batch.status]}</span><strong>{batch.title}</strong>{batch.date && <small>{batch.date}</small>}</div>
+              <ul>{batch.items.map((item, index) => <li key={index}>{item}</li>)}</ul>
+              <p className="pc-muted">{batch.evidence}</p>
+            </li>)}</ol>
+          </section>
+          <section className="pc-section">
+            <div className="pc-section-title"><div><h2>批次之后的主线</h2><p className="pc-muted">角色计数只能经 X-03 完整验收口径上调；当前保持 0/4、0/4、0/1</p></div></div>
+            <div className="pc-lines">{data.macro.lines.map(line => <div key={line.id} className="pc-line" data-line-status={line.status}>
+              <div className="pc-batch-head"><span className={`pc-batch-state pc-batch-state-${line.status === 'blocked' ? 'later' : line.status}`}>{lineLabels[line.status]}</span><strong>{line.title}</strong></div>
+              <p>{line.summary}</p>
+            </div>)}</div>
+            <div className="pc-paused"><h3><CirclePause size={15} /> 按主控决定暂停 / 搁置</h3><ul>{data.macro.paused.map((item, index) => <li key={index}>{item}</li>)}</ul></div>
+            {evidence(data.macro.evidenceDocIds)}
+          </section>
         </>}
         {data && view === '开发顺序' && <section className="pc-section">
           <div className="pc-section-title"><div><h2>开发顺序</h2><p className="pc-muted">A—S · 原始规划工时与前置依赖</p></div><span className="pc-muted">{data.roadmap.length} 个阶段</span></div>

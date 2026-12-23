@@ -91,3 +91,38 @@ test('J-P outcomes retain independent source-bound gates without certifying role
  for(const code of ['N','O','P'])assert.ok(data.roadmap.find(x=>x.code===code).evidenceDocIds.includes(current.id));
  assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[0,4],[0,4],[0,1]]);
 });
+
+test('macro plan exposes stage bands, backlog batches and next-line decisions without inflating counts',async()=>{
+ const data=await d.projectData();
+ // Stage bands partition all 19 roadmap codes exactly once.
+ assert.ok(Array.isArray(data.macro?.bands)&&data.macro.bands.length>=4,'macro bands present');
+ const seen=data.macro.bands.flatMap(b=>b.codes);
+ assert.deepEqual([...seen].sort().join(''),'ABCDEFGHIJKLMNOPQRS','bands cover A-S exactly once');
+ for(const band of data.macro.bands){
+  assert.ok(band.title.trim().length>0);assert.ok(['verified','partial','pending'].includes(band.status));
+  assert.ok(band.codes.every(c=>data.roadmap.some(r=>r.code===c)),`${band.title} codes exist in roadmap`);
+  assert.ok(band.note.trim().length>0);
+  // A band with zero gate-verified stages must not claim implementation progress.
+  const anyVerified=band.codes.some(c=>data.roadmap.find(r=>r.code===c).status==='verified');
+  if(!anyVerified)assert.equal(band.status,'pending',`${band.title} without verified gates stays pending`);
+ }
+ // Backlog batches mirror docs/acceptance/2026-12-22-U01-U06-integration-backlog.md §9.
+ const batches=data.macro.batches;assert.ok(Array.isArray(batches)&&batches.length>=5,'batches present');
+ const byId=Object.fromEntries(batches.map(b=>[b.id,b]));
+ for(const id of ['p0-batch1','p0-decisions','p1-batch2','p1-tail'])assert.equal(byId[id]?.status,'done',`${id} recorded done`);
+ assert.equal(byId['p2-edges']?.status,'next');
+ assert.ok(byId['p2-edges'].items.join(' ').includes('U02-01')&&byId['p2-edges'].items.join(' ').includes('U06-04'),'P2 remaining items listed');
+ assert.ok(byId['p2-edges'].items.every(i=>!/U01-04|U04-05|U02-04|U01-01|U01-02/.test(i)),'finished items not re-listed as P2 remaining');
+ // Next lines: X-03 is the only line that can move role counts; platform authorization stays a user decision.
+ const lines=data.macro.lines;assert.ok(Array.isArray(lines)&&lines.length>=3);
+ const x03=lines.find(l=>l.id==='x03');assert.ok(x03);assert.match(x03.summary,/0\/4|角色/);
+ const x04=lines.find(l=>l.id==='x04');assert.ok(x04);assert.equal(x04.status,'blocked');assert.match(x04.summary,/授权|releaseReady/);
+ const paused=data.macro.paused;assert.ok(paused.some(p=>/RAG|Q/.test(p))&&paused.some(p=>/平台管理员/.test(p)),'paused decisions listed');
+ // Macro must not invent completions: role counts and chain statuses stay authoritative.
+ assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[0,4],[0,4],[0,1]]);
+ assert.deepEqual(data.chains.map(x=>x.status),Array(6).fill('scoped'));
+ // Evidence links resolve to catalogued documents.
+ for(const id of data.macro.evidenceDocIds)assert.ok(data.documents.some(doc=>doc.id===id),`macro evidence ${id} catalogued`);
+ const backlog=data.documents.find(x=>x.path==='docs/acceptance/2026-12-22-U01-U06-integration-backlog.md');
+ assert.ok(backlog&&data.macro.evidenceDocIds.includes(backlog.id),'backlog linked as macro evidence');
+});
