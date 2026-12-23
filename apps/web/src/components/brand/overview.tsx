@@ -83,14 +83,16 @@ function ReferencePhoto({
   asset,
   title,
   priority,
+  live,
 }: {
   asset?: BrandAsset;
   title: string;
   priority: boolean;
+  live: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className={`home-project-photo${asset && !failed ? " has-photo" : ""}`}>
+    <div className={`home-project-photo${asset && !failed ? " has-photo" : ""}`} data-live={live}>
       {asset && !failed ? (
         <>
           <img
@@ -216,7 +218,7 @@ function Overview() {
               <p className="home-today-line">
                 {manager ? "今天有 " : "当前有 "}
                 <a href="#home-pending" className="home-state-pending">
-                  <span className="home-today-num">{data.pending_review_count}</span> 项交付
+                  <span className="home-today-num" data-live={data.pending_review_count > 0}>{data.pending_review_count}</span> 项交付
                 </a>
                 {manager ? " 待你审阅，" : " 等待审阅，"}
                 <a href="#home-projects" className="home-state-running">
@@ -301,6 +303,7 @@ function Overview() {
                             asset={cover}
                             title={project.title}
                             priority={index < 2}
+                            live={project.status === "active"}
                           />
                           <div className="home-project-title">
                             <h3>{project.title}</h3>

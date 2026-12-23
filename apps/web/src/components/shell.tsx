@@ -42,6 +42,7 @@ import { useSession } from "./session";
 import { DevRolesLink } from "./dev-roles-link";
 import { DevRoleTabs } from "./dev-role-tabs";
 import { InboxBell } from "./inbox/bell";
+import { ThemeToggle } from "./theme-toggle";
 import { requestWorkspaceNavigation } from '@/lib/production-navigation';
 import { Feedback, IconAction, LoadError, Loading } from "./ui";
 import "./catalog/catalog.css";
@@ -322,6 +323,7 @@ export function Shell({
             ) : null}
           </div>
           <div className="account-actions">
+            <ThemeToggle />
             {workspace && user && <InboxBell workspaceId={workspace.id} role={workspace.role} userId={user.id} />}
             <Link
               href="/account"

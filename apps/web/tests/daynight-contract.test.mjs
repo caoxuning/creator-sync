@@ -1,0 +1,121 @@
+// Contract for the adopted F day/night system (docs/design-review/昼夜合并系统F.md).
+// Day = tundra palette, night = tidepool palette; default day keeps every existing
+// pixel assertion (plans/accounts white dialogs, brand home status lines) intact.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const read = p => readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8');
+
+test('globals.css defines the night token layer with the tidepool palette', () => {
+  const css = read('src/app/globals.css');
+  const night = css.match(/\[data-theme="night"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.ok(night, 'night token block missing');
+  for (const [token, value] of [
+    ['--paper', '#0C1420'], ['--sheet', '#12202E'], ['--rail', '#0F1B28'],
+    ['--ink', '#DCE8EE'], ['--body', '#A9BCC7'], ['--muted', '#8FA6B2'],
+    ['--line', '#1D3242'], ['--line-strong', '#2A4456'],
+    ['--lime', '#5EEAD4'], ['--lime-ink', '#0C1420'],
+    ['--ok', '#7FBF7A'], ['--warn', '#E3B65C'], ['--danger', '#F2A48C'],
+    ['--night-pending', '#B48CF2'],
+  ]) assert.ok(new RegExp(`${token}:\\s*${value}`, 'i').test(night), `night ${token} must be ${value}`);
+  assert.match(night, /color-scheme:\s*dark/);
+  // Day defaults stay byte-identical: existing e2e pixel assertions depend on them.
+  assert.match(css, /:root\s*\{[\s\S]*?--paper:\s*#FBFBF8/);
+  assert.match(css, /:root\s*\{[\s\S]*?--sheet:\s*#FFFFFF/);
+  assert.match(css, /--background:\s*var\(--sheet\)/);
+});
+
+test('hardcoded shell greys became theme-aware helper tokens with identical day values', () => {
+  const css = read('src/app/globals.css');
+  for (const [token, value] of [
+    ['--nav-ink', '#4C5347'], ['--nav-hover', '#E4E7DA'], ['--rail-caption-ink', '#7A8174'],
+    ['--field-hover', '#9EA592'], ['--switch-line', '#D5D9C9'], ['--badge-ink', '#3B4038'],
+    ['--link-underline', '#B9C46A'], ['--creator-line', '#D3E27C'], ['--creator-ink', '#3B4A12'],
+  ]) assert.match(css, new RegExp(`${token}:\\s*${value}`, 'i'), `${token} day value must be ${value}`);
+  // Shell rules consume the tokens instead of the literals.
+  assert.match(css, /\.nav-link\s*\{[^}]*color:\s*var\(--nav-ink\)/);
+  assert.match(css, /\.nav-link:hover\s*\{[^}]*background:\s*var\(--nav-hover\)/);
+  assert.match(css, /\.workspace-switch select\s*\{[^}]*border:\s*1px solid var\(--switch-line\)/);
+  const night = css.match(/\[data-theme="night"\]\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+  for (const token of ['--nav-ink', '--nav-hover', '--rail-caption-ink', '--field-hover', '--switch-line', '--badge-ink', '--link-underline', '--creator-line', '--creator-ink'])
+    assert.ok(new RegExp(`${token}:`).test(night), `night must override ${token}`);
+});
+
+test('brand.css and home.css stray greys are tokenised, asserted status lines untouched', () => {
+  const brand = read('src/components/brand/brand.css');
+  for (const hex of ['#DDE0D2', '#E4E7DA', '#8C9384', '#DDE0D4'])
+    assert.ok(!brand.includes(hex), `brand.css still hardcodes ${hex}`);
+  const home = read('src/components/brand/home.css');
+  for (const hex of ['#E5E7DC', '#D6DACB', '#E2E5D8'])
+    assert.ok(!home.includes(hex), `home.css still hardcodes ${hex}`);
+  // brand.spec pixel assertions must survive verbatim in day mode.
+  assert.match(home, /--home-warning-line:\s*#d9ac38/i);
+  assert.match(home, /--home-pending-line:\s*#d98c8c/i);
+  const wf = read('src/components/brand-workflow/workflow.css');
+  assert.match(wf, /--bw-warning-line:\s*#d9ac38/i);
+  assert.match(wf, /--bw-pending-line:\s*#d98c8c/i);
+});
+
+test('theme toggle component persists choice, respects system preference, guards SSR', () => {
+  const src = read('src/components/theme-toggle.tsx');
+  assert.match(src, /^"use client"/);
+  for (const hook of [
+    'data-testid="theme-toggle"', 'bcp:theme', 'localStorage',
+    'prefers-color-scheme: dark', 'matchMedia',
+    'aria-label', 'aria-pressed', 'dataset.theme',
+  ]) assert.ok(src.includes(hook), `theme toggle missing: ${hook}`);
+  // Explicit stored choice wins over the system preference.
+  const stored = src.indexOf('getItem');
+  const system = src.indexOf('prefers-color-scheme');
+  assert.ok(stored !== -1 && system !== -1, 'both stored and system lookups required');
+  assert.match(src, /addEventListener\("change"/, 'must follow live system changes when unset');
+  assert.match(src, /removeEventListener\("change"/, 'listener must be cleaned up');
+});
+
+test('root layout applies the stored theme before paint and tolerates hydration', () => {
+  const layout = read('src/app/layout.tsx');
+  assert.match(layout, /suppressHydrationWarning/);
+  assert.match(layout, /dangerouslySetInnerHTML/);
+  assert.match(layout, /bcp:theme/);
+  assert.match(layout, /data-theme/);
+  // The inline script must be defensive: storage can throw in private mode.
+  const script = layout.match(/const themeBoot = `([\s\S]*?)`;/)?.[1] ?? '';
+  assert.ok(script, 'boot script missing');
+  assert.match(script, /try\s*\{/);
+  assert.match(script, /catch/);
+});
+
+test('shell renders the toggle without dropping any navigation hook', () => {
+  const src = read('src/components/shell.tsx');
+  assert.match(src, /import\s*\{\s*ThemeToggle\s*\}\s*from\s*"\.\/theme-toggle"/);
+  assert.match(src, /<ThemeToggle\s*\/>/);
+  for (const hook of ['data-testid="workspace-switch"', 'aria-label="主要导航"', '退出登录', 'bcp:rail-collapsed', '跳至主要内容'])
+    assert.ok(src.includes(hook), `shell hook missing: ${hook}`);
+});
+
+test('breathing motion only marks live things and only exists at night', () => {
+  const overview = read('src/components/brand/overview.tsx');
+  // Pending-review lede number breathes only when there is something pending.
+  assert.match(overview, /data-live=\{data\.pending_review_count > 0\}/);
+  // Running project photos breathe only while the project is active (not archived).
+  assert.match(overview, /live=\{project\.status === "active"\}/);
+  assert.match(overview, /data-live=\{live\}/);
+  const home = read('src/components/brand/home.css');
+  const night = home.match(/\[data-theme="night"\][\s\S]*$/)?.[0] ?? '';
+  assert.ok(night, 'home.css must scope breathing to night');
+  assert.match(night, /\[data-live="true"\]/);
+  assert.match(night, /@keyframes home-breathe/);
+  assert.match(night, /6s/);
+  // Day mode has no ambient loop on these elements.
+  const day = home.slice(0, home.indexOf('[data-theme="night"]'));
+  assert.ok(!day.includes('home-breathe'), 'day must stay ambient-still');
+  // The global reduced-motion kill switch still covers everything.
+  const globals = read('src/app/globals.css');
+  assert.match(globals, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
+test('no scroll-in animation was reintroduced on the workbench', () => {
+  const overview = read('src/components/brand/overview.tsx');
+  assert.ok(!overview.includes('whileInView'), 'workbench must not animate on scroll');
+});

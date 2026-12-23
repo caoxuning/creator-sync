@@ -300,8 +300,8 @@
   position: relative;
   aspect-ratio: 16/10;
   overflow: hidden;
-  background: #E5E7DC;
-  border: 1px solid #D6DACB;
+  background: var(--photo-mat);
+  border: 1px solid var(--photo-edge);
   border-radius: 5px;
   padding: 6px;
 }
@@ -424,10 +424,10 @@
   border: 0;
   border-radius: 99px;
   overflow: hidden;
-  background: #E2E5D8;
+  background: var(--photo-empty);
 }
 .home-project-progress progress::-webkit-progress-bar {
-  background: #E2E5D8;
+  background: var(--photo-empty);
   border-radius: 99px;
 }
 .home-project-progress progress::-webkit-progress-value {
@@ -778,4 +778,34 @@
   .home-project:hover .home-project-photo img {
     transform: none;
   }
+}
+
+/* ─── 夜间呼吸（F「苔原与潮池」）：只有活着的东西才呼吸。
+   待审阅计数 > 0 时数字泛青辉光；进行中（active）项目封面有一线夜光藻水线。
+   6s 周期（夜里比白天快，见设计文档）；白天没有任何环境循环。
+   prefers-reduced-motion 由 globals.css 的全局开关压停。 ─── */
+[data-theme="night"] .home-today-num[data-live="true"] {
+  color: var(--lime);
+  animation: home-breathe 6s ease-in-out infinite;
+}
+@keyframes home-breathe {
+  0%, 100% { text-shadow: 0 0 6px #5EEAD430; opacity: .85; }
+  50% { text-shadow: 0 0 22px #5EEAD4B0; opacity: 1; }
+}
+/* 水光用 box-shadow 内描边呼吸，不占伪元素；两枚裁切角 ::before/::after 昼夜保持一致。 */
+[data-theme="night"] .home-project-photo[data-live="true"] {
+  animation: home-shoreline 6s ease-in-out infinite;
+}
+@keyframes home-shoreline {
+  0%, 100% { box-shadow: 0 0 0 0 #5EEAD400; }
+  50% { box-shadow: 0 0 18px 1px #5EEAD42E, inset 0 -2px 0 0 #5EEAD466; }
+}
+/* 夜间：首页三条状态线保持白天断言色之外的工作台可读性——徽标/表面换夜间洗色，
+   线色本身（#d9ac38/#d98c8c）不动（brand.spec 像素断言）。 */
+[data-theme="night"] .brand-home,
+[data-theme="night"] .home-deadline-dialog {
+  --home-warning-ink: #E3B65C;
+  --home-warning-surface: #33270F;
+  --home-pending-ink: #F2A48C;
+  --home-pending-surface: #3A211B;
 }

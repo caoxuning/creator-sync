@@ -1,0 +1,85 @@
+"use client";
+
+// 昼夜天体开关（F「苔原与潮池」，docs/design-review/昼夜合并系统F.md）。
+// 显式选择存 localStorage（bcp:theme）；未选择时跟随系统 prefers-color-scheme。
+// 首帧主题由 layout.tsx 的内联脚本在绘制前写入 data-theme，本组件只负责交互与同步。
+import { useEffect, useState } from "react";
+
+type Theme = "day" | "night";
+
+function storedTheme(): Theme | null {
+  try {
+    const value = localStorage.getItem("bcp:theme");
+    return value === "day" || value === "night" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function systemTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+}
+
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+}
+
+export function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>("day");
+  useEffect(() => {
+    const initial = storedTheme() ?? systemTheme();
+    setTheme(initial);
+    applyTheme(initial);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => {
+      // 用户未显式选择时才跟随系统实时变化。
+      if (storedTheme()) return;
+      const next = systemTheme();
+      setTheme(next);
+      applyTheme(next);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+  function flip() {
+    const next: Theme = theme === "day" ? "night" : "day";
+    setTheme(next);
+    applyTheme(next);
+    try {
+      localStorage.setItem("bcp:theme", next);
+    } catch {}
+  }
+  const night = theme === "night";
+  return (
+    <button
+      type="button"
+      className="icon-button theme-toggle"
+      data-testid="theme-toggle"
+      aria-label={night ? "切换到日间模式" : "切换到夜间模式"}
+      title={night ? "切换到日间模式" : "切换到夜间模式"}
+      aria-pressed={night}
+      onClick={flip}
+    >
+      <svg viewBox="0 0 30 30" width={19} height={19} aria-hidden="true">
+        <g className="theme-sun">
+          <circle cx="15" cy="15" r="6" fill="currentColor" />
+          <g stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <line x1="15" y1="2.5" x2="15" y2="6" />
+            <line x1="15" y1="24" x2="15" y2="27.5" />
+            <line x1="2.5" y1="15" x2="6" y2="15" />
+            <line x1="24" y1="15" x2="27.5" y2="15" />
+            <line x1="6.2" y1="6.2" x2="8.6" y2="8.6" />
+            <line x1="21.4" y1="21.4" x2="23.8" y2="23.8" />
+            <line x1="6.2" y1="23.8" x2="8.6" y2="21.4" />
+            <line x1="21.4" y1="8.6" x2="23.8" y2="6.2" />
+          </g>
+        </g>
+        <path
+          className="theme-moon"
+          d="M20.5 18.8 A 8.5 8.5 0 1 1 13.2 5.4 A 7 7 0 0 0 20.5 18.8 Z"
+          fill="currentColor"
+        />
+      </svg>
+    </button>
+  );
+}

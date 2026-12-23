@@ -46,7 +46,7 @@
   padding: 11px 12px;
   gap: 10px;
   align-items: center;
-  border: 1px solid #DDE0D2;
+  border: 1px solid var(--frame-line);
   border-radius: 8px;
   background: var(--paper);
 }
@@ -77,7 +77,7 @@
   font-weight: 650;
 }
 .brand-frame .nav-link:hover {
-  background: #E4E7DA;
+  background: var(--nav-hover);
 }
 .brand-frame .nav-link.active:hover {
   background: var(--lime);
@@ -122,7 +122,7 @@
   font-weight: 600;
 }
 .brand-breadcrumb svg {
-  color: #8C9384;
+  color: var(--frame-caption);
 }
 .brand-frame .account-actions {
   margin-left: auto;
@@ -171,7 +171,7 @@
   margin-bottom: auto;
 }
 .brand-frame .sidebar-bottom {
-  border-top: 1px solid #DDE0D4;
+  border-top: 1px solid var(--frame-line-soft);
   padding-top: 10px;
   margin-top: 16px;
 }
