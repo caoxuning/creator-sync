@@ -1472,3 +1472,13 @@ J/K/L/M/N/O两宽代表性截图由执行者实际查看；父级另查看M台�
 - 插桩复现（`.runtime/redesign-2026-12-22/tmp/escape-detail3.mjs`，无等待连续操作）：修复前 Esc 后 `?plan=` 清空、抽屉关闭、按钮消失；修复后 Esc 只关确认弹窗，`?plan=` 保留、抽屉 data-state=open、「启用计划」按钮仍在。
 - 隔离栈重跑 plans.spec 全文件 12/12 通过（含原4个45s超时用例）；typecheck 通过；web 单元 415项 401通过/0失败/14跳过；`npm run build` exit 0（traces 59，私有/开发文档违规0）。相关弹窗密集 spec（catalog/brand/detail-page-ui/design-lab）回归 87/87 通过（1.7m，日志 e2e-escape-related.log），无回归。
 - docs/功能说明.md §10.4 与 §8 变更表已同步该修复；未提交、未推送。
+
+### 2026-12-23 追加：模块视觉统一收尾（用户批准）
+
+11 个模块 CSS（inbox / messaging / accepted-library / complaints / reporting / platform-accounts / public-governance / platform-operations / project-execution / brand-workflow / plans）的局部色板改为指向全局样片台令牌的别名；退役旧绿 #216443/#236445/#28664b/#395e4c/#326344/#405b49/#375542 与旧墨灰硬编码全部清除，白底改 var(--sheet)，状态色统一 --ok/--warn/--danger 及 wash。platform-operations 原引用未定义的 --text/--accent/--border/--surface（一直靠过期 fallback），现在在 .po 上显式定义并指回全局。execution.css 的过期 --cat-* fallback 移除（catalog 作用域已提供）。保留：home/workflow 的 #d9ac38/#d98c8c 状态线（brand.spec 断言）、plans 日历三类内容色相（类别编码）、design-lab 试样与 dev 选择器自有外观。仅颜色观感变化，无行为/权限/文案改动。
+
+- 回归先行：契约测试第8项（退役色清单 + 别名断言 + po 令牌定义 + wash 断言 + workflow 状态线保留），实现前红，实现后 8/8 通过。
+- typecheck 通过；web 单元 416项 402通过/0失败/14跳过；`npm run build` exit 0（traces 59，私有/开发文档违规0）。
+- 隔离栈 e2e：覆盖全部11个改动模块的21个 spec（inbox/messaging/library×4/complaints×2/reporting×3/platform-accounts×2/public-governance×2/platform-operations/plans/brand/brand-closure/u06）**299/299 通过**（4.1m，日志 e2e-unify.log），零失败零跳过。
+- 截图：通知/会话/成果/统计四页 1440/390 人工查看为统一样片台观感，横向溢出全0（screenshots/unify-*.png）。平台三页由对应 spec 的像素/溢出断言覆盖，未单独截图。
+- docs/功能说明.md §14 与 §8 变更表、docs/前端组件与设计资源记录.md §17 已同步。未提交、未推送；角色计数不变。

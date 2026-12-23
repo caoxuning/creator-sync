@@ -1,12 +1,12 @@
-.complaints,.complaints-report { --cp-line:#dce2de; --cp-muted:#626b66; --cp-ink:#252a28; --cp-green:#236445; color:var(--cp-ink); font-size:14px; letter-spacing:0; overflow-wrap:anywhere; }
-.complaints { background:#fff; max-width:1400px; margin:auto; padding:32px; min-height:100vh; }
+.complaints,.complaints-report { --cp-line:var(--line); --cp-muted:var(--muted); --cp-ink:var(--ink); --cp-green:var(--ink); color:var(--cp-ink); font-size:14px; letter-spacing:0; overflow-wrap:anywhere; }
+.complaints { background:var(--sheet); max-width:1400px; margin:auto; padding:32px; min-height:100vh; }
 .complaints *,.complaints-report * { box-sizing:border-box; min-width:0; letter-spacing:0; }
 .complaints h1 {font-size:28px;margin:0;} .complaints h2 {font-size:20px;margin:0;} .complaints h3 {font-size:17px;margin:0 0 16px;} .complaints h4 {font-size:16px;}
 .complaints-heading,.complaints-heading nav,.complaints-toolbar,.complaints-actions,.complaints-pager {display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
 .complaints-heading {justify-content:space-between;gap:20px;} .complaints>header {padding-bottom:24px;border-bottom:1px solid var(--cp-line);}
 .complaints-heading nav {gap:12px 20px;} .complaints a,.complaints-report a {color:var(--cp-green);}
 .complaints-heading nav a,.complaints-heading nav span,.complaints-report-link {display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;} .complaints-heading [aria-current] {font-weight:600;color:var(--cp-green);}
-.complaints-toolbar {padding:20px 0;} .complaints select,.complaints-report select {border:1px solid var(--cp-line);background:#fff;padding:8px;border-radius:6px;min-height:44px;font:inherit;max-width:100%;}
+.complaints-toolbar {padding:20px 0;} .complaints select,.complaints-report select {border:1px solid var(--cp-line);background:var(--sheet);padding:8px;border-radius:6px;min-height:44px;font:inherit;max-width:100%;}
 .complaints textarea,.complaints-report textarea {display:block;width:100%;max-width:100%;border:1px solid var(--cp-line);padding:12px;border-radius:6px;min-height:112px;resize:vertical;font:inherit;}
 .complaints-handling label,.complaints-report label {display:block;margin:16px 0 8px;font-weight:500;}
 .complaints :focus-visible,.complaints-report :focus-visible {outline:2px solid var(--cp-green);outline-offset:3px;}
@@ -15,7 +15,7 @@
 .complaints-link {display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:var(--cp-green);font:inherit;text-align:left;}
 .complaints-list {border-top:1px solid var(--cp-line);} .complaints-row {display:grid;grid-template-columns:minmax(0,1fr) 100px 90px;gap:20px;padding:20px 0;border-bottom:1px solid var(--cp-line);align-items:start;}
 .complaints-row p {margin:8px 0;} .complaints-row time {color:var(--cp-muted);font-size:12px;} .complaints-muted,.complaints-meta dt {color:var(--cp-muted);}
-.complaints-status {padding:4px 8px;border-radius:4px;background:#f2f4f3;width:fit-content;} .complaints-status.reviewing {color:#825917;background:#fff5dd;} .complaints-status.resolved {color:var(--cp-green);background:#edf5ef;} .complaints-status.rejected {color:#963d3d;background:#fcf0f0;}
+.complaints-status {padding:4px 8px;border-radius:4px;background:var(--rail);width:fit-content;} .complaints-status.reviewing {color:var(--warn);background:var(--warn-wash);} .complaints-status.resolved {color:var(--cp-green);background:var(--ok-wash);} .complaints-status.rejected {color:var(--danger);background:var(--danger-wash);}
 .complaints-pager {justify-content:flex-end;padding:12px 0;color:var(--cp-muted);font-variant-numeric:tabular-nums;} .complaints-detail {margin-top:24px;padding-top:24px;border-top:2px solid var(--cp-ink);}
 .complaints-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:24px 0;} .complaints-meta dt {font-size:12px;margin-bottom:6px;} .complaints-meta dd {margin:0;overflow-wrap:anywhere;}
 .complaints-text {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;} .complaints-snapshot,.complaints-handling,.complaints-history {border-top:1px solid var(--cp-line);padding:24px 0;}

@@ -1,13 +1,13 @@
 .bw-page {
-  --bw-warning-ink: #805400;
+  --bw-warning-ink: var(--warn);
   --bw-warning-line: #d9ac38;
-  --bw-warning-surface: #fff9e7;
-  --bw-pending-ink: #a12d2d;
+  --bw-warning-surface: var(--warn-wash);
+  --bw-pending-ink: var(--danger);
   --bw-pending-line: #d98c8c;
-  --bw-pending-surface: #fff4f3;
-  --bw-complete-ink: #326344;
-  --bw-complete-line: #acc8b1;
-  --bw-complete-surface: #edf5ef;
+  --bw-pending-surface: var(--danger-wash);
+  --bw-complete-ink: var(--ok);
+  --bw-complete-line: var(--line-strong);
+  --bw-complete-surface: var(--ok-wash);
   min-width: 0;
   max-width: 100%;
   letter-spacing: 0;

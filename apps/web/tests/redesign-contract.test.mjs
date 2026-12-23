@@ -86,3 +86,51 @@ test('CatalogDialog stops Escape reaching lower dismissable layers', () => {
   // The busy-block behaviour stays: Escape while busy neither closes nor propagates.
   assert.match(dialog, /onEscapeKeyDown=\{\(e\) => \{\s*if \(busy\) e\.preventDefault\(\);/, 'busy escape guard missing');
 });
+
+// 2026-12-23 visual unification: module-local palettes must alias the global
+// proofing-table tokens instead of redefining the retired green/grey identity.
+// The design trial (trial.css) and dev-only selectors keep their own look.
+test('module CSS palettes alias global tokens, no retired hardcoded greens', () => {
+  const modules = [
+    'src/components/inbox/inbox.css',
+    'src/components/messaging/messaging.css',
+    'src/components/accepted-library/library.css',
+    'src/components/complaints/complaints.css',
+    'src/components/reporting/reporting.css',
+    'src/components/platform-accounts/platform-accounts.css',
+    'src/components/public-governance/public-governance.css',
+    'src/components/platform-operations/platform-operations.css',
+    'src/components/project-execution/execution.css',
+    'src/components/brand-workflow/workflow.css',
+    'src/components/plans/plans.css',
+  ];
+  const retired = ['#216443', '#236445', '#28664b', '#395e4c', '#326344', '#405b49', '#375542', '#242b27', '#202624', '#252a28', '#252927', '#22251f', '#24251f'];
+  for (const path of modules) {
+    const css = read(path);
+    for (const hex of retired)
+      assert.ok(!css.toLowerCase().includes(hex), `${path} still hardcodes retired ${hex}`);
+  }
+  // Local alias blocks must point back at the shared palette.
+  for (const [path, pairs] of [
+    ['src/components/inbox/inbox.css', [['--inbox-ink', 'var(--ink)'], ['--inbox-accent', 'var(--ink)'], ['--inbox-line', 'var(--line)']]],
+    ['src/components/messaging/messaging.css', [['--msg-ink', 'var(--ink)'], ['--msg-accent', 'var(--ink)'], ['--msg-line', 'var(--line)']]],
+    ['src/components/accepted-library/library.css', [['--LibraryInk', 'var(--ink)'], ['--LibraryAccent', 'var(--ink)'], ['--LibraryLine', 'var(--line)']]],
+    ['src/components/complaints/complaints.css', [['--cp-green', 'var(--ink)'], ['--cp-ink', 'var(--ink)']]],
+    ['src/components/reporting/reporting.css', [['--report-green', 'var(--ink)'], ['--report-ink', 'var(--ink)']]],
+    ['src/components/platform-accounts/platform-accounts.css', [['--pa-green', 'var(--ok)'], ['--pa-ink', 'var(--ink)']]],
+    ['src/components/public-governance/public-governance.css', [['--pg-green', 'var(--ok)'], ['--pg-ink', 'var(--ink)']]],
+    ['src/components/brand-workflow/workflow.css', [['--bw-complete-ink', 'var(--ok)']]],
+  ]) {
+    const css = read(path);
+    for (const [token, value] of pairs)
+      assert.ok(css.includes(`${token}:${value}`) || css.includes(`${token}: ${value}`), `${path}: ${token} must alias ${value}`);
+  }
+  // Semantic status washes come from the shared ok/warn/danger washes.
+  const po = read('src/components/platform-operations/platform-operations.css');
+  assert.match(po, /\.po\{[^}]*--text:\s*var\(--ink\)/, 'po must define its tokens from the global palette');
+  assert.ok(po.includes('var(--ok-wash)') && po.includes('var(--warn-wash)'), 'po status washes must use shared tokens');
+  // The three home status colours stay exactly as brand.spec asserts (guarded above too).
+  const wf = read('src/components/brand-workflow/workflow.css');
+  assert.match(wf, /--bw-warning-line:\s*#d9ac38/i);
+  assert.match(wf, /--bw-pending-line:\s*#d98c8c/i);
+});

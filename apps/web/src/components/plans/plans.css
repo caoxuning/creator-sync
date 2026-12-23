@@ -307,8 +307,8 @@
   gap: 6px;
 }
 .plan-calendar-event {
-  --plan-event-bg: #edf2ed;
-  --plan-event-ink: #405b49;
+  --plan-event-bg: var(--ok-wash);
+  --plan-event-ink: var(--ok);
   width: 100%;
   border: 1px solid transparent;
   border-left: 2px solid var(--plan-event-ink);
