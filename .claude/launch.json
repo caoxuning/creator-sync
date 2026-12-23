@@ -4,6 +4,10 @@
     {
       "name": "web-dev",
       "url": "http://localhost:3000"
+    },
+    {
+      "name": "motion-lab-preview",
+      "url": "http://127.0.0.1:8791"
     }
   ]
 }
