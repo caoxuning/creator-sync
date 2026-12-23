@@ -101,18 +101,52 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
   return (
     <div className="auth-split">
       <div className="auth-poster">
+        {/* 活的场景层（F「苔原与潮池」）：白天雾漫山脊，夜里浮游发光；纯装饰，不进读屏。 */}
+        <div className="auth-scene" aria-hidden="true">
+          <div className="auth-fog a" />
+          <div className="auth-fog b" />
+          <div className="auth-fog c" />
+          <div className="auth-plankton">
+            <i style={{ left: "12%", top: "64%", width: 4, height: 4 }} />
+            <i style={{ left: "22%", top: "78%", width: 3, height: 3, animationDelay: "1.2s" }} />
+            <i style={{ left: "31%", top: "58%", width: 5, height: 5, animationDelay: "2.6s" }} />
+            <i style={{ left: "44%", top: "84%", width: 3, height: 3, animationDelay: ".8s" }} />
+            <i style={{ left: "56%", top: "70%", width: 4, height: 4, animationDelay: "3.4s" }} />
+            <i style={{ left: "66%", top: "88%", width: 3, height: 3, animationDelay: "1.9s" }} />
+            <i style={{ left: "74%", top: "62%", width: 5, height: 5, animationDelay: "4.2s" }} />
+            <i style={{ left: "85%", top: "76%", width: 3, height: 3, animationDelay: "2.1s" }} />
+            <i style={{ left: "93%", top: "66%", width: 4, height: 4, animationDelay: "5s" }} />
+            <i style={{ left: "8%", top: "88%", width: 3, height: 3, animationDelay: "3.8s" }} />
+          </div>
+          <div className="auth-pool-light" />
+          <div className="auth-ridge">
+            <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+              <path className="r1" d="M0 210 L180 150 L340 200 L520 120 L700 190 L880 140 L1060 205 L1240 155 L1440 200 L1440 320 L0 320 Z" />
+              <path className="r2" d="M0 260 L220 205 L420 250 L640 185 L860 245 L1080 200 L1300 250 L1440 220 L1440 320 L0 320 Z" />
+              <path className="r3" d="M0 300 L260 255 L500 292 L760 240 L1020 290 L1260 258 L1440 288 L1440 320 L0 320 Z" />
+            </svg>
+          </div>
+        </div>
         <Link href="/workspaces" className="brand auth-brand">
           <Layers2 size={25} aria-hidden="true" />
           <span>品牌内容工作台</span>
         </Link>
         <div className="auth-poster-mid">
-          <h1>
-            把品牌的想法，
+          <h1 className="words-day">
+            内容在雾里
             <br />
-            交到对的人手里。
+            慢慢长出来
           </h1>
-          <p className="auth-lede">
-            从需求简报、内容计划到创作交付与验收，品牌与创作者在同一张工作台上推进每一步。
+          <h1 className="words-night">
+            夜里退潮
+            <br />
+            光留在池子里
+          </h1>
+          <p className="auth-lede words-day">
+            品牌与创作者的内容协作平台——从需求简报、内容计划到创作交付与验收，在同一张工作台上推进每一步。
+          </p>
+          <p className="auth-lede words-night">
+            同一个平台的夜里，作品在发光。点右上角月亮回到白天；需求、计划、交付与验收，昼夜都在同一张工作台上。
           </p>
           <div className="auth-steps" aria-label="协作流程">
             <div className="auth-step">

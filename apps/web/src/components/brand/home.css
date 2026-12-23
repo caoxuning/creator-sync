@@ -780,10 +780,18 @@
   }
 }
 
-/* ─── 夜间呼吸（F「苔原与潮池」）：只有活着的东西才呼吸。
-   待审阅计数 > 0 时数字泛青辉光；进行中（active）项目封面有一线夜光藻水线。
-   6s 周期（夜里比白天快，见设计文档）；白天没有任何环境循环。
+/* ─── 呼吸（F「苔原与潮池」）：只有活着的东西才呼吸，物理量随主题切换。
+   白天＝生长：进行中项目封面照片饱和度呼吸 8s（从灰寂到丰润）；
+   夜里＝发光：待审阅计数 > 0 时数字泛青辉光 6s；进行中封面一线夜光藻水线 6s。
+   夜比昼快 2s（水母收缩比植物生长快）。静止元素一律不动。
    prefers-reduced-motion 由 globals.css 的全局开关压停。 ─── */
+[data-theme="day"] .home-project-photo[data-live="true"] img {
+  animation: home-grow 8s ease-in-out infinite;
+}
+@keyframes home-grow {
+  0%, 100% { filter: saturate(.55) brightness(.96); }
+  50% { filter: saturate(1.08) brightness(1.03); }
+}
 [data-theme="night"] .home-today-num[data-live="true"] {
   color: var(--lime);
   animation: home-breathe 6s ease-in-out infinite;

@@ -314,7 +314,41 @@ textarea { resize: vertical; min-height: 100px; }
 
 /* 登录/注册：左陈述右表单（54/46），窄屏收单列。 */
 .auth-split { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); min-height: 100dvh; background: var(--sheet); }
-.auth-poster { background: var(--paper); padding: 34px 48px 28px; display: flex; flex-direction: column; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; }
+.auth-poster { background: var(--paper); padding: 34px 48px 28px; display: flex; flex-direction: column; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; position: relative; transition: background-color .5s ease; }
+/* ── 登录页活场景（F 试样 valley 层移植）：纯装饰 aria-hidden；
+   白天雾漫（drift），夜里浮游明灭（blink 6s）＋池光（lumen 6s）；
+   山脊三层剪影随昼夜换色；reduced-motion 由全局开关压停。 ── */
+.auth-scene { position: absolute; inset: 0; pointer-events: none; }
+.auth-poster > .brand, .auth-poster-mid, .auth-poster > div:last-child { position: relative; z-index: 2; }
+.auth-fog { position: absolute; border-radius: 50%; filter: blur(38px); opacity: 0; transition: opacity .9s ease; }
+.auth-fog.a { width: 70%; height: 26%; left: -12%; bottom: 24%; background: #FFFFFFAA; }
+.auth-fog.b { width: 56%; height: 20%; right: -10%; bottom: 34%; background: #EFF2ECCC; }
+.auth-fog.c { width: 46%; height: 16%; left: 24%; bottom: 14%; background: #E8EDCB99; }
+[data-theme="day"] .auth-fog { opacity: 1; }
+[data-theme="day"] .auth-fog.a { animation: scene-drift 26s ease-in-out infinite alternate; }
+[data-theme="day"] .auth-fog.b { animation: scene-drift 34s ease-in-out infinite alternate-reverse; }
+[data-theme="day"] .auth-fog.c { animation: scene-drift 21s ease-in-out infinite alternate; }
+@keyframes scene-drift { from { transform: translateX(-4%); } to { transform: translateX(5%) translateY(-6%); } }
+.auth-plankton i { position: absolute; border-radius: 50%; background: #5EEAD4; filter: blur(1px); opacity: 0; }
+[data-theme="night"] .auth-plankton i { animation: scene-blink 6s ease-in-out infinite; }
+@keyframes scene-blink { 0%, 100% { opacity: 0; transform: translateY(0); } 50% { opacity: .75; transform: translateY(-14px); } }
+.auth-pool-light { position: absolute; width: 64vmin; height: 34vmin; left: 50%; bottom: 6%; translate: -50%; border-radius: 50%; background: radial-gradient(ellipse at center, #5EEAD42E 0%, #5EEAD40F 46%, transparent 72%); filter: blur(10px); opacity: 0; transition: opacity .9s ease; }
+[data-theme="night"] .auth-pool-light { opacity: 1; animation: scene-lumen 6s ease-in-out infinite; }
+@keyframes scene-lumen { 0%, 100% { opacity: .45; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.05); } }
+.auth-ridge { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; }
+.auth-ridge svg { width: 100%; height: 100%; display: block; }
+.auth-ridge path { transition: fill .9s ease; }
+.auth-ridge .r1 { fill: #4A5D4326; }
+.auth-ridge .r2 { fill: #4A5D4340; }
+.auth-ridge .r3 { fill: #2E3D2A59; }
+[data-theme="night"] .auth-ridge .r1 { fill: #12202E66; }
+[data-theme="night"] .auth-ridge .r2 { fill: #12202E99; }
+[data-theme="night"] .auth-ridge .r3 { fill: #0A1018E6; }
+/* 昼夜文案整套更换（试样 words 机制）：两套都在 DOM，display 切换。 */
+.words-night { display: none; }
+[data-theme="night"] .words-day { display: none; }
+[data-theme="night"] .words-night { display: block; }
+[data-theme="night"] .auth-poster-mid h1 { text-shadow: 0 0 34px #5EEAD44D; }
 .auth-poster > .brand { padding: 2px 0 0; font-size: 21px; }
 .auth-poster > .brand > svg { width: 28px; height: 28px; }
 .auth-poster-mid { margin: auto 0; padding: 44px 0 34px; max-width: 660px; }

@@ -125,9 +125,9 @@ test('breathing motion only marks live things and only exists at night', () => {
   assert.match(night, /\[data-live="true"\]/);
   assert.match(night, /@keyframes home-breathe/);
   assert.match(night, /6s/);
-  // Day mode has no ambient loop on these elements.
+  // Day mode never runs the night glow loop; day growth (home-grow) is asserted separately below.
   const day = home.slice(0, home.indexOf('[data-theme="night"]'));
-  assert.ok(!day.includes('home-breathe'), 'day must stay ambient-still');
+  assert.ok(!day.includes('home-breathe'), 'night glow must not leak into day');
   // The global reduced-motion kill switch still covers everything.
   const globals = read('src/app/globals.css');
   assert.match(globals, /@media \(prefers-reduced-motion: reduce\)/);
@@ -180,4 +180,46 @@ test('dev credential prefill is server-guarded, development-only, and never trac
   assert.match(form, /const seed = register \? null : prefill/);
   assert.match(form, /defaultValue=\{seed\?\.email\}/);
   assert.match(form, /defaultValue=\{seed\?\.password\}/);
+});
+
+test('login poster is a living tundra/tidepool scene: ridge, fog by day, plankton by night, words switch', () => {
+  const src = read('src/components/auth-form.tsx');
+  // Scene layers live inside the poster, aria-hidden, never inside the form.
+  assert.match(src, /auth-scene/);
+  assert.match(src, /auth-ridge/);
+  assert.match(src, /auth-fog/);
+  assert.match(src, /auth-plankton/);
+  assert.match(src, /auth-pool-light/);
+  // Day/night copy pairs from sample F.
+  assert.ok(src.includes('内容在雾里'), 'day hero words missing');
+  assert.ok(src.includes('夜里退潮'), 'night hero words missing');
+  assert.match(src, /words-day/);
+  assert.match(src, /words-night/);
+  const css = read('src/app/globals.css');
+  // Ambient loops are theme-scoped: fog drifts only by day, plankton/pool only at night.
+  assert.match(css, /\[data-theme="day"\] \.auth-fog/);
+  assert.match(css, /\[data-theme="night"\] \.auth-plankton i/);
+  assert.match(css, /\[data-theme="night"\] \.auth-pool-light/);
+  assert.match(css, /@keyframes scene-drift/);
+  assert.match(css, /@keyframes scene-blink/);
+  assert.match(css, /@keyframes scene-lumen/);
+  // Ridge silhouettes recolour with the theme (tundra moss ↔ reef dark).
+  assert.match(css, /\.auth-ridge \.r1/);
+  assert.match(css, /\[data-theme="night"\] \.auth-ridge \.r1/);
+  // Words switch is display-based, both present in DOM.
+  assert.match(css, /\.words-night \{ display: none; \}/);
+  assert.match(css, /\[data-theme="night"\] \.words-day \{ display: none; \}/);
+});
+
+test('day breathing returns: live pending photos breathe saturation 8s, night keeps glow 6s', () => {
+  const home = read('src/components/brand/home.css');
+  // Day saturation breathing on live photos only (sample F: growth = saturation, 8s).
+  assert.match(home, /\[data-theme="day"\] \.home-project-photo\[data-live="true"\] img/);
+  assert.match(home, /@keyframes home-grow/);
+  const grow = home.match(/@keyframes home-grow\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.match(grow, /saturate/);
+  assert.match(home, /\[data-theme="day"\] \.home-project-photo\[data-live="true"\] img\s*\{[^}]*8s/);
+  // Night glow rules still intact.
+  assert.match(home, /\[data-theme="night"\] \.home-project-photo\[data-live="true"\]/);
+  // The no-ambient-day assertion only guards the lede number, not live photos.
 });
