@@ -1545,3 +1545,15 @@ J/K/L/M/N/O两宽代表性截图由执行者实际查看；父级另查看M台�
 - **合并回归**：u03-real-chain（1）+ u03-unavailability-pages（1）+ u04-detail-page-revision（1）+ u05-full-chain（1）+ u05-change-finance（1）+ u05-roles-pages（1）+ u06-creator-download（1）+ u06-library-actions（2）+ u06-accepted-library（1）+ role-conversion-matrix（3）+ role-chain-permissions（5）+ role-workspace-lifecycle（4）+ integration-role-transitions（4）+ u02-role-permissions（2）共 **28/28 通过（3.8m，p1-batch2-regression2.log；首轮 p1-batch2-regression.log 27/28，唯一失败为 U05 财务确认竞态，测试侧修复后全绿）**；`apps/web` `tsc --noEmit` 与新增/扩展 spec `tsc --noEmit --strict` 均通过。运行于隔离栈 :9001/:9002（库 brand_content_e2e_20261223），用户 :3000/:8000 与主库 `bcp` 未动。
 - **唯一产品代码改动**：`apps/web/src/lib/api.ts` codeMessages 增加 `termination_active_bookings` 中文文案（1 行）。此前该错误码落到 409 通用兜底「当前状态已变化或记录已存在，请刷新后重试。」，用户看不出须先取消预约；阻塞规则与后端不变。其余调试修的均为测试自身问题：page 级 route 必须 fallback 而非 continue（continue 跳过夹具 context 路由打到共享栈导致 401 登录跳转）、挂起中不得 unroute（会自动 continue 在途请求），改相位标志模式；Next.js 路由播报器使裸 getByRole('alert') 严格模式冲突需 filter；品牌单条 GET 不存在需读列表；brand_task_id 首次正式提交才创建（提交前看板如实为空）；归档品牌只锁写路径（creator_production_common.get 仅 write=True 时 active_brand），读路径与重载仍可用，原「归档后整页加载失败」设想不符合真实设计，已改为验证真实写失败+草稿保留+恢复后可保存；成员行所有者徽标与操作列文案重复需按 .actions-cell 定位；X-02 对已是 viewer 的成员再次改 viewer 会因保存钮禁用挂起，删除冗余写；合并回归首轮 U05 财务段偶发失败（确认弹窗关闭与结算提交落地存在一拍竞态，读台账早于提交），已为全部财务确认动作补 waitForResponse 后复跑。**除上述文案补充外未发现产品行为缺陷**。
 - 口径：本批补齐 backlog U04-03、U05-01/02/03/04/05、U06-02/03、U03-02/03/05、X-02 的真实同链页面证据。未覆盖边界如实保留——U03 真实「刷新失败→重试」分支需合作不再 confirmed（终止/归档链已有只读证据；creator-production.spec.ts 的 503 为路由注入，不计真实 API）；U06 无记录导出功能（受控 ZIP 为唯一导出面）；X-02 未覆盖平台管理员参与的转换（平台授权仍按用户决策暂不开通）；各链专属权限失效已由 P0 批 X-01 覆盖，本批未重复。**品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）不变**。未提交、未推送；本轮结束时隔离栈按 pid 停止（web 9445、api 9446），库保留。
+
+### 2026-12-23 追加：P0/P2 范围决策登记（U04-01 / U04-02 / U01-04，主控选项确认）
+
+- 主控通过选项确认三项决策，记录于 `docs/acceptance/2026-12-23-P0-decisions-U04-U01.md`：**U04-01 选 A**（来源冻结确认为产品边界，不立项双边来源修订，零代码，关闭口径用组合证据）；**U04-02 独立专项＋补全生命周期**（视频不并入 U04 主链，U04-05 转为明确排期的 P1 测试项，尚未执行）；**U01-04 记为品牌内部提案能力**（不进公开链，零代码）。
+- 本次仅登记决策与同步文档口径（backlog 三行与批次说明、功能说明 21.4/57/11 节与变更行）；未改任何产品代码或测试，未运行测试。**品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）不变**；U04-05 生命周期补证完成前，不得把 formal-video 独立通过写成 S10 全生命周期通过。
+
+### 2026-12-23 追加：P1 第二批＋范围决策独立复核（用户要求验证）
+
+- 复核范围：已提交 5042d12（P1 第二批 5 个测试文件＋api.ts 文案）与未提交的三项范围决策文档。重启隔离栈（web pid 27141 :9001，`BCP_ISOLATED_PREVIEW=1` 独立 distDir；api pid 26839 :9002，AUTH_LOGIN_LIMIT/AUTH_REGISTER_LIMIT=1000，库 brand_content_e2e_20261223），用户 :3000/:8000 与主库 `bcp` 未动。
+- 结果：`apps/web` `tsc --noEmit` 通过；5 个新增/扩展 spec `tsc --noEmit --strict` 通过；14 个 spec 文件合并回归**再次 28/28 通过（3.8m，p1-verify-rerun.log）**，与提交时结果一致，无偶发失败。
+- 文档引用逐条核对：决策记录引用的 `u04:95-99`（409 bilateral_change_required）、`brand.spec.ts:527`、`test_brand_internal.py:118`、`test_cooperation_changes.py:64-100`（断言 current_source_snapshot 不变）、`formal_videos.py` video_task_required、来源文档 §1.5/§2.2 均属实。发现并修正一处自身引用错误：功能说明 21.4 决策段原写「内部项目的来源修订机制（第10节）」，实际「纠正项目资料」在第19节，已改为第19节。
+- 本轮结束时隔离栈按 pid 停止（web 27141、api 26839），库保留。角色计数不变（0/4、0/4、0/1）。
