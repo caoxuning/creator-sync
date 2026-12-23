@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowDown,
   ArrowRight,
@@ -61,6 +60,7 @@ function dayLabel(value: string, weekday = false) {
   });
 }
 
+// 工作台不做滚动入场（改版原则 §3.5），分区直接渲染。
 function ScrollSection({
   id,
   title,
@@ -72,19 +72,10 @@ function ScrollSection({
   className?: string;
   children: ReactNode;
 }) {
-  const reduce = useReducedMotion();
   return (
-    <motion.section
-      id={id}
-      aria-label={title}
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.04 }}
-      transition={{ duration: reduce ? 0 : 0.3, ease: "easeOut" }}
-    >
+    <section id={id} aria-label={title} className={className}>
       {children}
-    </motion.section>
+    </section>
   );
 }
 
@@ -99,7 +90,7 @@ function ReferencePhoto({
 }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="home-project-photo">
+    <div className={`home-project-photo${asset && !failed ? " has-photo" : ""}`}>
       {asset && !failed ? (
         <>
           <img
@@ -221,22 +212,41 @@ function Overview() {
       ) : (
         data && (
           <>
+            <div className="home-today">
+              <p className="home-today-line">
+                {manager ? "今天有 " : "当前有 "}
+                <a href="#home-pending" className="home-state-pending">
+                  <span className="home-today-num">{data.pending_review_count}</span> 项交付
+                </a>
+                {manager ? " 待你审阅，" : " 等待审阅，"}
+                <a href="#home-projects" className="home-state-running">
+                  <span className="home-today-num">{data.active_project_count}</span> 个合作
+                </a>
+                {" "}正在进行。
+              </p>
+              <div className="home-today-side">
+                {schedule.data ? (
+                  <>未来两周 <b>{schedule.data.items.length}</b> 项计划交付<br /></>
+                ) : null}
+                未归档需求 <b>{data.brief_count}</b> 份
+              </div>
+            </div>
             <nav className="home-wayfinding" aria-label="首页分区">
               <a
                 href="#home-projects"
-                className="home-state home-state-running"
+                className="home-jump home-state-running"
                 data-empty={data.active_project_count === 0}
               >
                 进行中 <span>{data.active_project_count}</span>
               </a>
               <a
                 href="#home-pending"
-                className="home-state home-state-pending"
+                className="home-jump home-state-pending"
                 data-empty={data.pending_review_count === 0}
               >
                 {pendingTitle} <span>{data.pending_review_count}</span>
               </a>
-              <a href="#home-schedule">
+              <a href="#home-schedule" className="home-jump">
                 内容日程 <ArrowDown size={13} />
               </a>
               <span className="home-brief-count">

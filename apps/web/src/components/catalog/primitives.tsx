@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Sheet from "@animate-ui/react/primitives/radix-ui/dialog";
 import { X, LoaderCircle } from "lucide-react";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Feedback } from "../ui";
 
 export function CatalogDialog({
@@ -22,6 +22,27 @@ export function CatalogDialog({
   description?: string;
 }) {
   const opener = useRef<HTMLElement | null>(null);
+  const state = useRef({ open, busy, onClose });
+  state.current = { open, busy, onClose };
+  // Escape must dismiss only this dialog, never a sheet underneath: an animated
+  // CatalogSheet keeps a force-mounted dismissable layer during its exit, and if
+  // that layer is highest when Escape lands Radix would close the sheet too
+  // (plans cancel→reopen→Escape regression). Swallow Escape in the capture phase
+  // before any dismissable layer sees it, then close through the same busy guard.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      const current = state.current;
+      if (!current.busy) current.onClose();
+    };
+    // Register on window: capture there runs before any document-level capture
+    // listener (Radix registers its dismissable-layer handler on document).
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [open]);
   return (
     <Dialog.Root
       open={open}

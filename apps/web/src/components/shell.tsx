@@ -197,8 +197,8 @@ export function Shell({
         </button>
         {workspace ? (
           <div className="workspace-identity">
-            <span className="workspace-mark">
-              <IdentityIcon size={20} aria-hidden="true" />
+            <span className={`workspace-mark${creator ? ' creator' : ''}`} aria-hidden="true">
+              {workspace.name.slice(0, 1)}
             </span>
             <div className="rail-label">
               <strong>{workspace.name}</strong>
@@ -210,6 +210,7 @@ export function Shell({
         ) : (
           <div className="sidebar-label rail-label">个人空间</div>
         )}
+        {workspace ? <span className="rail-caption rail-label" aria-hidden="true">协作</span> : null}
         <nav
           id="brand-primary-nav"
           className="primary-nav"
@@ -240,10 +241,9 @@ export function Shell({
             </Link>
           );})}
         </nav>
-        <div className="sidebar-bottom">
-          <DevRolesLink collapsed={collapsed}/>
-          <DevRolesLink collapsed={collapsed} kind="creator"/>
-          {navigation.management ? (
+        {navigation.management ? (
+          <>
+            <span className="rail-caption rail-label" aria-hidden="true">管理</span>
             <nav id="brand-management-nav" aria-label="工作区管理入口">
               <Link href={navigation.management.href} className={`nav-link${currentGroup?.id === 'management' ? ' active' : ''}`}
                 aria-label="工作区管理" title={collapsed ? '工作区管理' : undefined}
@@ -251,7 +251,12 @@ export function Shell({
                 <Settings2 size={18} aria-hidden="true"/><span className="rail-label">工作区管理</span>
               </Link>
             </nav>
-          ) : workspace ? (
+          </>
+        ) : null}
+        <div className="sidebar-bottom">
+          <DevRolesLink collapsed={collapsed}/>
+          <DevRolesLink collapsed={collapsed} kind="creator"/>
+          {workspace ? (
             <Link
               className="nav-link"
               href="/workspaces"
@@ -266,6 +271,12 @@ export function Shell({
       </aside>
       <div className="main-column">
         <header className="topbar">
+          <div className="brand-breadcrumb" aria-label="当前位置">
+            <span>{workspace?.name ?? '个人空间'}</span>
+            <ChevronRight size={14} aria-hidden="true" />
+            {currentGroup && currentGroup.items.length > 1 && <><span>{currentGroup.label}</span><ChevronRight size={14} aria-hidden="true" /></>}
+            <span>{currentLabel}</span>
+          </div>
           <div className="workspace-switch">
             <label className="sr-only" htmlFor="workspace-switch">
               切换工作区
@@ -309,11 +320,6 @@ export function Shell({
                 重试
               </button>
             ) : null}
-          </div>
-          <div className="brand-breadcrumb" aria-label="当前位置">
-            <ChevronRight size={14} />
-            {currentGroup && currentGroup.items.length > 1 && <><span>{currentGroup.label}</span><ChevronRight size={14}/></>}
-            <span>{currentLabel}</span>
           </div>
           <div className="account-actions">
             {workspace && user && <InboxBell workspaceId={workspace.id} role={workspace.role} userId={user.id} />}

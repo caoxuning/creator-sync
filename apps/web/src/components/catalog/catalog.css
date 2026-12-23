@@ -1,36 +1,22 @@
+/* 目录模块局部别名指回全局样片台令牌；不再重复定义共享色板。 */
 .catalog-frame,
 .cat-scope {
-  --cat-paper: #fff;
-  --cat-rail: #f6f6f4;
-  --cat-ink: #252622;
-  --cat-body: #62645c;
-  --cat-line: #e4e5df;
-  --cat-line-strong: #cbcdc5;
-  --cat-hover: #eeefe9;
-  --cat-accent: #d9e95c;
-  --cat-danger: #a63732;
-  --cat-overlay: #17191466;
-  --green: var(--cat-ink);
-  --green-hover: #41443a;
-  --green-soft: var(--cat-hover);
-  --foreground: var(--cat-ink);
-  --muted: var(--cat-body);
-  --border: var(--cat-line);
-  --border-strong: var(--cat-line-strong);
-  --secondary: var(--cat-body);
-  --surface: var(--cat-rail);
-  --surface-hover: var(--cat-hover);
-  --red: var(--cat-danger);
+  --cat-paper: var(--sheet);
+  --cat-rail: var(--rail);
+  --cat-ink: var(--ink);
+  --cat-body: var(--body);
+  --cat-line: var(--line);
+  --cat-line-strong: var(--line-strong);
+  --cat-hover: var(--surface-hover);
+  --cat-accent: var(--lime);
+  --cat-danger: var(--danger);
+  --cat-overlay: var(--overlay);
   color: var(--cat-ink);
   font-size: 14px;
   letter-spacing: 0;
 }
 .catalog-frame .sidebar {
   background: var(--cat-rail);
-}
-.catalog-frame .nav-link.active {
-  background: var(--cat-ink);
-  color: var(--cat-paper);
 }
 .catalog-frame .sidebar-caption {
   font-size: 12px;

@@ -60,8 +60,8 @@ export function Workspaces() {
     <Shell>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">协作空间</span>
           <h1>工作区</h1>
+          <p className="page-lede">选择一个空间，继续今天的协作。</p>
         </div>
         <div className="toolbar">
           <IconAction
@@ -93,47 +93,54 @@ export function Workspaces() {
           title="暂无工作区"
         />
       ) : (
-        <div className="workspace-grid">
-          {resource.data?.items.map((workspace) => (
-            <Link
-              className="workspace-item"
-              key={workspace.id}
-              href={workspaceHome(workspace)}
-            >
-              <div className="workspace-card-heading">
-                <span className={`workspace-icon ${workspace.kind}`}>
-                  <Building2 size={22} aria-hidden="true" />
+        <>
+          <div className="workspace-list">
+            {resource.data?.items.map((workspace) => (
+              <Link
+                className={`workspace-row ${workspace.kind}`}
+                key={workspace.id}
+                href={workspaceHome(workspace)}
+              >
+                <span className="workspace-glyph" aria-hidden="true">
+                  {workspace.name.slice(0, 1)}
                 </span>
-                <span className="badge neutral">
-                  {kindLabels[workspace.kind]}
+                <div>
+                  <div className="workspace-title-row">
+                    <h2>{workspace.name}</h2>
+                    <span
+                      className={`badge ${workspace.kind === "creator" ? "creator" : "neutral"}`}
+                    >
+                      {kindLabels[workspace.kind]}
+                    </span>
+                  </div>
+                  <p className="workspace-description">
+                    {workspace.description || "暂无描述"}
+                  </p>
+                </div>
+                <div className="workspace-meta">
+                  <strong
+                    className={`workspace-role${workspace.role === "owner" ? " owner" : ""}`}
+                  >
+                    {roleLabels[workspace.role]}
+                  </strong>
+                  <span>
+                    <UsersRound size={13} aria-hidden="true" />{" "}
+                    {workspace.member_count} 位成员
+                  </span>
+                  <span className="workspace-date">
+                    创建于 <DateText value={workspace.created_at} />
+                  </span>
+                </div>
+                <span className="workspace-arrow" aria-hidden="true">
+                  <ArrowUpRight size={16} />
                 </span>
-                <ArrowUpRight
-                  size={18}
-                  className="workspace-arrow"
-                  aria-hidden="true"
-                />
-              </div>
-              <h2>{workspace.name}</h2>
-              <p className="workspace-description">
-                {workspace.description || "暂无描述"}
-              </p>
-              <div className="workspace-meta">
-                <span>
-                  <UsersRound size={15} aria-hidden="true" />
-                  {workspace.member_count} 位成员
-                </span>
-                <span
-                  className={`badge ${workspace.role === "owner" ? "green" : "neutral"}`}
-                >
-                  {roleLabels[workspace.role]}
-                </span>
-              </div>
-              <div className="workspace-date">
-                创建于 <DateText value={workspace.created_at} />
-              </div>
-            </Link>
-          ))}
-        </div>
+              </Link>
+            ))}
+          </div>
+          <p className="workspace-foot">
+            看不到某个工作区？请确认已经用受邀邮箱登录，并接受了对应的邀请。
+          </p>
+        </>
       )}
       <Modal
         open={open}

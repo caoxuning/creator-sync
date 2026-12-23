@@ -1445,3 +1445,30 @@ C在0032下157PG/96Node/6browser通过，固定C演示重启后2browser通过；
 J/K/L/M/N/O两宽代表性截图由执行者实际查看；父级另查看M台账与P统计。P初始截图在加载，补就绪断言与新截图后单项通过，原截图/环境搭建失败均保留。N的2失败是旧降级目标被0031保护挡住；O的503尚无底层SQL定论，不强行归为同根因。符号链接宿主1314跳过不能由模拟检查替代。
 
 只读最终核查`.runtime/jp-original-final.log`：原public revision0032，6核心表数量/散列均unchanged，原财务/成果/会话/平台管理员与治理相关表仍0。所有 required 测试会话结束；不改原9001/9002及C隔离演示。不据专项通过增加角色分子或六链通过状态；Q继续暂停，Next16.4.3安全/构建保留项未解除。
+
+## 2026-12-23 样片台界面改版落地（macOS 本机验证）
+
+按 docs/design-review/界面评审与改版方案.md 第5节把改版落到 apps/web：globals.css 统一样片台色板（旧令牌名保留为别名）、登录/注册左右分栏（auth-form.tsx，逻辑与测试钩子不变）、工作区行式列表（workspaces.tsx）、品牌壳层244px协作/管理分组（shell.tsx）、首页今日导语+保留「首页分区」导航与既有状态色（overview.tsx/home.css，去掉滚动进场动画）。业务逻辑、后端与API契约未改。范围外遗留：inbox/library/messaging css 中旧硬编码绿色 #216443 未动（不在第5节范围）。
+
+- 回归先行：新增 apps/web/tests/redesign-contract.test.mjs 六项源码契约（统一令牌/别名、无 :root 覆盖、登录钩子与分栏、壳层导航钩子与分组、工作区行列表钩子、首页钩子/状态色/无 whileInView），实现前确认全红，实现后 6/6 通过。
+- `npm run typecheck` 通过；`npm run build` exit 0（production traces 59，私有文件违规0、开发文档违规0）。
+- `npm run test --workspace apps/web`：414项，400通过、0失败、14跳过（需专用真实API夹具的环境条件跳过，与既有基线一致）；测试基建修改后复跑仍 400/0/14。
+- 三档截图（1440/1024/390，登录/注册/工作区/品牌首页含构造数据）人工查看通过，横向溢出全部为0；产物在 `.runtime/redesign-2026-12-22/screenshots/`。登录分栏三张示意图经像素比对确认与样稿同源（design-lab mountain/forest/camp），页面已标注「示意图片，仅用于设计展示」。
+- 完整 e2e（905项，Playwright/msedge，workers 1）在隔离栈运行：新库 brand_content_e2e_20261223（同一PG容器内新建，alembic迁移）、API :9002（仅该实例 AUTH_LOGIN_LIMIT/AUTH_REGISTER_LIMIT=1000）、web :9001（BCP_ISOLATED_PREVIEW=1）。用户 bcp 库与 :3000/:8000 开发服务未动。首轮 883通过/15失败/7跳过（19.5m），日志 `.runtime/redesign-2026-12-22/e2e-isolated.log`。
+- 15失败逐项处置（均为 macOS 环境/夹具原因，未发现改版回归）：
+  - 6项 Windows 硬编码解释器路径（acceptance-j、accepted-library×2、detail-page、formal-video、page-artifacts、platform-operations）：按 helpers/platform-api.ts 同样方式加 `process.platform` 判断（`.venv/bin/python`；acceptance-j 的 pwsh Expand-Archive 在非 Windows 用 venv Python zipfile 解包）。仅测试基建可移植性修复，不改断言。修复后该6个spec重跑 13/13 通过。
+  - 4项缺独立验收夹具（creator-dev-roles×3、navigation:41 的「本地角色验收」链接）：本机从未初始化 apps/web/.private 夹具，接口按设计404。用 scripts/dev-role-demo.mjs --init --confirm-new-workspace（含 --creator）在隔离库初始化品牌/创作者两套四真实角色夹具后重跑：navigation:41 通过、creator-dev-roles:46 通过、:57 因生产演示项目不存在按既有约定跳过；dev-roles.spec 补跑 3通过/1跳过（原「无夹具时404」用例现按既有约定跳过）。
+  - 1项 creator-dev-roles:6 仍失败：断言需要 seed-creator-preview.mjs 的三条演示合作，而该脚本把品牌工作区硬编码为原Windows验收机上的 `e45c2e03-…`，本机新夹具无法匹配；不改脚本迁就，记为环境限制（该用例在本机从未具备通过条件）。
+  - 4项 plans.spec:81 确认弹窗用例45s超时： Escape 关闭确认弹窗时连同底层计划详情抽屉一起关闭，导致「启用计划」按钮消失。用同一隔离API对 HEAD（改版前，git worktree + :9003）运行相同复现脚本，行为完全一致（Escape 后 dialogs=0、sheet=0、opener count=0），证明是既有缺陷而非本次改版引入；按「保留所有现有行为」未顺手修改，留待单独修复。复现脚本 `.runtime/redesign-2026-12-22/tmp/plans-escape-repro.mjs`。
+- 汇总（不把重跑通过累加进首轮总数）：首轮883通过；重跑后新增确认通过 navigation:41、creator-dev-roles:46、dev-roles:8、dev-roles:78 及6个路径修复spec的7个原失败用例；最终未解决失败仅 creator-dev-roles:6（缺原机演示数据）与 plans.spec:81 四例（HEAD 已存在的 Escape 缺陷）。
+- 用户预览：在 :3000 开发库注册 preview@local.dev 并构造品牌工作区「山雾咖啡」（简报/项目/待审阅提交+示意图）与空创作者工作区「野岸影像」，均为明确本地预览数据；原有38个测试账户与业务数据未动。
+- 本次未提交、未推送；docs/功能说明.md §3.1/§3.2/§14/§8 与 docs/前端组件与设计资源记录.md §17 已在同任务更新。角色验收计数不变：品牌端-角色（0/4）、创作者端-角色（0/4）、平台管理端-角色（0/1）——本次为UI改版，不构成角色验收证据。
+
+### 2026-12-23 追加：plans 确认弹窗 Escape 竞态修复（用户批准）
+
+上节记录的 HEAD 既有缺陷已按用户指示修复。根因：CatalogSheet 的动画封装（@animate-ui）在关闭动画期间保留 force-mount 的 Radix dismissable layer；「取消确认→立即重开→按Esc」时若旧 layer 仍在退出序列中，Escape 会被 Radix 派发给底层抽屉的 layer，把计划详情连同 `?plan=` 一起关闭（插桩证实 close 由 DismissableLayer.handleKeyDown→onDismiss 触发）。修复在 catalog/primitives.tsx 的 CatalogDialog：打开期间于 window 捕获阶段拦截 Escape，`stopImmediatePropagation()+preventDefault()` 后按原 busy 守卫关闭自身；事件不再到达任何 document 级 dismissable layer。取消按钮、关闭按钮、busy 阻断与焦点归还行为不变；同组件的目录/计划所有确认弹窗一并受益。
+
+- 回归先行：redesign-contract.test.mjs 新增第7项契约（window 捕获监听 + stopImmediatePropagation + busy 守卫），实现前确认红，修复后 7/7 通过。
+- 插桩复现（`.runtime/redesign-2026-12-22/tmp/escape-detail3.mjs`，无等待连续操作）：修复前 Esc 后 `?plan=` 清空、抽屉关闭、按钮消失；修复后 Esc 只关确认弹窗，`?plan=` 保留、抽屉 data-state=open、「启用计划」按钮仍在。
+- 隔离栈重跑 plans.spec 全文件 12/12 通过（含原4个45s超时用例）；typecheck 通过；web 单元 415项 401通过/0失败/14跳过；`npm run build` exit 0（traces 59，私有/开发文档违规0）。相关弹窗密集 spec（catalog/brand/detail-page-ui/design-lab）回归 87/87 通过（1.7m，日志 e2e-escape-related.log），无回归。
+- docs/功能说明.md §10.4 与 §8 变更表已同步该修复；未提交、未推送。

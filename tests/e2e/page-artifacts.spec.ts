@@ -82,7 +82,7 @@ test('formal page delivery preserves history through return, revision, two-set a
     const folder=resolve('.runtime/page-artifact-exports');await mkdir(folder,{recursive:true});
     const archive=resolve(folder,`${original.artifact.id}.zip`);await writeFile(archive,await zip.body());
     const program="import hashlib,json,pathlib,sys,zipfile\nwith zipfile.ZipFile(sys.argv[1]) as z:\n names=z.namelist()\n assert len(names)==len(set(names)) and 'index.html' in names\n for n in names:\n  p=pathlib.PurePosixPath(n)\n  assert not p.is_absolute() and '..' not in p.parts and '\\\\' not in n\n for item in json.loads(sys.argv[2]):\n  data=z.read('assets/'+item['name'])\n  assert len(data)==item['size'] and hashlib.sha256(data).hexdigest()==item['sha256']\n assert b'<script>window.artifactInjected=true</script>' not in z.read('index.html')\n print('Verified immutable formal artifact ZIP and real image hashes.')";
-    expect(execFileSync(resolve('.venv/Scripts/python.exe'),['-c',program,archive,JSON.stringify(original.artifact.manifest)],{encoding:'utf8'})).toContain('Verified immutable');
+    expect(execFileSync(resolve(process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python'),['-c',program,archive,JSON.stringify(original.artifact.manifest)],{encoding:'utf8'})).toContain('Verified immutable');
     await brand.getByRole('button',{name:'退回修改',exact:true}).click();
     const returned=brand.getByRole('dialog',{name:'退回修改',exact:true});
     await returned.getByLabel('审核意见',{exact:true}).fill('请修改页面标题，保留商品图片与既有事实。');

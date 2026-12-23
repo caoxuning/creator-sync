@@ -3,6 +3,7 @@ import {platformFixture} from './helpers/platform-api';
 import {headers} from './helpers/roles';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
+import {resolve} from 'node:path';
 
 async function command(page:Page,open:string,confirm:string){
   await page.getByRole('button',{name:open,exact:true}).click();
@@ -77,7 +78,8 @@ test('J blank editor real isolated API editing history preview and offline expor
     expect((await f.json(creator.context,ep)).version).toBe(before.version);await command(page,'保存草稿','确认保存');
     expect((await f.json(creator.context,ep)).versions.find((v:any)=>v.id===first.id)).toEqual(first);
     for(const kind of ['html','zip']){const response=await creator.context.request.get(f.apiBase+'/api/v1'+ep+'/versions/'+first.id+'/export/'+kind);expect(response.status()).toBe(200);await writeFile(`.runtime/jp-J-logs/export.${kind}`,await response.body());}
-    execFileSync('C:/Program Files/PowerShell/7/pwsh.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command','Expand-Archive -LiteralPath .runtime/jp-J-logs/export.zip -DestinationPath .runtime/jp-J-logs/extracted -Force']);
+    if(process.platform==='win32')execFileSync('C:/Program Files/PowerShell/7/pwsh.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command','Expand-Archive -LiteralPath .runtime/jp-J-logs/export.zip -DestinationPath .runtime/jp-J-logs/extracted -Force']);
+    else execFileSync(resolve('.venv/bin/python'),['-c','import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])','.runtime/jp-J-logs/export.zip','.runtime/jp-J-logs/extracted']);
     const offline=await browser.newContext();try{const p=await offline.newPage();for(const file of ['export.html','extracted/index.html']){await p.goto('file:///'+process.cwd().replaceAll('\\','/')+'/.runtime/jp-J-logs/'+file);await expect.poll(()=>p.locator('img').evaluateAll(xs=>xs.length===1&&xs.every(x=>(x as HTMLImageElement).naturalWidth>0))).toBe(true);expect(await p.evaluate(()=>Boolean((window as any).Jxss))).toBe(false);expect(await p.locator('script').count()).toBe(0);await p.screenshot({path:'.runtime/jp-J-screens/offline-'+(file==='export.html'?'html':'zip')+'.png',fullPage:true});}}finally{await offline.close();}
     expect((await f.json(creator.context,pp)).tasks[0].submissions).toEqual([]);
     expect((await f.json(creator.context,pp)).deliverables[0].accepted_quantity).toBe(0);

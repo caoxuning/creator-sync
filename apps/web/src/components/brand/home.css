@@ -14,10 +14,10 @@
 .home-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 .home-heading h1 {
   margin: 0;
@@ -27,29 +27,91 @@
   margin: 8px 0 0;
   font-size: 13px;
 }
+/* 今日导语：数字用黄绿下划做页内跳转；保留「首页分区」导航作次级索引。 */
+.home-today {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  flex-wrap: wrap;
+  padding: 2px 0 24px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.home-today-line {
+  font-family: var(--serif);
+  font-size: clamp(21px, 2.1vw, 27px);
+  font-weight: 550;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 28em;
+}
+.home-today-line a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 6px;
+  text-underline-offset: 1px;
+  text-decoration-skip-ink: none;
+  font-weight: 650;
+}
+.home-today-line a:hover {
+  text-decoration-color: var(--ink);
+}
+.home-today-num {
+  font-size: 1.28em;
+  font-weight: 700;
+  padding: 0 1px;
+}
+.home-today-side {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.95;
+  text-align: right;
+  white-space: nowrap;
+}
+.home-today-side b {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
 .home-wayfinding {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  border-block: 1px solid var(--cat-line);
-  padding: 15px 0;
-  margin-bottom: 32px;
+  gap: 20px;
+  padding: 0 0 18px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
 }
 .home-wayfinding a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 550;
+  border-top: 2px solid transparent;
+  padding-top: 4px;
+}
+.home-wayfinding .home-jump.home-state-running {
+  border-top-color: var(--home-warning-line);
+  color: var(--home-warning-ink);
+}
+.home-wayfinding .home-jump.home-state-pending {
+  border-top-color: var(--home-pending-line);
+  color: var(--home-pending-ink);
+}
+.home-wayfinding .home-jump[data-empty="true"] {
+  border-top-color: var(--cat-line);
+  color: var(--cat-body);
 }
 .home-wayfinding a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .home-wayfinding a span {
-  color: var(--cat-body);
-  font-weight: 400;
+  color: inherit;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .home-state {
@@ -80,6 +142,9 @@
 }
 .home-wayfinding .home-state span {
   color: inherit;
+}
+.home-section-heading h2 {
+  font-family: var(--serif);
 }
 .home-project-state {
   margin-bottom: 10px;
@@ -178,28 +243,19 @@
 }
 .home-work-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.72fr) minmax(260px, .82fr);
+  gap: 44px;
   align-items: start;
 }
 .home-main-pending {
   margin-bottom: 32px;
 }
 .home-main-pending .home-pending-list {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 16px;
+  display: block;
 }
-.home-main-pending .home-pending-list > a { margin-bottom: 0; }
-.home-main-pending .home-overdue-link { margin-top: 16px; }
+.home-main-pending .home-overdue-link { margin-top: 8px; }
 .brand-home .home-side { display: block; }
 .brand-home .home-side > .home-resources { margin-top: 0; }
-@media (max-width: 1100px) {
-  .home-main-pending .home-pending-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-@media (max-width: 760px) {
-  .home-main-pending .home-pending-list { grid-template-columns: minmax(0,1fr); }
-}
 .brand-home section,
 .home-side {
   min-width: 0;
@@ -214,9 +270,10 @@
   margin-bottom: 20px;
 }
 .home-section-heading h2 {
-  font-size: 17px;
-  line-height: 1.5;
-  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.005em;
   margin: 0;
 }
 .home-section-heading p {
@@ -238,18 +295,47 @@
   border-bottom: 1px solid var(--cat-line);
   padding-bottom: 18px;
 }
+/* 封面为「内容物件」：白纸衬边 + 两组对角裁切角（§3.1）。 */
 .home-project-photo {
   position: relative;
   aspect-ratio: 16/10;
   overflow: hidden;
-  background: var(--cat-rail);
+  background: #E5E7DC;
+  border: 1px solid #D6DACB;
   border-radius: 5px;
+  padding: 6px;
+}
+.home-project-photo::before,
+.home-project-photo::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--ink);
+  z-index: 2;
+  pointer-events: none;
+}
+.home-project-photo::before {
+  left: -1px;
+  top: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.home-project-photo::after {
+  right: -1px;
+  bottom: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+.home-project-photo.has-photo {
+  background: var(--sheet);
 }
 .home-project-photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 3px;
   transition: transform 0.25s ease-out;
 }
 .home-project:hover .home-project-photo img {
@@ -257,12 +343,14 @@
 }
 .home-project-photo > span {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
+  bottom: 14px;
+  left: 14px;
+  z-index: 3;
   color: var(--cat-ink);
-  background: var(--cat-paper);
-  padding: 4px 7px;
-  border-radius: 3px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 3px 7px;
+  border-radius: 4px;
   font-size: 11px;
 }
 .home-photo-empty {
@@ -284,10 +372,17 @@
 }
 .home-project-title h3 {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.5;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 650;
   overflow-wrap: anywhere;
+}
+.home-project:hover .home-project-title h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
 }
 .home-project-title svg {
   flex-shrink: 0;
@@ -300,7 +395,11 @@
   flex-wrap: wrap;
   gap: 8px;
   color: var(--cat-body);
-  font-size: 12px;
+  font-size: 12.5px;
+}
+.home-project-meta time {
+  font-family: var(--mono);
+  font-size: 11.5px;
 }
 .home-project-meta > span {
   display: inline-flex;
@@ -321,19 +420,27 @@
   flex: 1 1 50px;
   width: 50px;
   min-width: 0;
-  height: 3px;
+  height: 4px;
   border: 0;
-  border-radius: 0;
-  background: var(--cat-hover);
+  border-radius: 99px;
+  overflow: hidden;
+  background: #E2E5D8;
 }
 .home-project-progress progress::-webkit-progress-bar {
-  background: var(--cat-hover);
+  background: #E2E5D8;
+  border-radius: 99px;
 }
 .home-project-progress progress::-webkit-progress-value {
   background: var(--cat-ink);
+  border-radius: 99px;
 }
 .home-project-progress progress::-moz-progress-bar {
   background: var(--cat-ink);
+  border-radius: 99px;
+}
+.home-project-progress span {
+  font-family: var(--mono);
+  font-size: 11px;
 }
 .home-review-count {
   display: inline-flex;
@@ -350,15 +457,18 @@
 .home-pending-list > a {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  border: 1px solid var(--home-pending-line);
-  background: var(--home-pending-surface);
-  border-radius: 4px;
-  padding: 14px 12px;
-  margin-bottom: 12px;
+  gap: 12px;
+  border: 0;
+  border-top: 1px solid var(--home-pending-line);
+  background: transparent;
+  border-radius: 0;
+  padding: 14px 2px;
+  margin-bottom: 0;
 }
 .home-pending-list > a:hover strong {
   text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 3px;
   text-underline-offset: 4px;
 }
 .home-pending-icon {
@@ -371,13 +481,18 @@
 }
 .home-pending-list strong {
   display: block;
-  font-size: 14px;
-  font-weight: 550;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 650;
   overflow-wrap: anywhere;
-  line-height: 1.6;
-  margin: 5px 0;
+  line-height: 1.4;
+  margin: 4px 0;
 }
-.home-pending-list small,
+.home-pending-list small {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
 .home-pending-label {
   font-size: 11px;
   color: var(--cat-body);
@@ -419,14 +534,21 @@
 }
 .home-resources strong {
   display: block;
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 600;
 }
 .home-resources small {
   display: block;
+  font-family: var(--mono);
   font-size: 11px;
   margin-top: 3px;
-  color: var(--cat-body);
+  color: var(--muted);
+}
+.home-resources > a:hover strong {
+  text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 .home-resources > a:hover,
 .home-overdue-link:hover {
@@ -463,19 +585,21 @@
 }
 .home-schedule-list time {
   display: flex;
-  flex: 0 0 44px;
+  flex: 0 0 50px;
   flex-direction: column;
   text-align: center;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .home-schedule-list time span {
-  font-size: 10px;
-  color: var(--cat-body);
+  font-size: 10.5px;
+  color: var(--muted);
 }
 .home-schedule-list time strong {
-  font-size: 23px;
-  line-height: 1.3;
-  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 .home-schedule-list > a > div {
   flex: 1;
@@ -483,16 +607,23 @@
 }
 .home-schedule-list h3 {
   font-size: 14px;
-  line-height: 1.6;
-  font-weight: 550;
+  line-height: 1.45;
+  font-weight: 600;
   margin: 0;
   overflow-wrap: anywhere;
 }
 .home-schedule-list p {
-  font-size: 12px;
-  color: var(--cat-body);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
   margin: 4px 0 0;
   overflow-wrap: anywhere;
+}
+.home-schedule-list > a:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 .home-schedule-type {
   font-size: 12px;
@@ -550,8 +681,8 @@
 }
 @media (max-width: 1200px) {
   .home-work-grid {
-    grid-template-columns: minmax(0, 1fr) 240px;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1.6fr) minmax(230px, .8fr);
+    gap: 30px;
   }
   .home-project-grid {
     gap: 24px 18px;
@@ -578,16 +709,25 @@
   #home-pending {
     order: -1;
   }
+  .home-today {
+    gap: 12px 20px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+  .home-today-side {
+    text-align: left;
+    white-space: normal;
+  }
   .home-wayfinding {
-    gap: 20px;
-    margin-bottom: 26px;
+    gap: 16px;
+    margin-bottom: 22px;
   }
   .home-brief-count {
     flex-basis: 100%;
     margin: 0;
   }
   .home-project-title h3 {
-    font-size: 15px;
+    font-size: 17px;
   }
   .home-side {
     gap: 24px;
@@ -614,6 +754,9 @@
   }
   .home-project-photo {
     aspect-ratio: 16/9;
+  }
+  .home-today-line {
+    font-size: 21px;
   }
   .home-heading {
     align-items: flex-start;

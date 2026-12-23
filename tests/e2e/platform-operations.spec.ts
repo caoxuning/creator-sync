@@ -14,7 +14,7 @@ test('real operations queries reconcile registrations, expose safe queue facts a
     const listing=await f.json(creator.context,base+'/listings','POST',{kind:'service',payload:{title:'仅计数构造条目',description:'不应进入运维响应的私有说明',content_type:'image',quantity:1,amount_minor:10000,delivery_days:7,revision_limit:1,due_date:null,options:[],media_ids:[]}});
     const upload=await creator.context.request.post(f.apiBase+'/api/v1'+base+'/uploads',{headers,multipart:{file:{name:'private-usage.jpg',mimeType:'image/jpeg',buffer:await readFile('apps/web/public/design-lab/forest.jpg')}}});
     expect(upload.status()).toBe(201);
-    const seeded=JSON.parse(execFileSync(resolve('.venv/Scripts/python.exe'),['-c',`
+    const seeded=JSON.parse(execFileSync(resolve(process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python'),['-c',`
 import json,os,re,sys
 from app.db import Database
 from app.models import MediaCleanup,MarketplaceMedia

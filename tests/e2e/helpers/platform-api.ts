@@ -7,7 +7,8 @@ import {origin,headers} from './roles';
 type PlatformServer={port:number;schema:string;email:string;user_id:string};
 
 export async function platformFixture(browser:Browser){
-  const password=randomUUID()+'!Aa123',child:ChildProcess=spawn(resolve('.venv/Scripts/python.exe'),['scripts/isolated-platform-api.py'],{cwd:process.cwd(),windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,PYTHONPATH:'apps/api',PLATFORM_BROWSER_PASSWORD:password,PLATFORM_BROWSER_ORIGIN:origin}});
+  const python=process.platform==='win32'?resolve('.venv/Scripts/python.exe'):resolve('.venv/bin/python');
+  const password=randomUUID()+'!Aa123',child:ChildProcess=spawn(python,['scripts/isolated-platform-api.py'],{cwd:process.cwd(),windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,PYTHONPATH:'apps/api',PLATFORM_BROWSER_PASSWORD:password,PLATFORM_BROWSER_ORIGIN:origin}});
   let exited=false;const stopped=new Promise<number|null>(done=>child.once('exit',code=>{exited=true;done(code);}));
   let closing=false;
   async function stop(){if(closing)return stopped;closing=true;child.stdin?.write('stop\n');child.stdin?.end();const timer=setTimeout(()=>{if(!exited)child.kill();},25000);try{return await stopped;}finally{clearTimeout(timer);}}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Layers2, LoaderCircle } from "lucide-react";
+import { Eye, EyeOff, Layers2, LoaderCircle } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { authenticationDestination, invitationStorage } from "@/lib/domain";
@@ -91,15 +91,82 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="auth-page">
-      <Link href="/workspaces" className="brand auth-brand">
-        <Layers2 size={25} aria-hidden="true" />
-        <span>品牌内容工作台</span>
-      </Link>
+    <div className="auth-split">
+      <div className="auth-poster">
+        <Link href="/workspaces" className="brand auth-brand">
+          <Layers2 size={25} aria-hidden="true" />
+          <span>品牌内容工作台</span>
+        </Link>
+        <div className="auth-poster-mid">
+          <h1>
+            把品牌的想法，
+            <br />
+            交到对的人手里。
+          </h1>
+          <p className="auth-lede">
+            从需求简报、内容计划到创作交付与验收，品牌与创作者在同一张工作台上推进每一步。
+          </p>
+          <div className="auth-steps" aria-label="协作流程">
+            <div className="auth-step">
+              <span>01</span>
+              <strong>需求简报</strong>
+            </div>
+            <div className="auth-step">
+              <span>02</span>
+              <strong>内容计划</strong>
+            </div>
+            <div className="auth-step">
+              <span>03</span>
+              <strong>创作与审阅</strong>
+            </div>
+            <div className="auth-step">
+              <span>04</span>
+              <strong>验收归档</strong>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div className="auth-strip" aria-hidden="true">
+            <div className="auth-shot">
+              <img
+                src="/design-lab/mountain.jpg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div className="auth-shot">
+              <img
+                src="/design-lab/forest.jpg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div className="auth-shot">
+              <img
+                src="/design-lab/camp.jpg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+          <div className="auth-strip-note">
+            <span>样片台 · 内容示意</span>
+            <span>示意图片，仅用于设计展示</span>
+          </div>
+        </div>
+      </div>
+      <div className="auth-panel">
       <main className="auth-main">
         <div className="auth-heading">
-          <span className="eyebrow">账户</span>
           <h1>{register ? "创建账户" : "登录工作台"}</h1>
+          <p className="auth-sub">
+            {register
+              ? "创建账户后，用受邀邮箱接受工作区邀请即可开始协作。"
+              : "使用你在工作区中的邮箱和密码继续。"}
+          </p>
         </div>
         {pendingInvitation ? (
           <p className="notice">登录后继续接受工作区邀请</p>
@@ -182,9 +249,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             >
               {busy ? (
                 <LoaderCircle size={17} className="spin" aria-hidden="true" />
-              ) : (
-                <ArrowRight size={17} aria-hidden="true" />
-              )}
+              ) : null}
               {busy ? "正在提交..." : register ? "注册并登录" : "登录"}
             </button>
           </form>
@@ -196,7 +261,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </Link>
         </p>
       </main>
-      <footer className="auth-footer">品牌内容工作台 · 账户与协作</footer>
+      <footer className="auth-footer">
+        <span className="auth-dev">本地开发与验收环境</span>
+        <span>品牌内容工作台 · 账户与协作</span>
+      </footer>
+      </div>
     </div>
   );
 }

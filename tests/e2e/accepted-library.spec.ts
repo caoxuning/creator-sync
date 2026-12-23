@@ -31,7 +31,7 @@ async function zipCheck(context:BrowserContext,path:string,kind:'image'|'detail_
   const response=await context.request.get(`/api/v1${path}`);expect(response.status()).toBe(200);expect(response.headers()['content-disposition']).toContain('accepted-assets.zip');
   await mkdir('.runtime/library-exports',{recursive:true});const file=resolve('.runtime/library-exports',`${crypto.randomUUID()}.zip`);await writeFile(file,await response.body());
   const code="import json,pathlib,sys,zipfile\nwith zipfile.ZipFile(sys.argv[1]) as z:\n names=z.namelist(); assert len(names)==len(set(names))\n assert 'usage.json' in names and 'manifest.json' in names\n for name in names:\n  p=pathlib.PurePosixPath(name); assert not p.is_absolute() and '..' not in p.parts and '\\\\' not in name\n assert any(n.startswith('assets/') for n in names)\n if sys.argv[2]=='detail_page':\n  assert 'index.html' in names\n  assert b'<script>window.libraryInjected=true</script>' not in z.read('index.html')\n print('Verified actual accepted-library package')";
-  expect(execFileSync(resolve('.venv/Scripts/python.exe'),['-c',code,file,kind],{encoding:'utf8'})).toContain('Verified actual');
+  expect(execFileSync(resolve(process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python'),['-c',code,file,kind],{encoding:'utf8'})).toContain('Verified actual');
 }
 
 async function pixels(page:Page,name:string){

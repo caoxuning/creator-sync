@@ -25,7 +25,7 @@ test('formal video real upload playback timestamp and cancel',async({browser},te
     const pp=c+'/production/projects/'+coop.project_id,bp=b+'/brand/projects/'+coop.project_id;
     const project=await f.json(creator.context,pp);
     let task=await f.json(creator.context,pp+'/tasks','POST',{project_version:project.version,title:'Video task',specification:'Video proof',assignee_id:creator.user.id,due_date:'2028-01-18',deliverable_id:project.deliverables[0].id});
-    const clip=execFileSync('.venv/Scripts/python.exe',['-c','import sys; sys.path[:0]=["apps/api/tests"]; from test_formal_videos import mp4; sys.stdout.buffer.write(mp4())'],{windowsHide:true,env:{...process.env,PYTHONPATH:'apps/api'}});
+    const clip=execFileSync(process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python',['-c','import sys; sys.path[:0]=["apps/api/tests"]; from test_formal_videos import mp4; sys.stdout.buffer.write(mp4())'],{windowsHide:true,env:{...process.env,PYTHONPATH:'apps/api'}});
     const page=await creator.context.newPage();page.setDefaultTimeout(15000);await page.goto(`/app/${cw.id}/projects/${coop.project_id}?task=${task.id}`,{timeout:25000});
     const uploaded=page.waitForResponse(r=>r.url().endsWith('/videos')&&r.request().method()==='POST',{timeout:35000});
     await page.getByLabel('上传制作视频',{exact:true}).setInputFiles({name:'clip.mp4',mimeType:'video/mp4',buffer:clip});
