@@ -1,2 +1,12 @@
+import { headers } from 'next/headers';
 import { AuthForm } from '@/components/auth-form';
-export default function LoginPage() { return <AuthForm mode="login" />; }
+import { devLoginPrefill } from './_server/dev-prefill';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export default async function LoginPage() {
+  const host = (await headers()).get('host');
+  const prefill = await devLoginPrefill(host);
+  return <AuthForm mode="login" prefill={prefill} />;
+}

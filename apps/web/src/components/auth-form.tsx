@@ -15,10 +15,15 @@ import type { User, WorkspaceList } from "@/lib/types";
 import type { components } from "@/lib/generated-api";
 import { pageRequest } from './detail-page/request';
 import { useSession } from "./session";
+import { ThemeToggle } from "./theme-toggle";
 import { Feedback, IconAction, LoadError, Loading } from "./ui";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+// 开发环境登录预填（仅 login 模式由服务端守卫传入；生产恒为 null）。
+export type AuthPrefill = { email: string; password: string } | null;
+
+export function AuthForm({ mode, prefill = null }: { mode: "login" | "register"; prefill?: AuthPrefill }) {
   const register = mode === "register";
+  const seed = register ? null : prefill;
   const { user, loading, error: sessionError, refresh, setUser } = useSession();
   const router = useRouter();
   const [visible, setVisible] = useState(false);
@@ -27,6 +32,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [pendingInvitation, setPendingInvitation] = useState(false);
   const [entryError, setEntryError] = useState<string | null>(null);
   const [entryAttempt, setEntryAttempt] = useState(0);
+  // 主按钮动作反馈（F 试样「昼落土/夜光浪」）：提交瞬间点亮一次，动画结束即熄。
+  const [fired, setFired] = useState(false);
   useEffect(() => {
     const invited =
       authenticationDestination(invitationStorage()) === "/invite";
@@ -72,6 +79,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     if (busy) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
+    setFired(true);
     setError(null);
     try {
       const value = await api<User>(`/auth/${mode}`, {
@@ -159,6 +167,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </div>
       </div>
       <div className="auth-panel">
+      <div className="auth-theme-corner">
+        <ThemeToggle />
+      </div>
       <main className="auth-main">
         <div className="auth-heading">
           <h1>{register ? "创建账户" : "登录工作台"}</h1>
@@ -210,6 +221,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 required
                 maxLength={254}
                 disabled={busy}
+                defaultValue={seed?.email}
               />
             </div>
             <div className="field">
@@ -229,6 +241,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   maxLength={128}
                   required
                   disabled={busy}
+                  defaultValue={seed?.password}
                 />
                 <IconAction
                   label={visible ? "隐藏密码" : "显示密码"}
@@ -243,9 +256,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               </div>
             </div>
             <button
-              className="button primary full"
+              className={`button primary full${fired ? " act-fired" : ""}`}
               type="submit"
               disabled={busy}
+              onAnimationEnd={(event) => {
+                // 只认按钮自身的落土动画或夜间 ::before 光浪；忽略内部转圈的 spin。
+                if (event.animationName === "act-sink" || event.animationName === "act-surge") setFired(false);
+              }}
             >
               {busy ? (
                 <LoaderCircle size={17} className="spin" aria-hidden="true" />

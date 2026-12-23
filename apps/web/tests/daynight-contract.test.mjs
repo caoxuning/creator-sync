@@ -137,3 +137,47 @@ test('no scroll-in animation was reintroduced on the workbench', () => {
   const overview = read('src/components/brand/overview.tsx');
   assert.ok(!overview.includes('whileInView'), 'workbench must not animate on scroll');
 });
+test('login/register page carries the theme toggle so day/night is reachable before sign-in', () => {
+  const src = read('src/components/auth-form.tsx');
+  assert.match(src, /import\s*\{\s*ThemeToggle\s*\}\s*from\s*"\.\/theme-toggle"/);
+  assert.match(src, /<ThemeToggle\s*\/>/);
+  // Toggle sits in the panel corner, not inside the form (no accidental submit).
+  const form = src.match(/<form[\s\S]*?<\/form>/)?.[0] ?? '';
+  assert.ok(!form.includes('ThemeToggle'), 'toggle must live outside the form');
+});
+
+test('primary buttons answer clicks: day seed-sink, night light-surge, reduced-motion safe', () => {
+  const css = read('src/app/globals.css');
+  // Both feedback keyframes exist and are one-shot (no infinite ambient loop).
+  assert.match(css, /@keyframes act-sink/);
+  assert.match(css, /@keyframes act-surge/);
+  const sink = css.match(/@keyframes act-sink\s*\{[\s\S]*?\}/)?.[0] ?? '';
+  const surge = css.match(/@keyframes act-surge\s*\{[\s\S]*?\}/)?.[0] ?? '';
+  assert.ok(!sink.includes('infinite') && !surge.includes('infinite'));
+  // Trigger is the transient .act-fired class, day vs night scoped.
+  assert.match(css, /\.button\.primary\.act-fired/);
+  assert.match(css, /\[data-theme="night"\] \.button\.primary\.act-fired/);
+  const form = read('src/components/auth-form.tsx');
+  assert.match(form, /act-fired/);
+  // Day base colours of the primary button are untouched (pixel assertions).
+  assert.match(css, /\.button\.primary \{ background: var\(--green\); color: var\(--background\); \}/);
+});
+
+test('dev credential prefill is server-guarded, development-only, and never traced into production', () => {
+  const page = read('src/app/login/page.tsx');
+  // Login page becomes a server component that reads the guarded helper.
+  assert.match(page, /dev-prefill/);
+  assert.match(page, /AuthForm/);
+  const helper = read('src/app/login/_server/dev-prefill.ts');
+  assert.match(helper, /server-only/);
+  assert.match(helper, /NODE_ENV.*development/);
+  assert.match(helper, /\.private/);
+  // Loopback host guard: prefill never answers on a non-local host.
+  assert.match(helper, /127\.0\.0\.1|localhost/);
+  const form = read('src/components/auth-form.tsx');
+  // Prefill arrives as a prop; `seed` is null in register mode so fields never prefill there.
+  assert.match(form, /prefill/);
+  assert.match(form, /const seed = register \? null : prefill/);
+  assert.match(form, /defaultValue=\{seed\?\.email\}/);
+  assert.match(form, /defaultValue=\{seed\?\.password\}/);
+});
