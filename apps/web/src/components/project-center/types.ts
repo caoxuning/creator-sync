@@ -6,6 +6,6 @@ export type ChainItem={id:string;title:string;status:ChainStatus;covered:string[
 export type RoleGroup={name:string;completed:number;total:number;roles:string[]};
 export type MacroBand={title:string;status:ProgressStatus;codes:string[];note:string};
 export type MacroBatch={id:string;title:string;status:'done'|'next'|'later';date:string|null;items:string[];evidence:string};
-export type MacroLine={id:string;title:string;status:'next'|'later'|'blocked';summary:string};
+export type MacroLine={id:string;title:string;status:'done'|'next'|'later'|'blocked';summary:string};
 export type MacroPlan={bands:MacroBand[];batches:MacroBatch[];lines:MacroLine[];paused:string[];evidenceDocIds:string[]};
 export type ProjectCenterData={updatedAt:string;documents:DocumentMeta[];roadmap:RoadmapItem[];chains:ChainItem[];roles:RoleGroup[];focus:{title:string;reason:string;steps:string[]};macro:MacroPlan};

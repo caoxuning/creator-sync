@@ -12,7 +12,7 @@ type View = '总览' | '宏观规划' | '开发顺序' | '联调验收' | '文�
 type DocumentResponse = { document: ProjectCenterData['documents'][number]; content: string };
 const views = [{ name: '总览', icon: LayoutDashboard }, { name: '宏观规划', icon: Map }, { name: '开发顺序', icon: ListOrdered }, { name: '联调验收', icon: ArrowLeftRight }, { name: '文档库', icon: BookOpen }] as const;
 const batchLabels = { done: '已完成', next: '下一批', later: '待排期' } as const;
-const lineLabels = { next: '待启动', later: '排后', blocked: '待授权 / 独立推进' } as const;
+const lineLabels = { done: '已完成', next: '待启动', later: '排后', blocked: '待授权 / 独立推进' } as const;
 const labels = { partial: '已有实现 · 未整包放行', pending: '待实现 / 待核查', verified: '已验证', scoped: '范围限定正式关闭' };
 const date = (value: string) => new Date(value).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' });
 
