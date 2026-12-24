@@ -109,7 +109,7 @@ test('macro plan exposes stage bands, backlog batches and next-line decisions wi
  // Backlog batches mirror docs/acceptance/2026-12-22-U01-U06-integration-backlog.md §9.
  const batches=data.macro.batches;assert.ok(Array.isArray(batches)&&batches.length>=5,'batches present');
  const byId=Object.fromEntries(batches.map(b=>[b.id,b]));
- for(const id of ['p0-batch1','p0-decisions','p1-batch2','p1-tail','p2-edges','x03-matrix','x03-review','x03-second-review'])assert.equal(byId[id]?.status,'done',`${id} recorded done`);
+ for(const id of ['p0-batch1','p0-decisions','p1-batch2','p1-tail','p2-edges','x03-matrix','x03-review','x03-second-review','x03-naming'])assert.equal(byId[id]?.status,'done',`${id} recorded done`);
  assert.ok(byId['x03-matrix'].date==='2026-12-23','X-03 execution date recorded');
  assert.match(byId['x03-matrix'].evidence,/10\/10/,'X-03 new-spec evidence recorded');
  assert.match(byId['x03-matrix'].evidence,/独立复核/,'X-03 count raise still requires independent review');
@@ -120,6 +120,10 @@ test('macro plan exposes stage bands, backlog batches and next-line decisions wi
  assert.match(byId['x03-second-review'].evidence,/CONFIRMED|确认关闭/,'second review confirms gap closures');
  assert.match(byId['x03-second-review'].evidence,/拒绝上调/,'second review still rejects the raise');
  assert.match(byId['x03-second-review'].evidence,/命名/,'naming decision recorded as the remaining blocker');
+ assert.ok(byId['x03-naming'].date==='2026-12-24','X-03 naming-decision date recorded');
+ assert.match(byId['x03-naming'].evidence,/认可现名/,'master naming ruling recorded');
+ assert.match(byId['x03-naming'].evidence,/30\/30/,'post-amendment regression evidence recorded');
+ assert.match(byId['x03-naming'].evidence,/第三次/,'third review still required before raise');
  assert.ok(byId['p2-edges'].date==='2026-12-23','P2 execution date recorded');
  assert.ok(byId['p2-edges'].items.join(' ').includes('U02-01')&&byId['p2-edges'].items.join(' ').includes('U06-04'),'P2 executed items listed');
  assert.match(byId['p2-edges'].evidence,/16\/16/,'P2 regression evidence recorded');

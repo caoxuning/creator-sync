@@ -1662,3 +1662,10 @@ J/K/L/M/N/O两宽代表性截图由执行者实际查看；父级另查看M台�
 - **两处措辞更正（复核 §4.3/§7.2 第 3 点，已同日落实）**：本文件上一条「四版本草稿」更正为「一个含 heading/text/image/parameters 四类区块的草稿＋一次版本冻结」；矩阵文档行 35 行内残留「八角色 export 200」旧括注同步更正为 manager-only 实际断言。
 - **日志完整性瑕疵如实记录（复核 §5）**：x03-gaps-regression-clean.log 仅存尾部 12 行（[20/30] 起），完整清单不可从该文件独立复核；复核以 8 spec 用例数静态核对（5+10+1+3+5+1+4+1=30）＋前轮 29+1 失败日志＋调试叙事吻合判可信。今后回归日志保留完整输出。
 - 平台管理员维持阻塞 0/1，三项主控暂缓决策四处记录核对正确。
+
+### 2026-12-24 追加：行 1 命名裁决（认可现名修矩阵）＋修订后重验
+
+- **主控裁决**：用户在第二次独立复核给出的两条路径中明确选择「认可现名修矩阵」。《角色权限与进度》§2 行 1 已按已交付实现名修订：品牌 owner/admin＝工作台、品牌成员＝我的工作、品牌只读＝品牌概览、创作者 owner/admin＝工作台、创作者成员＝团队协作、创作者只读＝工作台（只读，不再设专属「创作概览」名）、平台管理员＝平台管理 · 用户管理（落 /platform/users，页头「平台管理」＋标题「用户管理」，roles-platform-admin.spec.ts:29-31 实证）。原目标名（品牌管理台/创作管理台/我的制作任务/创作概览/平台管理台）废弃。**实现与测试断言零改动**；修订后行 1 与实现逐字一致，语义映射与落点分流不变。
+- **重验回归 30/30 通过（2.2m，x03-naming-regression-full.log，8 spec，完整日志自 [1/30] 起保留）**：x03-review-gaps（5）＋x03-account-surface（10）＋roles-home-navigation（1）＋role-conversion-matrix（3）＋role-chain-permissions（5）＋roles-platform-admin（1）＋role-workspace-lifecycle（4）＋workspace-leave-stale（1）。`tsc --noEmit` 通过；宏观契约测试先行改红→catalog 更新（x03-naming 批次）→6/6 绿。落实第二次复核 §5 的日志完整性建议。
+- **环境插曲如实记录**：重验首轮 30/30 失败，全部为「Isolated platform API exited before readiness」——排查为本机 Docker Desktop 已退出、PostgreSQL 容器停止（API /health/ready 返回 database_unavailable），非测试或产品缺陷；重启 Docker Desktop 后容器自动恢复 healthy，复跑。期间一次手工探针误报 ValueError 系探针口令长度不足 20 位所致，属探针自身问题。
+- **口径**：命名裁决只关闭口径项，**计数保持 0/4、0/4、0/1**；六角色条件 B 的命名阻断解除，上调须按 §4 对修订后矩阵做第三次独立复核放行。文档同步：角色权限与进度顶部条＋行 1 修订＋裁决段落、矩阵台账行 1/§二点五 D/§四、backlog X-03 行、功能说明当日条＋§44、项目中心 catalog。
