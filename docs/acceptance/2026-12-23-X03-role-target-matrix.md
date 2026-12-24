@@ -61,14 +61,14 @@
 | 40 | 查看平台运行异常与安全日志 | — | — | — | — | — | — | — | — | 运行用量✅／安全日志⛔ |
 | 41 | 修改双方约定、代替双方验收 | — | — | — | — | — | — | — | — | —（全员禁止） |
 
-第 1 行证据：`tests/e2e/roles-home-navigation.spec.ts:4`（八角色真实登录落点+导航+管理入口计数）、`roles-prerequisites.spec.ts:87`（八角色 无工作区/邀请续接/多工作区记忆/失效回退）、`roles-prerequisites.spec.ts:342`（平台门户优先级+续接+撤销）。
+第 1 行证据：`tests/e2e/roles-home-navigation.spec.ts:4`（八角色真实登录落点+导航+管理入口计数）、`roles-prerequisites.spec.ts:87`（八角色 无工作区/邀请续接/多工作区记忆/失效回退）、`roles-prerequisites.spec.ts:342`（平台门户优先级+续接+撤销）。**命名口径**：显示名与矩阵目标名的偏差已登记为待主控确认项（角色权限与进度 §2 行 1 下，2026-12-24），落点/分流本身成立。
 第 2/4/7 行证据：本轮新增 `tests/e2e/x03-account-surface.spec.ts`（八角色真实表单保存+真实 422 留形+越权 403；平台管理员个人资料可改、客户工作区读写 404；退出工作区逐角色真实确认弹窗取消零写/真实退出/重复退出 404/旧壳回退/所有者页面与 API 双拒绝）。既有 `accounts.spec.ts:160` 仅所有者路径，保留为历史证据。
 
 ### 业务链行（8—37）绑定明细
 
-以下文件均为 platformFixture 同链真实页面级（另注明者除外）：
+以下文件均为 platformFixture 真实隔离 API＋真实浏览器上下文；**级别按段区分**：各 spec 的主链段为同链真实页面级，角色边界段（如 u01:268 的正向操作、u02 的品牌三角色公开读取 :120-123）多为 fixture 内 API 断言（f.json/denied），按真实 API 级计，不整文件冠以页面级（2026-12-24 独立复核 §3.2 更正）：
 
-- **U01 采购链（12—17）**：`u01-procurement-unified.spec.ts:6`（主链：计划需求/服务咨询/邀请/报价确认/撤回）、`:268`（角色边界+双边终止释放容量）、`:417`（撤回阻断陈旧详情与待处理申请）、`:478`（U01-01 双候选真实比较/选择/陈旧冲突确认）、`:752`（U01-02 零交付全终止/再采购边界）、`:1010`（U01-03/05 目录来源/计划写/简报取消/服务选项/申请撤回失败分支）。行 16 线下报价：`:6` 主链 proposals 录入＋P0 决策文档将 U01-04 记为内部提案能力。
+- **U01 采购链（12—17）**：`u01-procurement-unified.spec.ts:6`（主链：计划需求/服务咨询/邀请/报价确认/撤回）、`:268`（角色边界+双边终止释放容量，正向操作多为真实 API 级）、`:417`（撤回阻断陈旧详情与待处理申请）、`:478`（U01-01 双候选真实比较/选择/陈旧冲突确认）、`:752`（U01-02 零交付全终止/再采购边界）、`:1010`（U01-03/05 目录来源/计划写/简报取消/服务选项/申请撤回失败分支）。**行 15/16 更正（2026-12-24 独立复核 §3.1 A/B）**：u01-procurement-unified.spec.ts 通篇无 proposals 写入，原「:6 主链 proposals 录入」归属错误；所有者真实页面证据在 `brand.spec.ts:527/:570`（录入报价弹窗）＋P0 决策文档（U01-04 记为内部提案能力）。admin/member 的创建半边与 viewer 拒绝由新增 `tests/e2e/x03-review-gaps.spec.ts` 补齐（见 §三）。
 - **U02 公开运营链（18—23）**：`u02-creator-operation.spec.ts:6`（档案/服务/咨询/报价有效期/通知跳转/成员移除）、`:537`（U02-02/03 双真实页面并发确认幂等+异 payload 冲突+五段失败分支）、`u02-role-permissions.spec.ts:98/253/441`（品牌三角色移除、创作者 viewer 移除/admin 降级、剩余页面 403/404）。邀请过期：`role-invitation-continuation.spec.ts`（U02-01/05 过期真实页+畸形 token 全路径，fixture 命令仅隔离 schema）。DB 真并发由后端 `test_cooperations_concurrency.py:18/66/105/123/139` 承担，未折算页面证据。
 - **U03 制作链（26—29 部分、9/25 项目授权）**：`u03-real-chain.spec.ts:32`（同 projectId 十段：策划确认/预约冲突改期/降级交接/真实失败页/交付验收/归档写拒绝/双边收尾）、`:524`（U03-04 双边改源 409/快照冻结/内部陈旧核对/过期变更/真实核对弹窗）、`u03-unavailability-pages.spec.ts:16`（U03-01 不可用登记/取消/角色边界）、`u03-team-production.spec.ts:6`（任务关联/资源冲突/成员移除）。
 - **U04 交付链（30—32、35 导出）**：`u04-detail-page-revision.spec.ts:6`（草稿版本冲突/版本化导出/提交/反馈/退回/修订/验收；`:339-432` 图片区域批注同链；`:207` 起创作者只读真实批注面板只读）。
@@ -76,7 +76,7 @@
 - **U06 成果链（35—36）**：`u06-accepted-library.spec.ts:8`（登记/政策/复用批准/受控下载/撤销/目标关联；U06-04 损坏源 409 全家桶/决定重放/归档锁定）、`u06-library-actions.spec.ts:58/217`（拒绝/取消/归档恢复/政策修改+陈旧冲突）、`u06-creator-download.spec.ts:56`（上游退回重提拒绝/仅验收版可登记/所有者与 viewer 真实下载）。
 - **行 3/5/6（成员管理）**：`role-conversion-matrix.spec.ts:131`（所有者双向真实成员页转换+任命 viewer→admin+新角色真实登录落点）、`:180`（管理员操作者：owner/admin/self 页面与 API 双拒绝）、`:251`（工作区记忆跨角色变化含混合工作区）；`roles.spec.ts:32`（管理员邀请角色下拉仅 member/viewer、PATCH 管理层 403）；`role-workspace-lifecycle.spec.ts:173`（所有者结构性不可移除/不可退出）。
 - **行 37（操作日志）**：品牌 `roles.spec.ts:7`（所有者真实操作记录页+完整项目导出）、`roles.spec.ts:32`（admin API 200）；创作者 `roles-home-navigation.spec.ts:60-64`（owner/admin 真实点击进入操作记录页；member/viewer 导航计数 0）；后端 `test_creator_audit.py:10`（四角色 manager-only+跨工作区 404+无 email/token 泄露）、`test_brand_role_foundation.py:36/140/183`（授权/白名单/脱敏分页）。
-- **行 35（导出）**：品牌四角色 `roles.spec.ts:7/117`（所有者真实下载 JSON、viewer 200→移除后 404）；创作者 `reporting.spec.ts:18/36/48`（真实双侧账本 CSV 对账/正式版本与任务行/管理者日期区间真实下载）；U04 版本化导出与 U06 受控下载见上。注意「无记录导出功能为既定边界」（u06-creator-download 批次注记）。
+- **行 35（导出）**：品牌四角色 `roles.spec.ts:7/117`（所有者真实下载 JSON、viewer 200→移除后 404）＋后端 `test_brand_role_foundation.py:36`（四角色 export 200）；创作者所有者 `reporting.spec.ts:18/36/48`（真实双侧账本 CSV 对账/正式版本与任务行/管理者日期区间真实下载，页面操作者为 owner）；**创作者管理员正向为后端授权级 `test_reporting.py:55`（八角色 export 200），页面级 CSV 下载仅 owner（2026-12-24 独立复核 §3.2 更正）**；创作者成员正向导出由新增 `x03-review-gaps.spec.ts` 真实页面 HTML/ZIP 下载补齐（本人详情页任务冻结版本）；U04 版本化导出与 U06 受控下载见上。注意「无记录导出功能为既定边界」（u06-creator-download 批次注记）。
 - **行 21（公开读取）**：`u01-procurement-unified.spec.ts` 与 `u02-creator-operation.spec.ts` 内公开页读取＋各角色 spec 的公开读取断言（角色权限与进度 §5 表列证据）。
 - **行 41（全员禁止代办）**：无任何角色可绕过确认/验收的写路径；`role-chain-permissions.spec.ts` 各链降级/移除后写拒绝、`u05-full-chain.spec.ts` 单方不能覆盖对方条款、平台隔离见下。矩阵禁止行以「拒绝确有证据」为验收，而非以功能存在为验收。
 
@@ -106,15 +106,29 @@
 
 八个团队角色的 A—E 证据本轮已闭合到「矩阵每行有绑定证据」的程度；按第 4 节与 backlog §9 第 5 条，计数上调仍须**独立复核**（不由本轮自证），故计数保持 品牌端 0/4、创作者端 0/4、平台管理端 0/1。平台管理员状态由「进行中」改为「阻塞」的依据：其完成依赖主控已明确暂缓的三项决策，非工程缺陷。
 
+## 二点五、2026-12-24 独立复核后的缺口关闭
+
+独立对抗复核（`2026-12-23-X03-independent-review.md`，抽查 30+ 格）接受矩阵绑定交付但拒绝上调，列出 A—E 五项缺口。关闭情况：
+
+- **A/B（行 15/16 admin/member 创建半边＋viewer 拒绝）**：新增 `tests/e2e/x03-review-gaps.spec.ts:38`（admin/member 各一用例：真实「新建合作方」弹窗创建 201＋真实「录入报价」弹窗对内部 ready 简报录入 201，记录归本工作区且 owner 可见）与 `:92`（viewer：合作方页只读提示无创建钮、简报页无录入钮、API 双 403 forbidden、零意外记录）。
+- **C（行 7 创作者三非所有者角色正向退出）**：`x03-review-gaps.spec.ts:128` 在 kind:'creator' 工作区逐角色真实退出弹窗（取消零写→退出 200→成员表消失→重复 404→旧壳回退），创作者所有者页面无退出钮＋API 403 owner_cannot_leave。
+- **E（行 35 创作者成员正向导出）**：`x03-review-gaps.spec.ts:171` 成员本人详情页任务冻结私有版本后，真实页面「导出 HTML/导出 ZIP」真实下载（文件名/内容/PK 头断言）＋API export 200＋外部人 404。
+- **D（行 1 首页命名偏差）**：不改实现也不擅改矩阵；已在《角色权限与进度》§2 行 1 下登记为**待主控确认的口径项**（实现名为已批准 UX 文案，落点/分流一致；创作者只读专属命名「创作概览」未实现一并列入）。确认前该格按「落点成立、命名待决策」记录。
+- **⑤（台账表述更正）**：u01:6 proposals 归属错误已更正（真实证据 brand.spec.ts:527/:570）；业务链绑定明细改为按段标级；行 35 创作者管理员补注后端 test_reporting.py:55（owner/admin 200，member/viewer 403——复核报告转述「八角色 export 200」不准确，以该测试实际断言为准）。
+
+执行：`x03-review-gaps.spec.ts` **5/5 通过（21.7s，x03-gaps-third.log）**；零产品代码改动。**缺口关闭后合并回归 30/30 通过（2.3m，`x03-gaps-regression-clean.log`，8 个 spec）**：x03-review-gaps（5）＋x03-account-surface（10）＋roles-home-navigation（1）＋role-conversion-matrix（3）＋role-chain-permissions（5）＋roles-platform-admin（1）＋role-workspace-lifecycle（4）＋workspace-leave-stale（1）。调试插曲（均为测试环境，非产品缺陷）：①重启隔离 web 时 Next 16.5 默认拦截 127.0.0.1 跨源 dev 资源导致登录页卡在会话确认，以 `-H 127.0.0.1` 绑定后消除；②首轮合并回归 29/30（workspace-leave-stale 注册 403），排查为 9002 测试 API 进程缺 `APP_ORIGINS` 回落默认 `http://127.0.0.1:3000`（origin_forbidden），显式设 `APP_ORIGINS=http://127.0.0.1:9001,http://127.0.0.1:3000` 重启后 30/30。
+
 ## 三、本轮新增证据
 
 - `tests/e2e/x03-account-surface.spec.ts`（10 用例，**10/10 通过 35.5s**，`x03-surface-third.log`）：行 2 八角色+平台管理员真实表单保存/真实 422 留形不改库/合法重试恢复；行 4 owner/admin 真实保存+member/viewer 字段禁用无保存按钮+API 403 forbidden；平台管理员改个人资料成功但客户工作区 PATCH/GET 404 workspace_not_found；行 7 admin/member/viewer 真实退出弹窗取消零写→真实退出→成员表消失→重复退出 404→旧壳回退，所有者无退出按钮+API 403 owner_cannot_leave。调试修正均为测试自身（登录前须先登出 API 会话；422 中文文案取自 invalid_input 码表），零产品代码改动。
 - **合并回归 25/25 通过（1.8m，`x03-regression.log`，7 个 spec）**：x03-account-surface（10）＋roles-home-navigation（1）＋role-conversion-matrix（3）＋role-chain-permissions（5）＋roles-platform-admin（1）＋role-workspace-lifecycle（4）＋workspace-leave-stale（1）。`tsc --noEmit` 通过；`/dev/project` 宏观契约测试先行更新后 6/6 通过。详细执行记录见 docs/verification.md 当日「X-03」条目。
 
-## 四、遗留缺口（如实）
+## 四、遗留缺口（如实，2026-12-24 复核后更新）
 
-1. **独立复核未做**：八角色证据齐备≠计数上调；需按第 4 节由独立复核放行（与 U 链关闭同规）。
-2. **平台管理员三项决策阻塞**：首次公共授权（暂不授权）、发布前审核（暂不实现）、安全日志（暂不实现）。决策翻转前该角色不可完成。
-3. **行 35 边界**：成果「记录导出」不存在（既定边界）；导出证据限于项目 JSON/CSV/受控下载。
-4. **DB 真并发**：页面级并发为幂等双 200 语义；真并行仍由后端 Barrier 套件承担，不折算。
-5. **合成 HTTP 契约不折算**：platform/reporting 的 *-ui.spec.ts 为组件 harness，已在表内区分。
+1. **第二次独立复核待做**：首轮复核（2026-12-23-X03-independent-review.md）拒绝上调并列出 A—E 缺口；A/B/C/E 已补证（§二点五），D 登记为待主控确认口径项。计数上调须第二次独立复核放行。
+2. **行 1 命名口径待主控确认**：实现名为已批准 UX 文案（工作台/我的工作/团队协作/品牌概览），矩阵目标名（品牌管理台/创作管理台/我的制作任务/创作概览）未逐字实现；创作者只读无专属「创作概览」命名。确认前不宣称命名「符合矩阵」。
+3. **平台管理员三项决策阻塞**：首次公共授权（暂不授权）、发布前审核（暂不实现）、安全日志（暂不实现）。决策翻转前该角色不可完成。
+4. **行 35 边界**：成果「记录导出」不存在（既定边界）；导出证据限于项目 JSON/CSV/受控下载/详情页版本 HTML/ZIP。
+5. **DB 真并发**：页面级并发为幂等双 200 语义；真并行仍由后端 Barrier 套件承担，不折算。
+6. **合成 HTTP 契约不折算**：platform/reporting 的 *-ui.spec.ts 为组件 harness，已在表内区分。
+7. **残余边界（首轮复核 §3.4，记录不阻断）**：X-01 U05 段降级操作者仅品牌 admin，创作者 admin 跨链财务写失效由共享 authorize＋u02 降级测试间接承担；行 41「无绕过路径」为各链拒绝断言并集的否定性验收。

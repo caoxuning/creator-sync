@@ -109,10 +109,13 @@ test('macro plan exposes stage bands, backlog batches and next-line decisions wi
  // Backlog batches mirror docs/acceptance/2026-12-22-U01-U06-integration-backlog.md §9.
  const batches=data.macro.batches;assert.ok(Array.isArray(batches)&&batches.length>=5,'batches present');
  const byId=Object.fromEntries(batches.map(b=>[b.id,b]));
- for(const id of ['p0-batch1','p0-decisions','p1-batch2','p1-tail','p2-edges','x03-matrix'])assert.equal(byId[id]?.status,'done',`${id} recorded done`);
+ for(const id of ['p0-batch1','p0-decisions','p1-batch2','p1-tail','p2-edges','x03-matrix','x03-review'])assert.equal(byId[id]?.status,'done',`${id} recorded done`);
  assert.ok(byId['x03-matrix'].date==='2026-12-23','X-03 execution date recorded');
  assert.match(byId['x03-matrix'].evidence,/10\/10/,'X-03 new-spec evidence recorded');
  assert.match(byId['x03-matrix'].evidence,/独立复核/,'X-03 count raise still requires independent review');
+ assert.ok(byId['x03-review'].date==='2026-12-24','X-03 review-gap closure date recorded');
+ assert.match(byId['x03-review'].evidence,/5\/5/,'X-03 gap-closure spec evidence recorded');
+ assert.match(byId['x03-review'].evidence,/拒绝上调|第二次/,'first review rejection honestly recorded');
  assert.ok(byId['p2-edges'].date==='2026-12-23','P2 execution date recorded');
  assert.ok(byId['p2-edges'].items.join(' ').includes('U02-01')&&byId['p2-edges'].items.join(' ').includes('U06-04'),'P2 executed items listed');
  assert.match(byId['p2-edges'].evidence,/16\/16/,'P2 regression evidence recorded');

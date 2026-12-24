@@ -166,15 +166,16 @@ export async function projectData():Promise<ProjectCenterData>{
    {id:'p1-tail',title:'P1 尾批 · 四项先行',status:'done',date:'2026-12-23',items:['U04-05 视频完整生命周期','U02-04 剩余旧页权限失效','U01-01 双候选比较/陈旧冲突','U01-02 零交付全终止/再采购'],evidence:'合并回归 35/35（p1-tail-regression.log，16 spec）；零产品代码改动'},
    {id:'p2-edges',title:'P2 边界批次 · 9 项',status:'done',date:'2026-12-23',items:['U02-01 邀请过期真实页面','U02-02 双页面并发确认（同 payload 幂等）','U02-03 失败分支同链','U02-05 畸形 token 错误路径','U01-03 计划/简报失败分支','U01-05 服务咨询补充分支','U03-04 来源冻结同链','U05-06 变更差额凭据组合','U06-04 损坏源/撤权次级分支'],evidence:'合并回归 16/16（p2-batch-regression.log，6 spec）；零产品代码改动；DB 真并发仍由后端并发套件承担'},
    {id:'x03-matrix',title:'X-03 角色目标矩阵 · 证据绑定',status:'done',date:'2026-12-23',items:['41 行 × 9 角色逐行绑定既有真实证据（docs/acceptance/2026-12-23-X03-role-target-matrix.md）','新增 x03-account-surface.spec.ts：九角色个人资料真实保存＋422 留形、工作区设置写边界、逐角色真实退出工作区','平台管理员改记阻塞：首次公共授权/发布前审核/安全日志三项主控决策暂缓'],evidence:'新 spec 10/10（x03-surface-third.log）；零产品代码改动；八角色五条件证据齐备，计数上调仍须独立复核，计数保持 0/4、0/4、0/1'},
+   {id:'x03-review',title:'X-03 首轮独立复核 · 缺口关闭',status:'done',date:'2026-12-24',items:['首轮对抗复核（30+ 格抽查）接受绑定交付但拒绝上调：四处角色级证据缺口＋行 1 命名偏差待决策＋台账两处表述瑕疵','新增 x03-review-gaps.spec.ts：admin/member 真实创建合作方＋录入线下报价、viewer 页面/API 双拒绝、创作者三角色真实退出、创作者成员真实 HTML/ZIP 版本导出','台账归属/级别更正；行 1 命名偏差登记为待主控确认口径项（不擅改矩阵或实现）'],evidence:'缺口 spec 5/5（x03-gaps-third.log）；关闭后合并回归 30/30（x03-gaps-regression-clean.log，8 spec）；零产品代码改动；首轮复核拒绝上调如实记录，计数保持 0/4、0/4、0/1，上调须第二次独立复核＋命名口径确认'},
   ],
   lines:[
-   {id:'x03',title:'X-03 角色级完整目标矩阵',status:'next',summary:'唯一能把品牌端 0/4、创作者端 0/4 计入分子的线。2026-12-23 证据绑定已完成：41 行 × 9 角色逐行绑定＋新增 x03-account-surface.spec.ts 10/10（docs/acceptance/2026-12-23-X03-role-target-matrix.md）；八角色第4节五条件证据齐备，剩余动作只有独立复核，计数保持 0/4、0/4、0/1。平台管理员为阻塞：首次公共授权/发布前审核/安全日志三项主控决策暂缓。'},
+   {id:'x03',title:'X-03 角色级完整目标矩阵',status:'next',summary:'唯一能把品牌端 0/4、创作者端 0/4 计入分子的线。2026-12-23 证据绑定完成；2026-12-24 首轮独立对抗复核拒绝上调（四处角色级证据缺口＋行 1 命名偏差），同日缺口 spec 5/5 关闭 A/B/C/E、台账更正、命名偏差登记为待主控确认口径项。剩余：第二次独立复核＋行 1 命名口径确认；计数保持 0/4、0/4、0/1。平台管理员为阻塞：首次公共授权/发布前审核/安全日志三项主控决策暂缓。'},
    {id:'q-plan',title:'Q 图文检索与局部生成',status:'blocked',summary:'实现规划已出具（docs/superpowers/specs/2026-12-23-Q-rag-implementation-design.md）：Q2 嵌入先导→Q3 向量索引/混合检索→Q4 证据选择→Q5 生成适配（接 J 协议）→Q6 生命周期→Q7 独立复核，每包测试先行。放行门槛：八角色独立复核（Q4 起业务接入）、模型下载/安装/外部 API 须用户确认、私有数据不出本机；词项基线保留为降级路径。当前仍暂停实施。'},
    {id:'x04',title:'X-04 发布基础设施',status:'blocked',summary:'生产部署、备份恢复、性能容量与安全审计未验收，releaseReady 仍 false；独立专项，需主控明确授权后启动。'},
    {id:'s-docs',title:'S 论文与学校交付',status:'blocked',summary:'过程材料与论文交付按原规划推进；不由代码完成推定通过，本中心不代写结论。'},
   ],
   paused:['Q（RAG/图像编码/向量索引/生成）：实施仍暂停；实现规划已于 2026-12-23 出具（Q2—Q7 分包＋放行门槛），放行须八角色独立复核与用户确认模型下载/安装','平台管理员首次公共授权：按 2026-12-23 主控决策暂不授权，主库不建平台管理员；隔离 fixture 中的测试管理员不算公共授权','远程推送：2026-12-23 用户明确「做完就推送」，本轮完成后推送 feat/module-01（此前暂不推送决定已被取代）'],
-  evidenceDocIds:ids(['2026-12-22-U01-U06-integration-backlog','开发顺序与联调放行','角色权限与进度','2026-12-23-P0-decisions-U04-U01','2026-12-23-X03-role-target-matrix','2026-12-23-Q-rag-implementation-design','verification']),
+  evidenceDocIds:ids(['2026-12-22-U01-U06-integration-backlog','开发顺序与联调放行','角色权限与进度','2026-12-23-P0-decisions-U04-U01','2026-12-23-X03-role-target-matrix','2026-12-23-X03-independent-review','2026-12-23-Q-rag-implementation-design','verification']),
  };
  return {updatedAt:new Date().toISOString(),documents,roadmap,
   chains:chainNames.map((title,i)=>({id:`U0${i+1}`,title,status:'scoped',covered:covered[i],missing:missing[i],evidenceDocIds:ids([...closureDocs[i],'2026-12-21-U01-U06-closure-consolidation','verification','功能说明'])})),
