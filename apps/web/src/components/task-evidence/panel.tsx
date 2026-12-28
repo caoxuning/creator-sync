@@ -30,7 +30,7 @@ function EvidenceContent({endpoint,sourceVersion}:{endpoint:string;sourceVersion
     {expanded&&<div id={uid} className="te-body">
       {data&&<p className="te-caption">{data.mode==='hybrid'?'混合检索：文字与图像语义向量':'文字与文件名检索'}</p>}
       <form className="te-search" role="search" aria-label="任务资料检索" onSubmit={event=>{event.preventDefault();void reader.current?.search(query);}}>
-        <label className="te-input"><Search size={16} aria-hidden="true"/><input aria-label="检索任务资料" value={query} maxLength={200} onChange={event=>{reader.current?.clear();setQuery(event.target.value);}} type="text"/></label>
+        <label className="te-input"><Search size={16} aria-hidden="true"/><input aria-label="检索任务资料" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} value={query} maxLength={200} onChange={event=>{reader.current?.clear();setQuery(event.target.value);}}/></label>
         <button type="submit" className="button secondary" aria-label="搜索资料" title="搜索资料"><Search size={16} aria-hidden="true"/>搜索资料</button>
       </form>
       <p className="te-status" role="status" aria-live="polite">{state.loading?'正在检索资料…':data?`来源 v${data.source_version} · 共 ${data.total} 条${data.total>data.items.length?`，显示 ${data.items.length} 条`:''}${data.duplicates_merged>0?` · 已合并 ${data.duplicates_merged} 条近似重复`:''}`:'当前来源 v'+sourceVersion}</p>

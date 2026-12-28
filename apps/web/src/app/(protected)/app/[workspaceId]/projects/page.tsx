@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '合作项目' };
 import { Suspense } from 'react';
 import { WorkspaceProjects } from '@/components/creator-production/boundary';
 import { Loading } from '@/components/ui';

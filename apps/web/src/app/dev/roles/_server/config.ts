@@ -20,7 +20,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 function exact(value: unknown, keys: readonly string[]): asserts value is Record<string, unknown> {
-  if (!record(value) || Object.keys(value).sort().join(',') !== [...keys].sort().join(',')) throw Error('Invalid private config');
+  if (!record(value) || Object.keys(value).toSorted().join(',') !== keys.toSorted().join(',')) throw Error('Invalid private config');
 }
 export function validateConfig(value: unknown, complete = false): DemoConfig {
   exact(value, ['version','instance','ready','workspace','accounts']);

@@ -33,7 +33,7 @@ import {useWorkspace} from '../shell';
 import {useSession} from '../session';
 import {createExecutionReadGuard} from '../project-execution/domain';
 import { channelLabels, contentLabels, contentUnits } from "@/lib/planning-domain";
-import { Feedback, LoadError, Loading } from "../ui";
+import { DateText, Feedback, LoadError, Loading } from "../ui";
 import {
   BrandFilter,
   Details,
@@ -97,7 +97,7 @@ function ProjectsContent() {
   if (legacyId) return <Loading label="正在打开项目" />;
   return (
     <section className="cat-scope brand-page bw-page">
-      <PageHeading title="合作项目" />
+      <PageHeading title="合作项目" lede="查看已确认的合作项目、交付进度与验收状态。" />
       <Filters query={filters.query} setQuery={filters.setQuery}>
         <BrandFilter
           value={filters.brand}
@@ -124,7 +124,7 @@ function ProjectsContent() {
           </strong>
         </div>
       )}
-      <ResourceState resource={rows} empty="暂无合作项目">
+      <ResourceState resource={rows} empty="暂无合作项目" description="需求简报确认报价后即可立项，项目与交付进度会显示在这里。">
         <ListTable
           caption="合作项目清单"
           headings={["项目 / 品牌", "截止日期", "约定金额", "任务", "状态"]}
@@ -292,8 +292,6 @@ function ProjectDetailContent({ id }: { id: string }) {
       ) : (
         <div className="bw-detail" aria-busy={detail.loading}>
           <Feedback error={mutation.error??feedbackRefreshError} success={mutation.success} />
-          <ProjectNextWork project={project} tasks={tasks} changes={changes} manager={manager} writable={!!writable}
-            canClose={gate} onArchive={()=>setArchiving(true)}/>
           <div className="bw-summary-toolbar">
             <div className="bw-detail-bar">
               <Status value={project.status}>
@@ -344,6 +342,8 @@ function ProjectDetailContent({ id }: { id: string }) {
               )}
             </div>
           </div>
+          <ProjectNextWork project={project} tasks={tasks} changes={changes} manager={manager} writable={!!writable}
+            canClose={gate} onArchive={()=>setArchiving(true)}/>
           {brands.error && (
             <LoadError message={brands.error} retry={brands.reload} />
           )}
@@ -499,9 +499,7 @@ function ProjectDetailContent({ id }: { id: string }) {
                     ["立项合作方", partnerName ?? "快照未记录名称"],
                     [
                       "更新时间",
-                      <time key="updated" dateTime={project.updated_at}>
-                        {new Date(project.updated_at).toLocaleString("zh-CN")}
-                      </time>,
+                      <DateText key="updated" value={project.updated_at} />,
                     ],
                   ]}
                 />
@@ -590,7 +588,7 @@ function ScopeChanges({
             </button>
           )}
         </header>
-        <ResourceState resource={changes} empty={bilateral?'无内部变更记录，双方协商请进入合作变更。':'暂无范围变更'}>
+        <ResourceState resource={changes} compact empty={bilateral?'无内部变更记录，双方协商请进入合作变更。':'暂无范围变更'}>
           <ol className="bw-timeline">
             {changes.data?.items.map((change) => (
               <li key={change.id}>
@@ -613,9 +611,7 @@ function ScopeChanges({
                     ["新截止日期", change.new_due_date ?? "不调整"],
                     [
                       "发起时间",
-                      <time key="date" dateTime={change.created_at}>
-                        {new Date(change.created_at).toLocaleString("zh-CN")}
-                      </time>,
+                      <DateText key="date" value={change.created_at} />,
                     ],
                   ]}
                 />
@@ -623,9 +619,7 @@ function ScopeChanges({
                 {change.reviewed_at && (
                   <p className="cat-muted">
                     审批时间：
-                    <time dateTime={change.reviewed_at}>
-                      {new Date(change.reviewed_at).toLocaleString("zh-CN")}
-                    </time>
+                    <DateText value={change.reviewed_at} />
                   </p>
                 )}
                 {writable && manager && change.status === "pending" && (

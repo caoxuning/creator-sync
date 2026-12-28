@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import { useSession } from '../session';
 import { ConfirmDialog, DateText, Feedback, IconAction, LoadError, Loading } from '../ui';
 import { PlatformHeading } from '../platform-nav';
@@ -21,6 +21,7 @@ function AccountsScope({ identity }: { identity: string }) {
   const store = useMemo(() => new PlatformAccountsStore(), []);
   const state = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
   const [query, setQuery] = useState(''), [filter, setFilter] = useState(''), [dialog, setDialog] = useState(false);
+  const detailHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { void store.start(identity); return () => store.close(); }, [identity, store]);
   useEffect(() => { if (state.phase === 'denied' || state.phase === 'error') { setQuery(''); setFilter(''); setDialog(false); } }, [state.phase]);
   useEffect(() => {
@@ -43,6 +44,7 @@ function AccountsScope({ identity }: { identity: string }) {
     return () => { window.removeEventListener('beforeunload', leave); document.removeEventListener('click', click, true); window.removeEventListener('popstate', back, true); };
   }, [store]);
   const selected = state.selected, command = state.command, locked = store.locked();
+  useEffect(() => { if (selected?.id) detailHeading.current?.focus(); }, [selected?.id]);
   function select(id: string) { if (store.locked()) return; if (store.dirty()) { if (!window.confirm('切换账户将丢弃未提交的办理原因，是否继续？')) return; store.discard(); } void store.select(id); }
   function closeDetail() { if (store.locked()) return; if (store.dirty()) { if (!window.confirm('关闭将丢弃未提交的办理原因，是否继续？')) return; store.discard(); } store.closeDetail(); }
   async function logout() { if (store.locked()) return; if (store.dirty()) { if (!window.confirm('退出将丢弃未提交的办理原因，是否继续？')) return; store.discard(); } if (await store.logout()) { setUser(null); window.location.assign('/login'); } }
@@ -62,18 +64,18 @@ function AccountsScope({ identity }: { identity: string }) {
         <section aria-label="账户列表" className="pa-list" aria-busy={state.listLoading}>
           {state.listLoading ? <Loading label="正在加载账户" /> : null}
           {state.listError ? <LoadError message={state.listError} retry={() => void store.list()} /> : null}
-          {state.list ? <><table><thead><tr><th>账户</th><th>状态</th><th>平台权限</th><th>注册时间</th><th><span className="pa-sr">操作</span></th></tr></thead><tbody>{state.list.items.map(item => <tr key={item.id} aria-selected={state.selectedId === item.id}><td><strong>{item.name}</strong><span className="pa-email">{item.email}</span></td><td><span className={`pa-status ${item.suspended ? 'paused' : ''}`}>{item.suspended ? '暂停' : '有效'}</span></td><td>{item.is_platform_admin ? '平台管理员' : '普通账户'}</td><td><DateText value={item.created_at} /></td><td><button type="button" className="pa-detail-link" disabled={locked} aria-label={`查看详情 ${item.name}`} onClick={() => select(item.id)}>查看详情<ChevronRight size={15} aria-hidden="true" /></button></td></tr>)}</tbody></table>
-          {state.list.items.length === 0 ? <p className="pa-empty">没有符合条件的账户。</p> : null}
+          {state.list ? <><table><caption className="pa-sr">账户列表</caption><thead><tr><th scope="col">账户</th><th scope="col">状态</th><th scope="col">平台权限</th><th scope="col">注册时间</th><th scope="col"><span className="pa-sr">操作</span></th></tr></thead><tbody>{state.list.items.map(item => <tr key={item.id} aria-selected={state.selectedId === item.id}><td><strong>{item.name}</strong><span className="pa-email">{item.email}</span></td><td><span className={`pa-status ${item.suspended ? 'paused' : ''}`}>{item.suspended ? '暂停' : '有效'}</span></td><td>{item.is_platform_admin ? '平台管理员' : '普通账户'}</td><td><DateText value={item.created_at} /></td><td><button type="button" className="pa-detail-link" disabled={locked} aria-label={`查看详情 ${item.name}`} onClick={() => select(item.id)}>查看详情<ChevronRight size={15} aria-hidden="true" /></button></td></tr>)}</tbody></table>
+          {state.list.items.length === 0 ? <div className="pa-empty"><Inbox size={24} aria-hidden="true"/><h3>没有符合条件的账户。</h3><p>换一个关键词或放宽账户状态筛选后再试。</p></div> : null}
           <Pager total={state.list.total} offset={state.offset} onPage={offset => void store.list(state.q, state.filter, offset)} /></> : null}
         </section>
         {state.detailLoading && !selected ? <Loading label="正在加载账户详情" /> : null}
         {state.detailError ? <LoadError message={state.detailError} retry={() => state.reconciling ? void store.reconcile() : state.selectedId && select(state.selectedId)} /> : null}
         {state.reconciling ? <p role="status">正在核对最新账户状态，核对完成前不能办理。</p> : null}
         {selected ? <section className="pa-detail" aria-label="账户详情">
-          <div className="pa-section-heading"><h2>{selected.name}</h2><div className="pa-detail-actions"><span aria-label="当前账户状态" className={`pa-status ${selected.suspended ? 'paused' : ''}`}>{selected.suspended ? '暂停' : '有效'}</span><IconAction label="关闭账户详情" disabled={locked} onClick={closeDetail}><X size={17} /></IconAction></div></div>
+          <div className="pa-section-heading"><h2 ref={detailHeading} tabIndex={-1}>{selected.name}</h2><div className="pa-detail-actions"><span aria-label="当前账户状态" className={`pa-status ${selected.suspended ? 'paused' : ''}`}>{selected.suspended ? '暂停' : '有效'}</span><IconAction label="关闭账户详情" disabled={locked} onClick={closeDetail}><X size={17} /></IconAction></div></div>
           <dl className="pa-facts"><div><dt>账户邮箱</dt><dd>{selected.email}</dd></div><div><dt>账户编号</dt><dd className="pa-id">{selected.id}</dd></div><div><dt>注册时间</dt><dd><DateText value={selected.created_at} /></dd></div><div><dt>状态版本</dt><dd>{selected.status_version}</dd></div></dl>
           {selected.is_platform_admin || selected.id === identity ? <p className="pa-protected"><ShieldCheck size={17} aria-hidden="true" />平台管理员受保护</p> : <div className="pa-operation">
-            <label htmlFor="pa-reason">办理原因</label><textarea id="pa-reason" value={state.reason} disabled={locked} onChange={e => store.setReason(e.target.value)} rows={3} aria-describedby="pa-reason-count" /><div className="pa-operation-footer"><span id="pa-reason-count">{Array.from(state.reason).length} / 1000</span><button className={`button ${selected.suspended ? 'primary' : 'secondary'}`} disabled={locked || !state.reason.trim() || Array.from(state.reason.trim()).length > 1000} onClick={() => { if (store.prepare()) setDialog(true); }}>{selected.suspended ? '恢复账户' : '暂停账户'}</button></div>
+            <label htmlFor="pa-reason">办理原因</label><textarea id="pa-reason" maxLength={1000} required value={state.reason} disabled={locked} onChange={e => store.setReason(e.target.value)} rows={3} aria-describedby="pa-reason-count" /><div className="pa-operation-footer"><span id="pa-reason-count">{Array.from(state.reason).length} / 1000</span><button className={`button ${selected.suspended ? 'primary' : 'secondary'}`} disabled={locked || !state.reason.trim() || Array.from(state.reason.trim()).length > 1000} onClick={() => { if (store.prepare()) setDialog(true); }}>{selected.suspended ? '恢复账户' : '暂停账户'}</button></div>
           </div>}
           {state.commandError && !dialog ? <Feedback error={state.commandError} /> : null}
           {command?.phase === 'unknown' && !dialog ? <div className="pa-unknown"><p>请求编号：<span className="pa-id">{command.input.request_id}</span></p><button className="button secondary" onClick={() => void store.submit()}>原请求重试</button></div> : null}

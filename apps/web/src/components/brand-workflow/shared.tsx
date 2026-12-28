@@ -12,7 +12,7 @@ import {
 } from "react";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
 import { MotionConfig } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Inbox, Plus, Search } from "lucide-react";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import type { Brand, Items } from "@/lib/catalog";
 import { briefLabels, clampPageOffset } from "@/lib/brand-workflow";
@@ -441,10 +441,12 @@ export function Editor({
 export function PageHeading({
   title,
   addLabel,
+  lede,
   onAdd,
 }: {
   title: string;
   addLabel?: string;
+  lede?: string;
   onAdd?: () => void;
 }) {
   return (
@@ -457,6 +459,7 @@ export function PageHeading({
         <h1 tabIndex={-1} id="bw-title">
           {title}
         </h1>
+        {lede ? <p className="page-lede">{lede}</p> : null}
       </div>
       {onAdd && (
         <button className="cat-button primary" onClick={onAdd}>
@@ -554,6 +557,8 @@ export function Pagination({
 export function ResourceState({
   resource,
   empty = "暂无记录",
+  description,
+  compact = false,
   children,
 }: {
   resource: {
@@ -563,6 +568,8 @@ export function ResourceState({
     reload: () => void;
   };
   empty?: string;
+  description?: string;
+  compact?: boolean;
   children: ReactNode;
 }) {
   if (resource.loading && !resource.data) return <Loading />;
@@ -570,8 +577,10 @@ export function ResourceState({
     return <LoadError message={resource.error} retry={resource.reload} />;
   if (!resource.data?.items.length)
     return (
-      <div className="cat-empty">
+      <div className={compact ? "cat-empty compact" : "cat-empty"}>
+        <Inbox aria-hidden="true" />
         <h3>{empty}</h3>
+        {description ? <p>{description}</p> : null}
       </div>
     );
   return <>{children}</>;

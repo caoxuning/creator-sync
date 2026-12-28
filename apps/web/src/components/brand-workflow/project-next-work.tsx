@@ -41,7 +41,7 @@ export function ProjectNextWork({project,tasks,changes,manager,writable,canClose
         return <li key={task.id} data-status={task.status}>
           <span className="bw-next-task-icon">{task.status==='submitted'?<CheckCheck size={18}/>:<ClipboardList size={18}/>}</span>
           <div><strong>{task.title}</strong><span>{taskLabels[task.status]} · {taskAssigneeLabel(task,externalProduction)} · <time dateTime={task.due_date}>{task.due_date}</time></span></div>
-          <Link className="cat-button" href={taskHref(task)} scroll={false} aria-label={`${verb} ${task.title}`}>{verb}<ArrowUpRight size={15}/></Link>
+          <Link className="cat-button primary" href={taskHref(task)} scroll={false} aria-label={`${verb} ${task.title}`}>{verb}<ArrowUpRight size={15}/></Link>
         </li>;
       })}</ul> : canClose ? <div className="bw-work-closeout"><p>约定交付数量已齐备，任务、变更、资料核对与人员交接已满足归档条件。</p>{manager&&writable ? <button className="cat-button primary" onClick={onArchive}><CheckCheck size={16}/>核对归档</button>:<span className="cat-muted">等待负责人完成收尾核对。</span>}</div> : <p className="cat-muted">{externalProduction?'制作任务由创作者团队安排，正式提交后可在此审阅；交付齐全后还需创作者确认收尾。':project.task_count===0?'合作已确认，接下来安排交付任务。':'当前没有需要推进的交付任务，请核对任务与范围。'}<a className="text-link" href="#bw-project-tasks">{writable&&!externalProduction?'安排交付任务':'查看任务清单'}</a></p>}
     {!archived && changes.error && <LoadError message={changes.error} retry={changes.reload}/>}

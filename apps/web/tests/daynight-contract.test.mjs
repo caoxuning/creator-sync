@@ -64,6 +64,7 @@ test('theme toggle component persists choice, respects system preference, guards
     'data-testid="theme-toggle"', 'bcp:theme', 'localStorage',
     'prefers-color-scheme: dark', 'matchMedia',
     'aria-label', 'aria-pressed', 'dataset.theme',
+    'meta[name="color-scheme"]', 'removeItem', 'window.addEventListener("storage"',
   ]) assert.ok(src.includes(hook), `theme toggle missing: ${hook}`);
   // Explicit stored choice wins over the system preference.
   const stored = src.indexOf('getItem');
@@ -84,8 +85,8 @@ test('root layout applies the stored theme before paint and tolerates hydration'
   // executes it on client navigations. It lives in ThemeBoot via useServerInsertedHTML
   // (node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md).
   assert.ok(!layout.includes('<script'), 'layout must not render a raw JSX script');
-  assert.match(layout, /import\s*\{\s*ThemeBoot\s*\}\s*from\s*['"]@\/components\/theme-boot['"]/);
-  assert.match(layout, /<head><ThemeBoot\s*\/><\/head>/, 'ThemeBoot must render inside <head>, before anything can suspend');
+  assert.match(layout, /<meta name="color-scheme" content="light dark"/, 'color-scheme meta must be in the document head');
+  assert.match(layout, /<head>[\s\S]*<ThemeBoot\s*\/>[\s\S]*<\/head>/, 'ThemeBoot must render inside <head>, before anything can suspend');
 
   const boot = read('src/components/theme-boot.tsx');
   assert.match(boot, /^"use client"/);
@@ -102,6 +103,9 @@ test('root layout applies the stored theme before paint and tolerates hydration'
   assert.match(script, /try\s*\{/);
   assert.match(script, /catch/);
   assert.match(script, /data(?:set\.theme|-theme)/);
+  // The boot script must also keep <meta name="color-scheme"> in sync before paint.
+  assert.match(script, /meta\[name="color-scheme"\]/);
+  assert.match(script, /light dark/);
 });
 
 test('shell renders the toggle without dropping any navigation hook', () => {

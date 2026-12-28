@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '创作详情' };
 import {Suspense} from 'react';
 import {WorkspaceCreative} from '@/components/creator-production/creative-boundary';
 import {Loading} from '@/components/ui';

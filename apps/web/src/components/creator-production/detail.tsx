@@ -115,7 +115,7 @@ function Detail({id}:{id:string}) {
   if(resource.loading||resource.error||!value)return <section className="production-page"><Link className="production-back" href={`/app/${workspace.id}/projects`}><ArrowLeft size={16}/>返回我的项目</Link>{resource.loading?<Loading label="正在加载制作项目"/>:<LoadError message={resource.error??'项目暂不可用。'} retry={refresh}/>} {dirty&&<div className="production-notice"><strong>未保存的制作草稿仍保留</strong><p>重新加载项目成功后可继续核对，不会自动覆盖。</p></div>}{cacheFeedback}{leaveDialog}</section>;
   const permissions=productionPermissions(workspace.role,user?.id??'',value);
   const selected=value.tasks.find(task=>task.id===taskId);
-  const sorted=[...value.tasks].sort((a,b)=>taskPriority(a.status)-taskPriority(b.status)||a.due_date.localeCompare(b.due_date));
+  const sorted=value.tasks.toSorted((a,b)=>taskPriority(a.status)-taskPriority(b.status)||a.due_date.localeCompare(b.due_date));
   const mine=sorted.filter(task=>task.assignee_id===user?.id&&!['accepted','cancelled'].includes(task.status));
   function taskUpdated(_next:ProductionTask){setNotice('任务记录已保存。');resource.reload();}
   function saveArrangement(body:Record<string,unknown>) {

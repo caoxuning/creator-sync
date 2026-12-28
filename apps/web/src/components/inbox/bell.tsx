@@ -32,5 +32,5 @@ function ScopedBell({workspaceId,scope,active}:InboxBellProps&{scope:string;acti
   return()=>{live=false;clear();stopTimer();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('inbox:changed',changed);window.removeEventListener('inbox:denied',refusal);window.removeEventListener('bcp:unauthenticated',expire);};
  },[workspaceId,scope]); // active reads the parent scope ref, not a captured identity.
  const label=`通知与待办，${count===null?'未读数未知':count+'条未读'}`;
- return <span className="InboxBell tooltip-anchor"><Link href={`/app/${encodeURIComponent(workspaceId)}/notifications`} aria-label={label} aria-describedby={tip} title={error||'通知与待办'}><Bell size={20} aria-hidden="true"/><span className="InboxBadge" aria-hidden="true">{count===null?'—':count>99?'99+':count}</span></Link><span className="tooltip" role="tooltip" id={tip}>{error||'通知与待办'}</span></span>;
+ return <span className="InboxBell tooltip-anchor"><Link href={`/app/${encodeURIComponent(workspaceId)}/notifications`} aria-label={label} aria-describedby={error?tip:undefined} title={error||undefined}><Bell size={20} aria-hidden="true"/><span className="InboxBadge" aria-hidden="true">{count===null?'—':count>99?'99+':count}</span></Link><span className="tooltip" role={error?'tooltip':undefined} aria-hidden={error?undefined:true} id={tip}>{error||'通知与待办'}</span></span>;
 }

@@ -9,7 +9,7 @@ export type Slot = typeof slots[number];
 type Account = {email:string;password:string;userId:string;workspaceId:string|null};
 export type Config = {version:1;instance:string;schema:string;apiBase:string;webOrigin:string;accounts:Record<Slot,Account>};
 function exact(v:unknown, keys:readonly string[]): asserts v is Record<string,unknown> {
-  if (!v || typeof v!=='object' || Array.isArray(v) || Object.keys(v).sort().join(',')!==[...keys].sort().join(',')) throw Error('Invalid private fixture');
+  if (!v || typeof v!=='object' || Array.isArray(v) || Object.keys(v).toSorted().join(',')!==keys.toSorted().join(',')) throw Error('Invalid private fixture');
 }
 export function validateConfig(v:unknown):Config {
   exact(v,['version','instance','schema','apiBase','webOrigin','accounts']);

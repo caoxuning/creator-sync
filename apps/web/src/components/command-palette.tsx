@@ -23,7 +23,7 @@ export function CommandPalette({ open, onOpen, onClose, groups, activePath }: {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -31,11 +31,6 @@ export function CommandPalette({ open, onOpen, onClose, groups, activePath }: {
         event.preventDefault();
         if (open) onClose();
         else onOpen();
-        return;
-      }
-      if (open && event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
       }
     }
     window.addEventListener('keydown', handleKey);
@@ -43,17 +38,30 @@ export function CommandPalette({ open, onOpen, onClose, groups, activePath }: {
   }, [open, onOpen, onClose]);
 
   useEffect(() => {
-    if (open) {
-      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      setQuery('');
-      setIndex(0);
-      const frame = requestAnimationFrame(() => input.current?.focus());
-      return () => cancelAnimationFrame(frame);
+    const node = dialog.current;
+    if (!node) return;
+    // 原生 <dialog> 的 showModal() 提供焦点限制、顶层渲染、Esc/返回手势关闭与焦点归还。
+    node.setAttribute('closedby', 'any');
+    if (!open) {
+      if (node.open) node.close();
+      return;
     }
-    const target = opener.current;
-    opener.current = null;
-    if (target?.isConnected) target.focus();
+    if (!node.open) node.showModal();
+    setQuery('');
+    setIndex(0);
+    const frame = requestAnimationFrame(() => input.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open]);
+
+  function handleBackdropClick(event: React.MouseEvent<HTMLDialogElement>) {
+    // closedby="any" 在支持浏览器中原生处理点击外部；为不支持 closedby 的浏览器保留坐标回退。
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+    const node = dialog.current;
+    if (!node || event.target !== node) return;
+    const rect = node.getBoundingClientRect();
+    const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    if (outside) onClose();
+  }
 
   const sections = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -111,21 +119,22 @@ export function CommandPalette({ open, onOpen, onClose, groups, activePath }: {
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setIndex((current - 1 + flat.length) % flat.length);
-    } else if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+    } else if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
       event.preventDefault();
       const item = flat[current];
       if (item) navigate(item.href);
     }
   }
 
-  if (!open) return null;
   return (
-    <div
-      className="command-overlay"
-      role="presentation"
-      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    <dialog
+      ref={dialog}
+      id="command-palette-dialog"
+      className="command-dialog"
+      aria-label="快速跳转"
+      onClose={onClose}
+      onClick={handleBackdropClick}
     >
-      <div className="command-dialog" role="dialog" aria-modal="true" aria-label="快速跳转">
         <div className="command-search">
           <Search size={18} aria-hidden="true" />
           <input
@@ -182,7 +191,6 @@ export function CommandPalette({ open, onOpen, onClose, groups, activePath }: {
           <span><CornerDownLeft size={13} /> 打开</span>
           <span><kbd>esc</kbd> 关闭</span>
         </div>
-      </div>
-    </div>
+    </dialog>
   );
 }

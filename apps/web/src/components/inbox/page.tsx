@@ -1,16 +1,17 @@
 'use client';
 import Link from 'next/link';
-import {ArrowUpRight,Check,ChevronLeft,ChevronRight,RefreshCw} from 'lucide-react';
+import {ArrowUpRight,Check,ChevronLeft,ChevronRight,Inbox,RefreshCw} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import {useWorkspace} from '../shell';
+import {tablistKeyDown} from '../../lib/tablist';
 import {useSession} from '../session';
-import {ConfirmDialog,IconAction} from '../ui';
+import {ConfirmDialog,IconAction,Loading} from '../ui';
 import {InboxTransport,InboxError,inboxError,inboxQuery,isAbort,notificationCategories,notificationPage,readOut,scopeKey,sourceHref,todoCategories,todoPage,type InboxNotificationPage,type InboxTodoPage} from './domain';
 import './inbox.css';
 export function InboxPage(){
  const {workspace}=useWorkspace(),{user,loading}=useSession();
  const scope=scopeKey(workspace.id,workspace.role,user?.id??'')+String(loading),current=useRef(scope);current.current=scope;
- if(!user||loading)return null;
+ if(!user||loading)return <Loading label="正在确认登录状态"/>;
  return <Workbench key={scope} wid={workspace.id} role={workspace.role} userId={user.id} active={()=>current.current===scope}/>;
 }
 function Workbench({wid,role,userId,active}:{wid:string;role:string;userId:string;active:()=>boolean}){
@@ -58,7 +59,7 @@ function Workbench({wid,role,userId,active}:{wid:string;role:string;userId:strin
  const stamp=(s:string)=>new Date(s).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
  return <section className="InboxRoot" aria-label="通知与待办">
   <header className="InboxHeading"><div><h1>通知与待办</h1><p>近30天 · 通知 <span>{knownUnread!==null?`${knownUnread} 条未读`:'未读数待确认'}</span></p></div><IconAction label="刷新通知与待办" disabled={locked||denied} onClick={()=>reset(()=>{},offset===0)}><RefreshCw size={18}/></IconAction></header>
-  <div className="InboxTabs" role="tablist" aria-label="收件箱视图">{(['notifications','todos'] as const).map(t=><button key={t} role="tab" aria-selected={tab===t} disabled={locked} onClick={()=>reset(()=>{setTab(t);setCategory('');})}>{t==='notifications'?'通知':'我的待办'}</button>)}</div>
+  <div className="InboxTabs" role="tablist" aria-label="收件箱视图" onKeyDown={tablistKeyDown}>{(['notifications','todos'] as const).map(t=><button key={t} role="tab" aria-selected={tab===t} disabled={locked} onClick={()=>reset(()=>{setTab(t);setCategory('');})}>{t==='notifications'?'通知':'我的待办'}</button>)}</div>
   <div className="InboxToolbar"><label>{tab==='notifications'?'通知类别':'待办类别'}<select aria-label={tab==='notifications'?'通知类别':'待办类别'} disabled={locked||denied} value={category} onChange={e=>reset(()=>setCategory(e.target.value))}><option value="">全部类别</option>{Object.entries(tab==='notifications'?notificationCategories:todoCategories).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
    {tab==='notifications'&&<><label className="InboxCheck"><input type="checkbox" checked={unread} disabled={locked||denied} onChange={e=>reset(()=>setUnread(e.target.checked))}/>仅未读</label><div className="InboxActions"><button disabled={locked||!selected.length||denied} onClick={()=>prepare(selected)}>标记所选已读</button><button disabled={locked||loading||!notifications?.items.some(r=>!r.read)||denied} onClick={()=>prepare(notifications!.items.filter(r=>!r.read).map(r=>r.id))}>标记本页已读</button></div></>}
   </div>
@@ -66,8 +67,8 @@ function Workbench({wid,role,userId,active}:{wid:string;role:string;userId:strin
   {error&&<div role="alert" className="InboxError">{error} {!denied&&<button disabled={locked} onClick={()=>setVersion(v=>v+1)}>重试</button>}</div>}
   {unknown&&!dialog&&<div className="InboxError" role="status">标读结果未知 <button onClick={()=>setDialog(true)}>重试原请求</button><button onClick={()=>discard()}>放弃待重试记录</button></div>}
   <div role="tabpanel" aria-label={tab==='notifications'?'通知':'我的待办'} aria-busy={loading}>
-   {loading&&<p role="status" className="InboxEmpty">正在加载…</p>}
-   {!loading&&!error&&!rows?.length&&<p className="InboxEmpty">{tab==='todos'?'暂无待办':'暂无通知'}</p>}
+   {loading&&<p role="status" className="InboxLoading">正在加载…</p>}
+   {!loading&&!error&&!rows?.length&&<p className="InboxEmpty"><Inbox size={26} aria-hidden="true"/>{tab==='todos'?'暂无待办':'暂无通知'}</p>}
    {tab==='notifications'?notifications?.items.map(row=><article className="InboxRow" key={row.id} aria-label={row.title}><input type="checkbox" aria-label={'选择通知 '+row.title} disabled={locked||row.read||loading} checked={selected.includes(row.id)} onChange={e=>setSelected(ids=>e.target.checked?[...ids,row.id]:ids.filter(id=>id!==row.id))}/><div className="InboxRowBody"><div className="InboxMeta"><span>{notificationCategories[row.category]}</span><span>{row.read?'已读':'未读'}</span><time dateTime={row.occurred_at}>{stamp(row.occurred_at)}</time></div><h2>{row.title}</h2><p>{row.resource_title}</p><small>{row.actor_name??'历史账号'}</small></div><div className="InboxRowActions">{sourceHref(row.source_href,wid)?<Link href={sourceHref(row.source_href,wid)!}>查看来源<ArrowUpRight size={15}/></Link>:<span>来源不可访问</span>}<IconAction label={'标记已读 '+row.title} disabled={locked||row.read||loading} onClick={()=>prepare([row.id])}><Check size={18}/></IconAction></div></article>):role!=='viewer'&&todos?.items.map(row=><article className="InboxRow todo" key={row.id}><div className="InboxRowBody"><div className="InboxMeta"><span>{todoCategories[row.category]}</span><span>{row.status_label}</span></div><h2>{row.title}</h2><p>{row.resource_title}</p>{row.due_label&&(row.starts_at||row.due_date)&&<small className={row.priority}>{row.due_label}：{row.starts_at?stamp(row.starts_at):row.due_date}</small>}</div>{sourceHref(row.source_href,wid)?<Link href={sourceHref(row.source_href,wid)!}>前往办理<ArrowUpRight size={15}/></Link>:<span>来源不可访问</span>}</article>)}
   </div>
   <footer className="InboxPagination"><span>{(tab==='notifications'?notifications:todos)?`共 ${total} 条`:'总数待确认'} · 第 {Math.floor(offset/24)+1} 页</span><div className="InboxActions"><IconAction label="上一页" disabled={locked||loading||!offset||denied} onClick={()=>paginate(-1)}><ChevronLeft size={18}/></IconAction><IconAction label="下一页" disabled={locked||loading||offset+24>=total||denied} onClick={()=>paginate(1)}><ChevronRight size={18}/></IconAction></div></footer>

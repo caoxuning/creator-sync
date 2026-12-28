@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '登录' };
 import { headers } from 'next/headers';
 import { AuthForm } from '@/components/auth-form';
 import { devLoginPrefill } from './_server/dev-prefill';

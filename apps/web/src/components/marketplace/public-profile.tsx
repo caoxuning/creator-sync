@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
 import {useState,useRef} from 'react';
 import {Save,Upload,EyeOff} from 'lucide-react';
 import {api} from '@/lib/api';
@@ -43,11 +44,12 @@ function ProfileEditor({data,path,manager,reload}:{data:ProfileDraft;path:string
 }
 
 export function PublicProfiles({id}:{id?:string}){
+  const pathname=usePathname();
   const [kind,setKind]=useState('creator'),[q,setQ]=useState(''),[offset,setOffset]=useState(0);
   const list=useResource<Page<ProfileSnapshot>>(id?null:`/marketplace/profiles?kind=${kind}&q=${encodeURIComponent(q)}&offset=${offset}&limit=24`);
   const detail=useResource<ProfileSnapshot>(id?`/marketplace/profiles/${encodeURIComponent(id)}`:null);
   const listings=useResource<Page<PublicListing>>(id?`/marketplace/listings?workspace_id=${encodeURIComponent(id)}&limit=100`:null);
-  return <div className="cat-scope market-public"><header className="market-public-header"><Link className="market-brand" href="/discover">品牌内容合作平台</Link><nav><Link href="/discover">作品与需求</Link><Link href="/discover/profiles">品牌与创作者</Link></nav></header><main className={`market-public-main${id?' market-profile-detail':''}`}>
+  return <div className="cat-scope market-public"><header className="market-public-header"><Link className="market-brand" href="/discover">品牌内容合作平台</Link><nav aria-label="公开门户导航"><Link href="/discover" aria-current={pathname?.startsWith('/discover/profiles')?undefined:'page'}>作品与需求</Link><Link href="/discover/profiles" aria-current={pathname?.startsWith('/discover/profiles')?'page':undefined}>品牌与创作者</Link></nav></header><main className={`market-public-main${id?' market-profile-detail':''}`}>
     {id?<>{detail.loading?<Loading/>:detail.error?<LoadError message={detail.error} retry={detail.reload}/>:detail.data&&<><h1>{detail.data.payload.display_name}</h1><p className="market-description">{detail.data.payload.description}</p><ul>{detail.data.payload.specialties.map((s,i)=><li key={i}>{s}</li>)}</ul><h2>已发布内容</h2>{listings.loading?<Loading/>:listings.error?<LoadError message={listings.error} retry={listings.reload}/>:<div className="market-profile-results">{listings.data?.items.map(item=><Link key={item.id} href={`/discover/${item.id}`}>{item.payload.title}</Link>)}{!listings.data?.items.length&&<p>暂无公开内容</p>}</div>}</>}</>:<><h1>品牌与创作者</h1><div className="market-filters"><input aria-label="搜索公开资料" maxLength={120} value={q} onChange={e=>{setQ(e.target.value);setOffset(0);}}/><select aria-label="资料类型" value={kind} onChange={e=>{setKind(e.target.value);setOffset(0);}}><option value="creator">创作者</option><option value="client">品牌</option></select></div>{list.loading?<Loading/>:list.error?<LoadError message={list.error} retry={list.reload}/>:<><div className="market-profile-results">{list.data?.items.map(item=><article key={item.workspace_id}><h2><Link href={`/discover/profiles/${item.workspace_id}`}>{item.payload.display_name}</Link></h2><p>{item.payload.description}</p><span>{item.payload.specialties.join(' · ')}</span></article>)}{!list.data?.items.length&&<p>暂无已发布资料</p>}</div><footer className="market-pagination"><span>{list.data?.total??0} 项</span><button className="cat-button" disabled={offset===0} onClick={()=>setOffset(offset-24)}>上一页</button><button className="cat-button" disabled={offset+24>=(list.data?.total??0)} onClick={()=>setOffset(offset+24)}>下一页</button></footer></>}</>}
   </main></div>;
 }

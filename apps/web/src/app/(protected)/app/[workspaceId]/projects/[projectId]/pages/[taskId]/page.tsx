@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '任务详情页' };
 import {Suspense} from 'react';
 import {WorkspaceDetailPageEditor} from '@/components/creator-production/detail-page-boundary';
 import {Loading} from '@/components/ui';

@@ -8,7 +8,7 @@ import type {CreativeContent,SharedMedia} from './types';
 
 function ReferenceImage({media,src}:{media:SharedMedia;src:string}){
   const [failed,setFailed]=useState(false);
-  return failed||!src?<span className="creative-image-placeholder"><ImageOff size={22} aria-hidden="true"/><span>图片暂不可读</span></span>:<img src={src} width={media.width} height={media.height} alt={media.filename} loading="lazy" onError={()=>setFailed(true)}/>;
+  return failed||!src?<span className="creative-image-placeholder"><ImageOff size={22} aria-hidden="true"/><span>图片暂不可读</span></span>:<img src={src} width={media.width} height={media.height} alt={media.filename} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>;
 }
 function Reference({media,base,cooperation}:{media:SharedMedia;base:string;cooperation:string}){
   return <ReferenceImage key={`${base}:${cooperation}:${media.id}`} media={media} src={referenceHref(base,cooperation,media.id)}/>;

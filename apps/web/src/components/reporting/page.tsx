@@ -1,10 +1,11 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowLeft,ArrowRight,Download,RefreshCw} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Download,FileText,RefreshCw} from 'lucide-react';
 import {useSession} from '../session';
 import {useWorkspace} from '../shell';
 import {attachmentName,defaultRange,money,overviewOut,recordPageOut,reportQuery,ReportingTransport,validRange,validateCsvBlob} from './domain';
 import type {ReportingCategory,ReportingOverview,ReportingRange,ReportingRecordPage} from './types';
+import {Loading} from '../ui';
 import './reporting.css';
 
 const categories:Record<ReportingCategory,string>={cooperation:'合作',delivery:'交付',finance:'费用',workload:'工作量'};
@@ -13,7 +14,7 @@ const statuses:Record<string,string>={pending:'待回应',accepted:'已接受',d
 export function ReportsPage(){
   const {workspace}=useWorkspace(),{user,loading}=useSession();
   const scope=`${workspace.id}:${workspace.kind}:${workspace.role}:${user?.id??''}:${loading}`,current=useRef(scope);current.current=scope;
-  if(!user||loading)return null;
+  if(!user||loading)return <Loading label="正在确认登录状态"/>;
   if(!['owner','admin'].includes(workspace.role))return <section className="reporting"><h1>经营统计</h1><p role="alert">仅所有者和管理员可查看经营统计。</p></section>;
   return <ReportsWorkspace key={scope} wid={workspace.id} kind={workspace.kind} scopeActive={()=>current.current===scope}/>;
 }
@@ -24,12 +25,12 @@ function ReportsWorkspace({wid,kind,scopeActive}:{wid:string;kind:string;scopeAc
   function refresh(){setOffset(0);setRevision(v=>v+1);}
   return <section className="reporting" aria-label="经营统计">
     <header className="reporting-heading"><div><h1>经营统计</h1><p>本方业务 · Asia/Shanghai</p></div><button type="button" title="刷新统计" aria-label="刷新统计" onClick={refresh} disabled={denied}><RefreshCw size={17}/></button></header>
-    <form className="reporting-range" onSubmit={event=>{event.preventDefault();if(!validRange(draft)){setInvalid(true);return;}setInvalid(false);setRange({...draft});refresh();}}>
-      <label>开始日期<input type="date" required max={defaultRange().end_date} value={draft.start_date} onChange={e=>setDraft({...draft,start_date:e.target.value})}/></label>
-      <label>结束日期<input type="date" required max={defaultRange().end_date} value={draft.end_date} onChange={e=>setDraft({...draft,end_date:e.target.value})}/></label>
+    <form className="reporting-range" onSubmit={event=>{event.preventDefault();if(!validRange(draft)){setInvalid(true);event.currentTarget.querySelector<HTMLInputElement>('input[type="date"]')?.focus();return;}setInvalid(false);setRange({...draft});refresh();}}>
+      <label>开始日期<input id="reporting-start" name="start_date" type="date" required aria-invalid={invalid} aria-describedby={invalid?'reporting-range-error':undefined} max={defaultRange().end_date} value={draft.start_date} onChange={e=>{setDraft({...draft,start_date:e.target.value});if(invalid)setInvalid(false);}}/></label>
+      <label>结束日期<input id="reporting-end" name="end_date" type="date" required aria-invalid={invalid} aria-describedby={invalid?'reporting-range-error':undefined} max={defaultRange().end_date} value={draft.end_date} onChange={e=>{setDraft({...draft,end_date:e.target.value});if(invalid)setInvalid(false);}}/></label>
       <button className="reporting-apply" disabled={denied}>应用范围</button>
     </form>
-    {invalid&&<p role="alert">请选择有效日期，开始不晚于结束、不含未来日期，且最多 366 天。</p>}
+    {invalid&&<p id="reporting-range-error" role="alert">请选择有效日期，开始不晚于结束、不含未来日期，且最多 366 天。</p>}
     <p className="reporting-period" aria-label="已应用日期">{range.start_date} 至 {range.end_date}</p>
     <div className="reporting-tabs" role="tablist" aria-label="统计类别">
       {(Object.keys(categories) as ReportingCategory[]).map((value,index,all)=><button key={value} id={`reporting-tab-${value}`} type="button" role="tab" aria-selected={category===value} aria-controls="reporting-panel" tabIndex={category===value?0:-1} onClick={()=>{setCategory(value);setOffset(0);}} onKeyDown={event=>{let next:number|undefined;if(event.key==='ArrowRight')next=(index+1)%4;if(event.key==='ArrowLeft')next=(index+3)%4;if(event.key==='Home')next=0;if(event.key==='End')next=3;if(next!==undefined){event.preventDefault();setCategory(all[next]);setOffset(0);document.getElementById(`reporting-tab-${all[next]}`)?.focus();}}}>{categories[value]}</button>)}
@@ -73,7 +74,7 @@ function ReportResult({wid,kind,range,category,offset,active,deny,retry,setOffse
     {counts.length>0&&<ul className="reporting-distribution" aria-label="当前状态分布">{counts.map(c=><li key={c.status}>{category==='workload'&&c.status==='accepted'?'已验收':statuses[c.status]??c.status} <strong>{c.count}</strong></li>)}</ul>}
     <div className="reporting-table-heading"><h2>来源明细 <span>{p.total} 条</span></h2><button type="button" onClick={download} disabled={exporting}><Download size={16}/>{exporting?'正在导出…':'导出CSV'}</button></div>
     {exportError&&<p role="alert">{exportError}</p>}
-    {p.items.length===0?<p className="reporting-message">本期没有来源记录。</p>:<div className="reporting-table-scroll" role="region" aria-label="来源记录" tabIndex={0}><table><thead><tr><th>来源</th><th>记录类型</th><th>日期</th><th>当前状态</th>{category==='finance'?<th className="reporting-number">金额（CNY 元）</th>:<th>负责人</th>}</tr></thead><tbody>{p.items.map(row=><tr key={row.id}><td><a href={row.source_href} aria-label={`查看来源 ${row.title}`}>{row.title}</a></td><td>{{cooperation:'合作邀请',submission:'正式提交',review:'审阅',entry:'应收付事项',settlement:'已登记收付',task:'任务'}[row.kind]}</td><td className="reporting-date">{row.occurred_on}</td><td>{row.status_label}</td>{category==='finance'?<td className="reporting-number">{row.direction==='receivable'?'应收':row.direction==='payable'?'应付':''} {row.amount_minor===null?'—':money(row.amount_minor)}</td>:<td>{row.assignee_name??'—'}</td>}</tr>)}</tbody></table></div>}
+    {p.items.length===0?<p role="status" className="reporting-message reporting-empty"><FileText size={26} aria-hidden="true"/>本期没有来源记录。</p>:<div className="reporting-table-scroll" role="region" aria-label="来源记录" tabIndex={0}><table><caption className="sr-only">来源明细</caption><thead><tr><th scope="col">来源</th><th scope="col">记录类型</th><th scope="col">日期</th><th scope="col">当前状态</th>{category==='finance'?<th scope="col" className="reporting-number">金额（CNY 元）</th>:<th scope="col">负责人</th>}</tr></thead><tbody>{p.items.map(row=><tr key={row.id}><td><a href={row.source_href} aria-label={`查看来源 ${row.title}`}>{row.title}</a></td><td>{{cooperation:'合作邀请',submission:'正式提交',review:'审阅',entry:'应收付事项',settlement:'已登记收付',task:'任务'}[row.kind]}</td><td className="reporting-date">{row.occurred_on}</td><td>{row.status_label}</td>{category==='finance'?<td className="reporting-number">{row.direction==='receivable'?'应收':row.direction==='payable'?'应付':''} {row.amount_minor===null?'—':money(row.amount_minor)}</td>:<td>{row.assignee_name??'—'}</td>}</tr>)}</tbody></table></div>}
     <footer className="reporting-footer"><span>最后读取 {readAt}</span><div><span>{p.total===0?'0 条':`${offset+1}–${offset+p.items.length} / ${p.total}`}</span><button type="button" aria-label="上一页" title="上一页" disabled={offset===0} onClick={()=>setOffset(Math.max(0,offset-24))}><ArrowLeft size={16}/></button><button type="button" aria-label="下一页" title="下一页" disabled={offset+24>=p.total} onClick={()=>setOffset(offset+24)}><ArrowRight size={16}/></button></div></footer>
   </div>;
 }

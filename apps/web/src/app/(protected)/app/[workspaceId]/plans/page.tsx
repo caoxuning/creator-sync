@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '内容计划' };
 import { Plans } from "@/components/plans/plans";
 import { Suspense } from "react";
 import { Loading } from "@/components/ui";

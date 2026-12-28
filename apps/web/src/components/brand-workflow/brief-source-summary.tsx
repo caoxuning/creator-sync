@@ -110,6 +110,7 @@ export function BriefSourceSummary({
                         src={imageUrl(item.content_url)}
                         alt={text(item.filename) || "参考图片"}
                         loading="lazy"
+                        decoding="async"
                       />
                     </a>
                     <figcaption>{text(item.filename)}</figcaption>

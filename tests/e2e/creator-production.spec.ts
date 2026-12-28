@@ -165,7 +165,7 @@ test('unsaved production survives cancelled navigation, refresh failure and work
     await page.getByRole('button',{name:'刷新制作项目详情',exact:true}).click();
     await expect(page.getByRole('button',{name:'重试',exact:true})).toBeVisible();
     await expect(page.getByText('未保存的制作草稿仍保留',{exact:true})).toBeVisible();
-    await page.getByLabel('我的项目',{exact:true}).click();
+    await page.getByRole('link',{name:'我的项目',exact:true}).click();
     await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:'取消',exact:true}).click();
     await page.unroute(`**/api/v1${f.pp}`);
     await page.getByRole('button',{name:'重试',exact:true}).click();

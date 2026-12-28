@@ -9,7 +9,7 @@ import type {ImageBlock,PageBlock,PageContent} from './types';
 const names={heading:'标题',text:'正文',image:'图片',parameters:'参数'};
 export function PageImage({base,cooperation,block,imageSrc}:{base:string;cooperation:string;block:ImageBlock;imageSrc?:(block:ImageBlock)=>string}){
   const src=imageSrc?imageSrc(block):block.media_id?imageHref(base,cooperation,block):'', [failed,setFailed]=useState('');
-  return <div className="dp-image-frame">{src&&failed!==src?<img src={src} alt={block.alt} onError={()=>setFailed(src)} decoding="async"/>:<span>{src?'图片已无法访问':'尚未选择图片'}</span>}</div>;
+  return <div className="dp-image-frame">{src&&failed!==src?<img src={src} alt={block.alt} loading="lazy" onError={()=>setFailed(src)} decoding="async"/>:<span>{src?'图片已无法访问':'尚未选择图片'}</span>}</div>;
 }
 export function PagePreview({value,base,cooperation,imageSrc}:{value:PageContent;base:string;cooperation:string;imageSrc?:(block:ImageBlock)=>string}){
   return <article className="dp-preview"><h2 className="dp-page-title">{value.title}</h2>{!value.blocks.length&&<p className="dp-muted">暂无区块</p>}{value.blocks.map(block=>{

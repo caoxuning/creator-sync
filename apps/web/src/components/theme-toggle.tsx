@@ -5,7 +5,7 @@
 // 首帧主题由 theme-boot.tsx 的内联脚本在绘制前写入 data-theme，本组件只负责交互与同步。
 // 开发模式 Strict Mode 的重挂载会把 <html> 属性重置回 JSX 管理的值（清掉脚本写的 data-theme），
 // 故初始回写用 useLayoutEffect 在绘制前补上；生产构建中这是无操作（官方指引同名章节）。
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type Theme = "day" | "night";
 
@@ -22,36 +22,63 @@ function systemTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
 }
 
-function applyTheme(theme: Theme) {
+type ThemeOverride = Theme | null;
+
+function applyTheme(theme: Theme, override: ThemeOverride = storedTheme()) {
   document.documentElement.dataset.theme = theme;
+  // <meta name="color-scheme"> 与 CSS color-scheme / 显式选择保持同步：
+  // 未选择时声明 "light dark" 跟随系统；显式选择后固定为 light / dark。
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (meta) meta.content = override ? (override === "night" ? "dark" : "light") : "light dark";
 }
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("day");
+  const override = useRef<ThemeOverride>(null);
   useLayoutEffect(() => {
-    const initial = storedTheme() ?? systemTheme();
+    const stored = storedTheme();
+    override.current = stored;
+    const initial = stored ?? systemTheme();
     setTheme(initial);
-    applyTheme(initial);
+    applyTheme(initial, stored);
   }, []);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
-      // 用户未显式选择时才跟随系统实时变化。
-      if (storedTheme()) return;
+      // 用户未显式选择时才跟随系统实时变化；显式选择后即使系统后来变化也保持。
+      if (override.current) return;
       const next = systemTheme();
       setTheme(next);
-      applyTheme(next);
+      applyTheme(next, null);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== "bcp:theme" && event.key !== null) return;
+      const stored = storedTheme();
+      override.current = stored;
+      const next = stored ?? systemTheme();
+      setTheme(next);
+      applyTheme(next, stored);
     };
     media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      media.removeEventListener("change", onChange);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
   function flip() {
     const next: Theme = theme === "day" ? "night" : "day";
-    setTheme(next);
-    applyTheme(next);
+    let stored: ThemeOverride = null;
     try {
-      localStorage.setItem("bcp:theme", next);
+      if (next === systemTheme()) localStorage.removeItem("bcp:theme");
+      else {
+        localStorage.setItem("bcp:theme", next);
+        stored = next;
+      }
     } catch {}
+    override.current = stored;
+    setTheme(next);
+    applyTheme(next, stored);
   }
   const night = theme === "night";
   return (

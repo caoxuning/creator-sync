@@ -436,6 +436,7 @@ function BriefsContent() {
     <section className="cat-scope brand-page bw-page">
       <PageHeading
         title="需求简报"
+        lede="记录品牌方的传播目标、交付要求与预算范围，再推进报价与合作项目。"
         addLabel="新建简报"
         onAdd={
           canWrite && brands.data?.items.some((b) => !b.archived)
@@ -444,15 +445,6 @@ function BriefsContent() {
         }
       />
       <Feedback error={mutation.error} success={mutation.success} />
-      <div className="bw-list-caption">
-        <span>需求清单</span>
-        <strong>{rows.data?.total ?? "—"} 份</strong>
-        <span className="cat-muted">
-          {filters.status
-            ? briefLabels[filters.status as keyof typeof briefLabels]
-            : "未归档"}
-        </span>
-      </div>
       <Filters query={filters.query} setQuery={filters.setQuery}>
         <BrandFilter
           value={filters.brand}
@@ -472,6 +464,15 @@ function BriefsContent() {
           ))}
         </select>
       </Filters>
+      <div className="bw-list-caption">
+        <span>需求清单</span>
+        <strong>{rows.data?.total ?? "—"} 份</strong>
+        <span className="cat-muted">
+          {filters.status
+            ? briefLabels[filters.status as keyof typeof briefLabels]
+            : "未归档"}
+        </span>
+      </div>
       {brands.error && (
         <LoadError message={brands.error} retry={brands.reload} />
       )}
@@ -484,7 +485,7 @@ function BriefsContent() {
             <Link href={`/app/${workspace.id}/catalog`}>前往品牌与商品</Link>
           </p>
         )}
-      <ResourceState resource={rows} empty="暂无简报">
+      <ResourceState resource={rows} empty="暂无简报" description="创建需求简报后，可邀请合作方报价并推进合作项目。">
         <ListTable
           caption="需求简报清单"
           headings={["简报 / 品牌", "内容", "截止日期", "预算", "状态"]}
@@ -719,7 +720,7 @@ function BriefDetailContent({ id }: { id: string }) {
                 </a>
               ))}
           </section>
-          <section className="bw-facts" aria-label="需求数量汇总">
+          <section className="bw-facts bw-facts-quantity" aria-label="需求数量汇总">
             <div><span>采购数量</span><strong>{brief.quantity} {contentUnits[brief.content_type]}</strong></div>
             <div><span>已分配</span><strong>已分配 {brief.allocated_quantity} / {brief.quantity} {contentUnits[brief.content_type]}</strong></div>
             <div><span>未分配</span><strong>未分配 {brief.unallocated_quantity} {contentUnits[brief.content_type]}</strong></div>
@@ -839,7 +840,7 @@ function BriefDetailContent({ id }: { id: string }) {
                     </button>
                   )}
                 </header>
-                <ResourceState resource={proposals} empty="暂无已录入报价">
+                <ResourceState resource={proposals} compact empty="暂无已录入报价">
                   <ListTable
                     caption="已录入报价"
                     headings={[

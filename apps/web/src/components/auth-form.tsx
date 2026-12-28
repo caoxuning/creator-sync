@@ -132,23 +132,23 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
           <span>品牌内容工作台</span>
         </Link>
         <div className="auth-poster-mid">
-          <h1 className="words-day">
+          <div className="auth-poster-title words-day">
             内容在雾里
             <br />
             慢慢长出来
-          </h1>
-          <h1 className="words-night">
+          </div>
+          <div className="auth-poster-title words-night">
             夜里退潮
             <br />
             光留在池子里
-          </h1>
+          </div>
           <p className="auth-lede words-day">
             品牌与创作者的内容协作平台——从需求简报、内容计划到创作交付与验收，在同一张工作台上推进每一步。
           </p>
           <p className="auth-lede words-night">
             同一个平台的夜里，作品在发光。点右上角月亮回到白天；需求、计划、交付与验收，昼夜都在同一张工作台上。
           </p>
-          <div className="auth-steps" aria-label="协作流程">
+          <div className="auth-steps" role="group" aria-label="协作流程">
             <div className="auth-step">
               <span>01</span>
               <strong>需求简报</strong>
@@ -170,28 +170,49 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
         <div>
           <div className="auth-strip" aria-hidden="true">
             <div className="auth-shot">
-              <img
-                src="/design-lab/mountain.jpg"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
+              <picture>
+                <source type="image/avif" srcSet="/design-lab/mountain-320.avif 320w, /design-lab/mountain-640.avif 640w" sizes="(max-width: 760px) 32vw, 220px" />
+                <img
+                  src="/design-lab/mountain.jpg"
+                  srcSet="/design-lab/mountain-320.jpg 320w, /design-lab/mountain-640.jpg 640w, /design-lab/mountain.jpg 1400w"
+                  sizes="(max-width: 760px) 32vw, 220px"
+                  alt=""
+                  width={1400}
+                  height={1001}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </div>
             <div className="auth-shot">
-              <img
-                src="/design-lab/forest.jpg"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
+              <picture>
+                <source type="image/avif" srcSet="/design-lab/forest-320.avif 320w, /design-lab/forest-640.avif 640w" sizes="(max-width: 760px) 22vw, 170px" />
+                <img
+                  src="/design-lab/forest.jpg"
+                  srcSet="/design-lab/forest-320.jpg 320w, /design-lab/forest-640.jpg 640w, /design-lab/forest.jpg 1400w"
+                  sizes="(max-width: 760px) 22vw, 170px"
+                  alt=""
+                  width={1400}
+                  height={935}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </div>
             <div className="auth-shot">
-              <img
-                src="/design-lab/camp.jpg"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
+              <picture>
+                <source type="image/avif" srcSet="/design-lab/camp-320.avif 320w, /design-lab/camp-640.avif 640w" sizes="(max-width: 760px) 22vw, 170px" />
+                <img
+                  src="/design-lab/camp.jpg"
+                  srcSet="/design-lab/camp-320.jpg 320w, /design-lab/camp-640.jpg 640w, /design-lab/camp.jpg 1400w"
+                  sizes="(max-width: 760px) 22vw, 170px"
+                  alt=""
+                  width={1400}
+                  height={933}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </div>
           </div>
           <div className="auth-strip-note">
@@ -206,7 +227,7 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
       </div>
       <main className="auth-main">
         <div className="auth-heading">
-          <h1>{register ? "创建账户" : "登录工作台"}</h1>
+          <h1 id="auth-title">{register ? "创建账户" : "登录工作台"}</h1>
           <p className="auth-sub">
             {register
               ? "创建账户后，用受邀邮箱接受工作区邀请即可开始协作。"
@@ -230,7 +251,7 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
         ) : sessionError ? (
           <LoadError message={sessionError} retry={refresh} />
         ) : (
-          <form onSubmit={submit} className="form-stack">
+          <form onSubmit={submit} className="form-stack" aria-labelledby="auth-title">
             <Feedback error={error} />
             {register ? (
               <div className="field">
@@ -239,6 +260,7 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
                   id="name"
                   name="name"
                   autoComplete="name"
+                  enterKeyHint="next"
                   maxLength={80}
                   required
                   disabled={busy}
@@ -251,7 +273,12 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
                 id="email"
                 name="email"
                 type="email"
-                autoComplete="email"
+                inputMode="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                enterKeyHint={register ? "next" : "done"}
+                spellCheck={false}
                 required
                 maxLength={254}
                 disabled={busy}
@@ -271,6 +298,7 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
                   name="password"
                   type={visible ? "text" : "password"}
                   autoComplete={register ? "new-password" : "current-password"}
+                  enterKeyHint="done"
                   minLength={register ? 10 : undefined}
                   maxLength={128}
                   required
@@ -279,6 +307,8 @@ export function AuthForm({ mode, prefill = null }: { mode: "login" | "register";
                 />
                 <IconAction
                   label={visible ? "隐藏密码" : "显示密码"}
+                  pressed={visible}
+                  controls="password"
                   onClick={() => setVisible((v) => !v)}
                 >
                   {visible ? (

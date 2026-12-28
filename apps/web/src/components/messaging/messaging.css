@@ -1,7 +1,758 @@
-.MessagingRoot{--msg-ink:var(--ink);--msg-muted:var(--muted);--msg-line:var(--line);--msg-surface:var(--rail);--msg-accent:var(--ink);--msg-error:var(--danger);background:var(--sheet);color:var(--msg-ink);min-width:0;letter-spacing:0}
-.MessagingRoot *,.MessagingModal *{box-sizing:border-box;letter-spacing:0;min-width:0}
-.MessagingRoot h1{font-size:26px;line-height:1.3;margin:0 0 8px}.MessagingRoot h2,.MessagingModal h2{font-size:18px;line-height:1.5;margin:0;overflow-wrap:anywhere}.MessagingRoot p{margin:8px 0;overflow-wrap:anywhere}
-.MessagingHeading,.MessagingActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.MessagingHeading{justify-content:space-between;padding:8px 0 24px}.MessagingHeading p,.MessagingThreadHeader p,.MessagingRead,small{color:var(--msg-muted);font-size:13px}
-.MessagingRoot button,.MessagingModal button{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:36px;border:1px solid var(--msg-line);background:var(--sheet);border-radius:5px;padding:7px 12px;color:inherit;font:inherit;font-size:14px;overflow-wrap:anywhere;cursor:pointer}.MessagingRoot button:hover,.MessagingModal button:hover{border-color:var(--msg-accent);color:var(--msg-accent)}.MessagingRoot button:disabled,.MessagingModal button:disabled{opacity:.5;cursor:default}.MessagingRoot :focus-visible,.MessagingModal :focus-visible{outline:2px solid var(--msg-accent);outline-offset:3px}
-.MessagingWorkbench{display:grid;grid-template-columns:300px minmax(0,1fr);border-block:1px solid var(--msg-line);height:720px;max-height:calc(100dvh - 180px);min-height:440px}.MessagingList{display:flex;flex-direction:column;border-right:1px solid var(--msg-line);min-height:0}.MessagingFilter{padding:16px;display:grid;gap:8px;font-size:13px}.MessagingRoot select,.MessagingModal select{width:100%;padding:8px;border:1px solid var(--msg-line);border-radius:4px;background:var(--sheet);color:inherit;font:inherit}.MessagingRows{overflow-y:auto;flex:1}.MessagingRows>button{width:100%;display:grid;justify-content:stretch;text-align:left;gap:6px;border:0;border-bottom:1px solid var(--msg-line);border-radius:0;padding:16px}.MessagingRows>button.selected{background:var(--msg-surface);border-left:3px solid var(--msg-accent)}.MessagingRows strong{font-size:15px;overflow-wrap:anywhere}.MessagingRows span{font-size:13px;overflow-wrap:anywhere}.MessagingList footer{padding:12px;justify-content:space-between;font-size:13px}.MessagingEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center}.MessagingThread{display:flex;flex-direction:column;min-height:0;min-width:0}.MessagingThreadHeader{padding:16px 24px;border-bottom:1px solid var(--msg-line);display:flex;align-items:center;gap:16px;flex-wrap:wrap}.MessagingThreadHeader>div:first-of-type{flex:1}.MessagingBack{display:none!important}.MessagingTimeline{flex:1;overflow-y:auto;padding:8px 24px;min-height:100px;overscroll-behavior:contain}.MessagingMessage{padding:20px 0;border-bottom:1px solid var(--msg-line)}.MessagingMessage header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}.MessagingMessage strong{font-size:14px;overflow-wrap:anywhere;max-width:100%}.MessagingMessage time{font-size:12px;color:var(--msg-muted)}.MessagingMessage p,.MessagingConfirmText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:14px}.MessagingMessage.mine{border-left:2px solid var(--msg-accent);padding-left:16px}.MessagingAttachment{max-width:320px;margin-top:12px}.MessagingAttachment img{display:block;width:auto;max-width:100%;height:auto;max-height:240px;object-fit:contain;object-position:left;border:1px solid var(--msg-line)}.MessagingAttachment>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;font-size:13px}.MessagingAttachment span{overflow-wrap:anywhere;flex:1}.MessagingRead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:8px 24px;gap:8px;border-bottom:1px solid var(--msg-line)}.MessagingComposer{padding:16px 24px;display:grid;gap:8px}.MessagingComposer label{font-size:13px}.MessagingComposer textarea{width:100%;resize:vertical;max-height:180px;min-height:74px;border:1px solid var(--msg-line);border-radius:4px;padding:10px;background:var(--sheet);color:inherit;font:inherit;font-size:14px;line-height:1.5}.MessagingFile{display:flex;align-items:center;gap:8px;position:relative;max-width:100%}.MessagingFile input{width:170px;max-width:100%;font-size:12px}.MessagingFilename{display:inline-flex;align-items:center;gap:8px;overflow-wrap:anywhere;font-size:13px}.MessagingError{color:var(--msg-error);padding:8px 16px;background:var(--sheet)4f4;overflow-wrap:anywhere}.MessagingReadonly{padding:16px 24px;color:var(--msg-muted);font-size:14px}.MessagingModal{--msg-ink:var(--ink);--msg-muted:var(--muted);--msg-line:var(--line);--msg-accent:var(--ink);color:var(--msg-ink);background:var(--sheet);width:560px;max-width:calc(100% - 32px);max-height:85dvh;overflow:auto;border:1px solid var(--msg-line);border-radius:6px;padding:24px}.MessagingModal::backdrop{background:rgb(0 0 0 / .25)}.MessagingModal p{overflow-wrap:anywhere;line-height:1.7}.MessagingModal .MessagingActions{margin-top:20px;justify-content:flex-end}.MessagingModal fieldset{display:grid;gap:12px;border:1px solid var(--msg-line);padding:16px}.MessagingModal label{display:flex;gap:8px;flex-wrap:wrap}.MessagingSourceRows{display:grid;gap:8px;margin:16px 0}.MessagingSourceRows button{justify-content:flex-start}.MessagingSourceOffer{display:flex;gap:16px;flex-wrap:wrap;padding:16px 0}
-@media(max-width:700px){.MessagingWorkbench{grid-template-columns:minmax(0,1fr);height:calc(100dvh - 200px);max-height:none;min-height:500px}.MessagingList{border-right:0}.MessagingWorkbench.has-thread .MessagingList{display:none}.MessagingWorkbench:not(.has-thread) .MessagingEmpty{display:none}.MessagingBack{display:inline-flex!important}.MessagingThreadHeader{padding:12px;gap:10px}.MessagingTimeline{padding:8px 16px}.MessagingRead{padding:8px 16px}.MessagingComposer{padding:12px 16px}.MessagingHeading{padding-bottom:16px}.MessagingFile{flex-wrap:wrap}.MessagingModal{padding:20px}.MessagingThreadHeader h2{font-size:16px}}
+.MessagingRoot {
+  --msg-ink: var(--ink);
+  --msg-muted: var(--muted);
+  --msg-line: var(--line);
+  --msg-line-soft: var(--line-soft);
+  --msg-surface: var(--rail);
+  --msg-accent: var(--ink);
+  --msg-error: var(--danger);
+  color: var(--msg-ink);
+  background: transparent;
+  min-width: 0;
+  letter-spacing: 0;
+}
+.MessagingRoot *,
+.MessagingModal * {
+  box-sizing: border-box;
+  letter-spacing: 0;
+  min-width: 0;
+}
+.MessagingRoot h1 {
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin: 4px 0 8px;
+}
+.MessagingRoot h2,
+.MessagingModal h2 {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.MessagingRoot p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.MessagingHeading,
+.MessagingActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.MessagingHeading {
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 6px 0 24px;
+}
+.MessagingHeadingCopy {
+  min-width: 0;
+}
+.MessagingEyebrow,
+.MessagingEmptyEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--msg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.MessagingEyebrow::before,
+.MessagingEmptyEyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.MessagingHeading p,
+.MessagingThreadHeader p,
+.MessagingRead,
+small {
+  color: var(--msg-muted);
+  font-size: 13px;
+}
+.MessagingHeadingCopy > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.MessagingHeadingActions {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+.MessagingRoot button,
+.MessagingModal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--msg-line);
+  background: var(--sheet);
+  border-radius: 10px;
+  padding: 7px 13px;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.MessagingRoot button:hover:not(:disabled),
+.MessagingModal button:hover:not(:disabled) {
+  border-color: var(--msg-accent);
+  color: var(--msg-accent);
+}
+.MessagingRoot button:disabled,
+.MessagingModal button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.MessagingRoot :focus-visible,
+.MessagingModal :focus-visible {
+  outline: 2px solid var(--msg-accent);
+  outline-offset: 3px;
+}
+.MessagingRoot button.MessagingPrimary {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+  border-radius: 999px;
+  padding-inline: 16px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.MessagingRoot button.MessagingPrimary:hover:not(:disabled) {
+  background: var(--ink-soft);
+  border-color: var(--ink-soft);
+  color: var(--sheet);
+}
+.MessagingRoot button.MessagingIconButton {
+  width: 38px;
+  min-width: 38px;
+  padding: 0;
+  border-radius: 999px;
+  color: var(--msg-muted);
+}
+.MessagingRoot button.MessagingIconButton:hover:not(:disabled) {
+  background: var(--msg-surface);
+  color: var(--msg-ink);
+  border-color: var(--msg-line);
+}
+.MessagingWorkbench {
+  display: grid;
+  grid-template-columns: 312px minmax(0, 1fr);
+  height: clamp(480px, calc(100dvh - 250px), 680px);
+  min-height: 480px;
+  background: var(--sheet);
+  border: 1px solid var(--msg-line);
+  border-radius: 18px;
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+}
+.MessagingWorkbench.is-vacant {
+  grid-template-columns: minmax(0, 1fr);
+}
+.MessagingWorkbench.is-vacant .MessagingList {
+  display: none;
+}
+.MessagingList {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rail) 68%, var(--sheet)), var(--sheet) 42%);
+  border-right: 1px solid var(--msg-line);
+}
+.MessagingListTop {
+  display: grid;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--msg-line-soft);
+}
+.MessagingListMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+.MessagingListMeta > span {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--msg-ink);
+}
+.MessagingListMeta small {
+  font-size: 12px;
+  color: var(--msg-muted);
+}
+.MessagingFilter {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--msg-muted);
+}
+.MessagingRoot select,
+.MessagingModal select {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--msg-line);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--msg-ink);
+  font: inherit;
+  font-size: 13px;
+}
+.MessagingRoot select:hover {
+  border-color: var(--msg-accent);
+}
+.MessagingRows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.MessagingRows > button {
+  display: grid;
+  justify-content: stretch;
+  justify-items: stretch;
+  gap: 4px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--msg-ink);
+}
+.MessagingRows > button:hover:not(:disabled) {
+  background: var(--sheet);
+  border-color: var(--msg-line);
+  color: var(--msg-ink);
+}
+.MessagingRows > button.selected {
+  background: var(--sheet);
+  border-color: var(--msg-line);
+  box-shadow: inset 3px 0 0 var(--msg-accent), 0 8px 20px -18px color-mix(in srgb, var(--ink) 50%, transparent);
+}
+.MessagingRowHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.MessagingRows strong {
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.MessagingUnreadDot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.MessagingRows > button > span:not(.MessagingRowHeader) {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--msg-muted);
+  overflow-wrap: anywhere;
+}
+.MessagingRows > button small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.MessagingRowsEmpty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 180px;
+  padding: 28px 18px;
+  color: var(--msg-muted);
+  text-align: center;
+}
+.MessagingRowsEmpty > svg {
+  margin-bottom: 4px;
+  color: var(--frame-caption);
+}
+.MessagingRowsEmpty strong {
+  color: var(--msg-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.MessagingRowsEmpty > span {
+  max-width: 200px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.MessagingRowsLoading {
+  font-size: 12px;
+}
+.MessagingPagination {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--msg-line-soft);
+  background: color-mix(in srgb, var(--sheet) 72%, transparent);
+  font-size: 12px;
+  color: var(--msg-muted);
+}
+.MessagingRows > button,
+.MessagingPagination button {
+  min-height: 38px;
+}
+.MessagingPagination button {
+  width: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--msg-muted);
+}
+.MessagingPagination span {
+  font-variant-numeric: tabular-nums;
+}
+.MessagingEmpty {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 40px 32px;
+  color: var(--msg-muted);
+  text-align: center;
+  isolation: isolate;
+}
+.brand-page-content .MessagingWorkbench > .MessagingEmpty {
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 40px 32px;
+  background:
+    radial-gradient(60% 48% at 50% 32%, color-mix(in srgb, var(--lime-wash) 72%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--sheet), color-mix(in srgb, var(--rail) 32%, var(--sheet)));
+}
+.MessagingEmpty::after {
+  content: "";
+  position: absolute;
+  inset: auto 12% 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--msg-line), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+.MessagingEmptyArt {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 6px;
+  color: var(--msg-ink);
+  background: var(--sheet);
+  border: 1px solid var(--msg-line);
+  border-radius: 24px;
+  box-shadow: 0 16px 36px -24px color-mix(in srgb, var(--ink) 55%, transparent);
+  transform: rotate(-2deg);
+}
+.MessagingEmptyArt svg {
+  transform: rotate(2deg);
+}
+.MessagingEmpty h2 {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--msg-ink);
+}
+.MessagingEmpty > p {
+  max-width: 340px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--msg-muted);
+}
+.MessagingEmptyCta {
+  margin-top: 8px;
+  min-height: 42px;
+  padding-inline: 18px;
+}
+.MessagingEmptyHints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.MessagingEmptyHints span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 11px;
+  border: 1px solid var(--msg-line-soft);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sheet) 78%, transparent);
+  color: var(--msg-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.MessagingEmptyLoading {
+  font-size: 13px;
+  color: var(--msg-muted);
+}
+.MessagingThread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--sheet);
+}
+.MessagingThreadHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--msg-line);
+  background: color-mix(in srgb, var(--sheet) 88%, var(--rail));
+}
+.MessagingThreadHeader > div:first-of-type {
+  flex: 1;
+}
+.MessagingThreadHeader h2 {
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.35;
+}
+.MessagingThreadHeader p {
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+.MessagingThreadHeader a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--msg-ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.MessagingBack {
+  display: none !important;
+}
+.MessagingTimeline {
+  flex: 1;
+  min-height: 100px;
+  padding: 8px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rail) 24%, var(--sheet)), var(--sheet) 130px);
+}
+.MessagingMessage {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--msg-line-soft);
+}
+.MessagingMessage header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+}
+.MessagingMessage strong {
+  max-width: 100%;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.MessagingMessage time {
+  font-size: 12px;
+  color: var(--msg-muted);
+}
+.MessagingMessage p,
+.MessagingConfirmText {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  font-size: 14px;
+}
+.MessagingMessage.mine {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 0;
+  border-left: 3px solid var(--msg-accent);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--rail) 62%, var(--sheet));
+}
+.MessagingEarlier {
+  display: flex !important;
+  margin: 12px auto 4px;
+}
+.MessagingAttachment {
+  max-width: 320px;
+  margin-top: 12px;
+}
+.MessagingAttachment img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: left;
+  border: 1px solid var(--msg-line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.MessagingAttachment > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-top: 8px;
+  font-size: 13px;
+}
+.MessagingAttachment span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.MessagingRead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 22px;
+  border-top: 1px solid var(--msg-line-soft);
+  border-bottom: 1px solid var(--msg-line-soft);
+  background: color-mix(in srgb, var(--rail) 30%, var(--sheet));
+  font-size: 12px;
+}
+.MessagingRead button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.MessagingComposer {
+  display: grid;
+  gap: 8px;
+  padding: 14px 22px 16px;
+  background: var(--sheet);
+}
+.MessagingComposer label {
+  font-size: 12px;
+  color: var(--msg-muted);
+}
+.MessagingComposer textarea {
+  width: 100%;
+  min-height: 74px;
+  max-height: 180px;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1px solid var(--msg-line);
+  border-radius: 12px;
+  background: var(--sheet);
+  color: var(--msg-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.MessagingComposer textarea:focus {
+  border-color: var(--msg-accent);
+}
+.MessagingComposer .MessagingActions {
+  gap: 8px;
+}
+.MessagingComposer .MessagingActions > small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.MessagingFile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  max-width: 100%;
+}
+.MessagingFile input {
+  width: 170px;
+  max-width: 100%;
+  font-size: 12px;
+}
+.MessagingFilename {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.MessagingError {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--msg-error) 35%, var(--msg-line));
+  border-radius: 10px;
+  background: var(--danger-wash);
+  color: var(--msg-error);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.MessagingReadonly {
+  padding: 14px 22px;
+  border-top: 1px solid var(--msg-line-soft);
+  color: var(--msg-muted);
+  font-size: 13px;
+}
+.MessagingSourceOffer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 14px 0 0;
+  font-size: 13px;
+  color: var(--msg-muted);
+}
+.MessagingModal {
+  --msg-ink: var(--ink);
+  --msg-muted: var(--muted);
+  --msg-line: var(--line);
+  --msg-accent: var(--ink);
+  width: 560px;
+  max-width: calc(100% - 32px);
+  max-height: 85dvh;
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  color: var(--msg-ink);
+  background: var(--sheet);
+  border: 1px solid var(--msg-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.MessagingModal::backdrop {
+  background: rgb(0 0 0 / .25);
+  backdrop-filter: blur(3px);
+}
+.MessagingModal h2 {
+  font-family: var(--serif);
+  font-size: 20px;
+}
+.MessagingModal p {
+  margin: 10px 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.MessagingModal .MessagingActions {
+  margin-top: 20px;
+  justify-content: flex-end;
+}
+.MessagingModal fieldset {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--msg-line);
+  border-radius: 12px;
+}
+.MessagingModal label {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.MessagingSourceRows {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.MessagingSourceRows button {
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 10px;
+}
+@media (max-width: 900px) {
+  .MessagingWorkbench {
+    grid-template-columns: 268px minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .MessagingRoot h1 {
+    font-size: 28px;
+  }
+  .MessagingHeading {
+    align-items: flex-start;
+    padding-bottom: 16px;
+  }
+  .MessagingWorkbench {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - 210px);
+    min-height: 500px;
+    border-radius: 14px;
+  }
+  .MessagingList {
+    border-right: 0;
+  }
+  .MessagingWorkbench.has-thread .MessagingList {
+    display: none;
+  }
+  .MessagingWorkbench:not(.has-thread) .MessagingEmpty {
+    display: none;
+  }
+  .MessagingWorkbench.is-vacant .MessagingEmpty {
+    display: flex;
+  }
+  .MessagingBack {
+    display: inline-flex !important;
+  }
+  .MessagingThreadHeader {
+    padding: 12px;
+    gap: 10px;
+  }
+  .MessagingThreadHeader h2 {
+    font-size: 17px;
+  }
+  .MessagingTimeline {
+    padding: 8px 16px;
+  }
+  .MessagingRead {
+    padding: 8px 16px;
+  }
+  .MessagingComposer {
+    padding: 12px 16px;
+  }
+  .MessagingFile {
+    flex-wrap: wrap;
+  }
+  .MessagingEmpty,
+  .brand-page-content .MessagingWorkbench > .MessagingEmpty {
+    padding: 32px 20px;
+  }
+  .MessagingEmpty h2 {
+    font-size: 22px;
+  }
+  .MessagingModal {
+    padding: 20px;
+  }
+}

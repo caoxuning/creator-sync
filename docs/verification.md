@@ -1881,3 +1881,103 @@ J/K/L/M/N/O两宽代表性截图由执行者实际查看；父级另查看M台�
   - 独立对抗评审：工作流 `wvbbmiylx` / run `wf_80b45b88-0ef` 完成（3 审查维度 + 15 逐条复核），**15 条发现（14 CONFIRMED + 1 PLAUSIBLE）全部修复**：模型 HTTP 后全部降级分支补最终鉴权/来源核验；客户端禁代理、拒重定向；生产必配回环 URL；45 MiB 批量上限与按字节分批；评估 `top1_hits` 修复；开发集覆盖测试与生产过滤对齐并据实重设阈值；近重复缺主导向量/异维度不合并；前端总数/合并数与模式组合严格校验（保留空查询合法基线）、实际响应前不猜测模式标签、顶层合并数可见；补非空 downgrade 拒绝、超时/代理/重定向/批量上限测试与 e2e 服务 `finally` 清理。**该增量评审不等同尚未开始的 Q7 全量独立复核**。
 - **清理与边界**：本轮自启的嵌入服务（后台任务 `bwis11jqx` / PID 26084，`127.0.0.1:9311`）在完成所有真实调用后停止，确认端口无监听；用户原有主开发栈（Web 3000、API 8000）、隔离验收栈（9001/9002）与 PostgreSQL 容器未停止、未重启；未停止 Redis（本轮未用）。全部 Q2/Q3/Q4 改动（含新台账/脚本/代码）与本轮文档**未提交、未推送**；工作区中约 88 个既有无关脏文件保持原样。Q5 局部生成适配、Q6 生命周期清理/观测、Q7 全量独立复核未开始；未做 ANN/OCR/全站搜索/生产性能并发测试/真实客户素材评估/外部 API；旧来源索引仅读时失效，无物理清理任务；平台管理员公共授权与 X-04 发布基建仍未放行；角色计数保持品牌端 4/4、创作者端 4/4、平台管理端 0/1。
 - **文档同步**：`docs/acceptance/2026-12-28-Q3-Q4-hybrid-retrieval-ledger.md`；`docs/功能说明.md`（更新日期、第 43 节 Q3/Q4 实现与开发/测试集数字、第 44 节宏观规划状态、第 8 节 2026-12-28 变更行）；`docs/开发顺序与联调放行.md`（顶部状态、当前判断与角色放行计数）；`scripts/embedding-pilot/README.md`（开发集/冻结测试集结果、哈希与命令）；`docs/superpowers/plans/2026-12-28-Q3-Q4-hybrid-retrieval.md`（状态）；`apps/web/src/app/dev/project/_server/catalog.ts` 与 `apps/web/tests/project-center-server.test.mjs`；`docs/module-01-contract.md`、OpenAPI/生成类型与架构生成文件已同步。
+
+### 2026-12-28 追加：Modern Web Guidance 全站前端审计与重构（用户「然后使用morden-web-guidance重构整个页面找找哪里能提升的」）
+
+- **触发与范围**：使用 `npx --yes modern-web-guidance@latest` 读取指南（core / forms / ui-perf 等 38 篇指南、52 条规则），以 `legacy-scan src --json` 和五路审计工作流（`wbfyu3zcb` / `wf_e11d5bfc-b63`，5 个审查代理全部完成、0 错误）对 `apps/web/src` 全量页面与组件找差距。**仅改前端表现、语义、渐进增强与交互细节；未改后端、数据库迁移、权限、接口契约与业务数据，未改 `apps/web/next-env.d.ts` 与既有无关脏文件。**
+- **已实施**：
+  - 原生对话框：`components/ui.tsx` 的 `Modal`/`ConfirmDialog` 迁移到原生 `<dialog>` + `showModal()`，保留 `closedby` 行为（普通弹窗 `any`、确认弹窗 `closerequest`、busy 时 `none`）、`cancel` 拦截、焦点收回与遮罩回退；`command-palette.tsx` 同步原生对话框；`globals.css` 移除旧 `.modal-overlay` 依赖并保留弹窗动画。修复 `finance/content.tsx` 未保存离开确认检测 `[role=alertdialog][open]`，避免把始终挂载但关闭的原生确认框误判为已打开；财务/通知待办/成果资产/资源排期/项目任务/平台运营六处页签组接入共享 `lib/tablist.ts` 方向键与 Home/End 导航，同时保留既有 Tab 键顺序。
+  - 主题与响应式：`app/layout.tsx` 与 `theme-boot.tsx`/`theme-toggle.tsx` 同步 `color-scheme` 元信息与根样式，日间显式 light、夜间与系统跟随保持既有令牌值不变；`globals.css` 修正 reduced-motion 延迟、移动端输入字号（最小 16px）、表格容器查询、面包屑省略与登录海报标题层级。
+  - 图片与性能：市场首页/发现页首图优先（`fetchPriority="high"`、首图 eager），其余列表/预览/目录/头像补 lazy + async decoding 与宽高；登录页海报改为 `<picture>` AVIF/JPEG 多尺寸（新增 `public/design-lab/{mountain,forest,camp}-{320,640}.{jpg,avif}`，原图不动）。
+  - 语义与表单：41 个服务端页面新增独立 `metadata.title`；表格补 `<caption>` 与 `scope="col"`；经营统计、平台账户等补错误关联与输入属性；通知铃铛错误 tooltip、图标按钮 Esc 关闭、平台代码块与候选报价比较可聚焦区域、页面跳转后主标题/主内容焦点收拢。
+- **实际验证**：
+  - `cd apps/web && npm run typecheck` 通过。
+  - `cd apps/web && npm test -- --test-reporter=dot` → **458 项，444 通过、0 失败、14 环境跳过**（含新增 `tests/modern-web-guidance-contract.test.mjs` 对原生 dialog、色彩方案、页签键盘、响应式海报与表格语义的回归约束）。
+  - `workspace` 内 `npx --yes modern-web-guidance@latest legacy-scan src --json` → **totalFindings 0，scannedFileCount 304**（38 指南 / 52 规则）。
+  - 隔离构建：`BCP_ISOLATED_PREVIEW=1 NODE_ENV=production npm run build` → 成功，输出 59 项生产追踪、`private-file violations: 0`、`Development-document violations: 0`（未影响运行中的 3000/8000 与 9001/9002 开发栈）。
+  - 真实 Edge 无头浏览器（对 3000 主开发栈，仅查看不写入业务数据）：登录页日/夜主题元信息、唯一 `h1`、AVIF 海报实际 `currentSrc`、主题按钮切换与 localStorage/系统语义、快速跳转原生 dialog 的位置与焦点返回、共享 Modal/ConfirmDialog 的模态状态与 Esc/Cancel、390px 输入字号均通过；仅观察到 `/favicon.ico` 既有 404 与未登录 `/auth/me` 预期 401。
+  - 隔离栈（`WEB_BASE_URL=http://127.0.0.1:9001`）Playwright 选取用例：初始 `design-lab / navigation / market-home / finance-ui / inbox-ui` 共 99 项，92 通过、7 失败；定位到两个真实回归（原生 alertdialog 常驻 DOM 导致财务离开守卫误判、页签 `tabindex=-1` 破坏既有 Tab 顺序）并修复后：`finance-ui` 全量 **48/48 通过**（单独重跑；其中一次合并运行偶发 1 条超时后单独及全量均通过），`inbox-ui` 全部通过，`market-home` 滚动断言单独重复 **2/2 通过**，`design-lab`/`navigation` 初始运行通过。
+- **已知限制与未做项**：为遵守既有 `inbox-ui` 的 Tab 键顺序契约，页签组只增加方向键/Home/End，未启用 roving tabindex；未对长列表引入 `content-visibility` 延迟渲染；未逐一改写全部表单的 `fieldset/legend` 与静态 `name`；未重做移动端抽屉导航；市场滚动脚本与详情图宽高比未做高风险改造；`/favicon.ico` 仍为 404。所有本轮前端改动（含新 `lib/tablist.ts`、测试、文档）**未提交、未推送**，角色计数保持 **品牌端 4/4、创作者端 4/4、平台管理端 0/1**。
+- **文档同步**：`docs/功能说明.md`（第 63 节与第 8 节 2026-12-28 变更行）；`docs/verification.md` 本节；未新增接口文档变更。
+
+### 2026-12-28 追加：站内会话页空状态与视觉层级修正（用户截图反馈“你觉不觉得这玩意丑死了”）
+
+- **触发与范围**：用户提供主工作区 `/app/.../messages` 无会话截图，指出页面观感差。检查发现空态同时展示 312px 空列表（只有下拉框与一句话）、右侧占满高度的虚线空框与大面积无效留白，头部按钮为无层级方形控件。仅调整 `apps/web/src/components/messaging/workbench.tsx` 与 `apps/web/src/components/messaging/messaging.css`；**未改接口、权限、发送/关闭/草稿保护与测试语义**。
+- **实际改动**：
+  - 页面头部增加眉题与说明，刷新改为圆形图标按钮、新建会话改为深色胶囊主按钮；主面板改为 18px 圆角、细边线与统一 `--panel-shadow`。
+  - 增加 `loading` 状态：首次读取返回前显示“正在加载会话…”，避免先闪空态；读取结束由 `live` 守卫只更新当前请求。
+  - 无任何会话且未筛选时（`vacant`）隐藏空列表，整宽显示居中空态：圆角图标、衬线标题“还没有会话”、说明文案、管理者“发起会话”主按钮与“消息记录 / 文件附件 / 合作来源”三枚标签；夜间沿用潮汐令牌与渐变。
+  - 有会话时左栏改为带浅渐层背景的列表面板，会话行圆角卡片、选中左侧指示条、未读黄绿圆点保持原有无读文字；右栏保留“选择会话”并补能力标签；消息区、只读条、输入区与弹窗同步圆角、间距与层级。
+  - 移动端（≤700px）保持单列；空态整宽面板、无横向溢出；`is-vacant` 状态在移动端仍显示空态而不是被 `:not(.has-thread)` 规则隐藏。
+- **验证**：`apps/web` 内 `npm run typecheck` 通过；`npm test -- --test-reporter=dot` → **458 项，444 通过、0 失败、14 环境跳过**；隔离栈 `WEB_BASE_URL=http://127.0.0.1:9001` 运行 `tests/e2e/messaging-ui.spec.ts` → **49/49 通过（22.8s）**，覆盖空列表、筛选/翻页、草稿守卫、长文本、四种宽度与确认弹窗。真实 Edge 无头在隔离栈以临时账号拍照核对桌面日间/夜间与 390px：无横向溢出、单列空态完整、按钮/标题层级正常；仅观察到既有 `/favicon.ico` 404。主开发栈（3000/8000）与隔离栈（9001/9002）未停止，本轮改动未提交、未推送，角色计数保持不变。
+- **文档同步**：`docs/功能说明.md` 第 35.6 节与第 8 节 2026-12-28 变更行；`docs/verification.md` 本节。
+
+### 2026-12-28 追加：全站剩余页面视觉精修（用户“还有哪些页面丑，都改了”）
+
+- **触发与范围**：在站内会话页视觉重做后，用户要求找出其余观感薄弱的页面并全部修改。先以只读工作流 `wf_1b4cecdd-260` 分四组（列表页、运营设置页、创作者端、公开与平台页）对全部页面截图审计，再按“站内会话”基准统一精修。**仅改前端样式、展示结构与少量空数据表现；未改 `apps/api`、数据库迁移、权限、接口契约（`docs/module-01-contract.md` 未改）、状态含义或角色计数。**
+- **主要改动文件（均未提交）**：
+  - 全局：`apps/web/src/app/globals.css` 追加页面头部/工具条面板/胶囊页签/详情卡/工作区列表/账户与设置卡/平台管理/运营用量/简报详情/待办输入工具条/创作者制作列表/响应式与容器查询规则；保持日/夜令牌数值与既有契约选择器不变。`apps/web/src/components/ui.tsx` 修复原生 `<dialog>` 的关闭竞态：程序化 `close()` 设置的 `ignoreClose` 标记会吃掉对应的一次 `close` 事件，避免“取消后立即打开下一个弹窗”时旧关闭事件把新弹窗误关（`Modal` 与 `ConfirmDialog` 均处理）。
+  - 页面与组件文案/结构：品牌素材库、内容计划、需求简报、合作方、项目详情、任务、成员、操作记录；创作者项目、成果资产、待办/输入工具条、制作项目、资源排期、财务、合作详情/档案；平台用户管理/公开治理/运行用量/举报投诉；工作区列表、账户设置、工作区设置、账户页、共享侧栏/页头。各页补齐眉题/导语、图标化空状态及主操作、圆角面板与统一按钮层级；财务无项目时隐藏空的项目下拉，制作项目无分页时不显示“0—0 / 0”，资源排期全空周只显示一张空态卡，创作者档案去掉重复“工作区名称”只读行，项目时间改用统一 `DateText`，简报数量汇总隐藏重复列标签。成果资产预览图撤掉 `loading="lazy"`（图片本已通过 Blob 读取；懒加载在四档视口用例中造成解码就绪竞态，撤掉后首屏预览即时显示）。
+  - 测试修正：`tests/e2e/creator-production.spec.ts` 的 `getByLabel('我的项目', { exact: true })` 改为 `getByRole('link', { name: '我的项目', exact: true })`；前者在当前页面结构下匹配不到任何元素（该文字是分区导航链接，不是标签控件），原用例的超时问题由此暴露，现按原意点击“我的项目”导航链接。
+- **实际验证**：
+  - 视觉审计脚本 `.runtime/visual-audit-seed.mjs` 在隔离栈（9001 前端 / 9002 API，临时真实账号与合成数据）重新采集 `1440×900` 全站 33 条路由到 `.runtime/visual-audit-20261228/`，检查所有路由 `documentElement.scrollWidth - clientWidth === 0`，均无横向溢出；人工抽看品牌简报/项目详情/设置/合作方、创作者首页/项目/资源、通知与成果资产等截图，头部、面板、空态与按钮层级一致。
+  - 前端静态：`npm run typecheck --workspace apps/web` 通过；`cd apps/web && npm test` → **458 项，444 通过、0 失败、14 环境跳过**。
+  - 隔离生产构建：`BCP_ISOLATED_PREVIEW=1 NODE_ENV=production npm run build` 通过，输出 **Production traces checked: 59；private-file violations: 0；Development-document violations: 0**（写入 `.next-build`，未停止 3000/8000 与 9001/9002 开发栈）。
+  - Playwright（`WEB_BASE_URL=http://127.0.0.1:9001`，`--workers=1`）：
+    - `tests/e2e/accepted-library-ui.spec.ts` → **48/48 通过**（撤掉预览图懒加载后，N20 的 1920/1440/1024/390 四档 `naturalWidth > 0` 与无溢出断言全部通过）。
+    - `tests/e2e/creator-production.spec.ts` → **2/2 通过**（修复弹窗关闭竞态与测试定位后；此前仅在“取消后立即切换工作区/登录”步骤失败）。
+    - 批量回归 `finance-ui / inbox-ui / resource-scheduling-ui / messaging-ui / brief-sources / cooperations / accounts / reporting-ui` → **220/220 通过（3.0 分钟）**。
+    - `multi-cooperation-quote-ui` **6/6**、`navigation` **3/3** 通过（首次并行批次遇注册接口 429 限流后冷却重跑）。
+    - 早期批次 `platform-accounts-ui / public-governance-ui / complaints-ui / platform-operations / inbox-ui / resource-scheduling-ui / finance-ui` 当时为 **128 通过、5 失败、58 未运行**：其中三条失败（`complaints-ui` 平台列表、`platform-accounts-ui` capability denied、`public-governance-ui` no capability）停在自定义 HTML harness 的 `visit()` 模块加载，报 `EISDIR: illegal operation on a directory, read`（`next/dist/client/resolve-href.js` 相对解析命中同名目录，未改动任何相关代码，属既有 Next/Node 24 环境解析问题）；`platform-operations` 一条报 `Isolated platform API exited before readiness`（子进程未就绪，未定位为页面失败）；`finance-ui` 一条“evidence local tab collapse”首跑偶发后单独及全量两次通过。**以上未通过条目均未计作通过，也未修改其测试来绕过。**
+  - 运行 E2E 产生的跟踪证据 PNG 已全部恢复为仓库原版本；`git status` 确认无 `.png` 变更。
+- **限制与未做项**：全量逐页截图为 1440px 日间；390px 窄屏与夜间由响应式 CSS、容器查询及部分四档 E2E 覆盖，未逐页实拍所有平台/设置页；自定义 HTML harness 的 `EISDIR` 与平台运营隔离子进程就绪问题未处理；`/favicon.ico` 既有 404 未处理。本轮所有改动（含样式、组件、测试与文档）**未提交、未推送**；角色计数保持 **品牌端-角色（4/4）、创作者端-角色（4/4）、平台管理端-角色（0/1）**。
+- **文档同步**：`docs/功能说明.md` 第 64 节与第 8 节 2026-12-28 变更行；`docs/verification.md` 本节。未改接口文档/OpenAPI/生成类型。
+
+### 2026-12-28 追加：工作区设置页尺寸与布局重构（用户“这个页面跟别的大小不一致，然后也不符合主流逻辑”）
+
+- **触发与范围**：用户提供 `/app/07f429be-0039-4f2b-8c26-d7e1fe26548d/settings`（改版预览 / 山雾咖啡）截图，指出工作区设置页与相邻管理页尺寸不一致且不符合常见设置页逻辑。检查确认原页面内容与页面头部受 `max-width: 1040px` 限制，而页签与成员/预算/统计/操作记录等相邻管理页内容宽度为 1520px（1920px 视口实测），且卡内使用“左侧 200px 标签列＋右侧 620px 表单”，右侧出现大块空白。仅修改 `apps/web/src/components/workspace-settings.tsx` 与 `apps/web/src/app/globals.css`（追加 `.workspace-settings-page` / `.ws-*` 作用域样式及 1180px、760px 响应式规则）；**未改后端、数据库迁移、权限、接口契约、OpenAPI、生成类型、日/夜令牌数值、其他设置页或无关脏文件**。账户设置页保持 §64 的单卡布局，未在本轮改动。
+- **实现要点**：
+  - 用 `.workspace-settings-page` 包裹页面，页面头部、分区页签与设置内容占满主内容宽度；桌面两栏 `minmax(0,1fr) minmax(300px,360px)`，左侧“基本信息”卡采用“头部标题与说明＋两列字段（工作区名称/描述）＋底部提示与操作条”，右侧为“工作区信息”概览卡（字形、名称、类型、当前角色、创建时间）与退出区域。非所有者的退出卡保留原确认弹窗与致命错误在弹窗内的行为；所有者在侧栏显示不能退出的说明。成员与只读角色显示只读提示并隐藏保存操作条。
+  - 表单改为受控输入并同步工作区切换；按去除首尾空白后的值判断是否有未保存修改，未修改时“撤销修改”“保存更改”禁用，修改后启用；新增“撤销修改”恢复已保存值；保存仍调用原 `PATCH /workspaces/:id`，保留原提交中禁用、成功文案“工作区信息已保存。”与错误反馈；必填限制与字段禁用规则保持。
+  - 1180px 及以下改为单栏布局、侧栏卡片并排/换行；760px 及以下字段单列、卡片内边距收窄、操作按钮等宽；工作区字形沿用 `workspace-glyph` 并按品牌方/创作者区分颜色，全部使用现有日/夜令牌。
+- **真实浏览器核对（主开发栈，只读查看 + 未提交的本地输入）**：
+  - 使用临时脚本 `.runtime/check-settings-redesign.mjs` 在 `http://127.0.0.1:3000` 以“改版预览”正常登录后读取工作区设置页并截图（`.runtime/settings-redesign-1920.png`、`-1440.png`、`-1024.png`、`-390.png`、`-dirty.png`，均在 gitignore 的 `.runtime` 内）；未向主开发库写入业务数据。
+  - 实测 DOM 宽度：1920px 视口主内容 1520px、页面头部 1520px、页签 1520px、布局 1520px（主栏 1136px＋侧栏 360px）；1440px 视口主内容 1116px、主栏 732px＋侧栏 360px；1024px 视口布局折成单栏 760px；390px 视口内容 350px、单列字段 312px。四档 `documentElement.scrollWidth === clientWidth`，无横向溢出；未发现超宽元素。修改名称后“撤销修改/保存更改”启用、提示变为“有未保存的修改。”，点击“撤销修改”恢复原值并重新禁用，全程未触发 PATCH。
+  - 视觉检查：1920/1440 桌面两栏对齐、卡片层级与相邻管理页一致；1024 主卡在上、信息卡与所有者说明并排，390 单列、页签与操作条正常换行。未单独拍摄夜间截图；夜间样式沿用既有令牌与既有夜间契约测试。
+- **静态与构建验证**：
+  - `cd apps/web && npx tsc --noEmit --pretty false` → 通过。
+  - `cd apps/web && npm test` → **458 项，444 通过、0 失败、14 环境跳过**（与改动前基线一致）。
+  - 隔离生产构建：`BCP_ISOLATED_PREVIEW=1 NODE_ENV=production API_BASE_URL=http://127.0.0.1:9002 npm run build` → 退出码 0，输出 **Production traces checked: 59；private-file violations: 0；Development-document violations: 0**（写入 `.next-build`，未停止主开发栈 3000/8000 或隔离栈 9001/9002）。
+- **Playwright 回归（`http://127.0.0.1:9001`，`--workers=1`）**：
+  - `accounts.spec.ts` **8/8 通过**（含“profile and workspace settings persist through real API and reload”、工作区与成员弹窗无横向溢出）、`navigation.spec.ts` **3/3 通过**（含折叠侧栏与四档视口截图无溢出）、`workspace-leave-stale.spec.ts` **1/1 通过**，合计 **12/12 通过**。
+  - `x03-account-surface.spec.ts` **10/10 通过**（需先 `source scripts/common.sh && read_local_environment` 再运行；覆盖品牌/创作者各 owner/admin/member/viewer 共八角色在真实隔离 PostgreSQL 页面上的账户资料保存、失败提示与工作区设置写边界：owner/admin 保存真实 PATCH 并重载持久化，member/viewer 字段禁用且无保存按钮、API 403；另含平台管理员拒绝与各角色退出工作区确认/取消/所有者拒绝，共 10 项）。
+  - `x03-review-gaps.spec.ts` **5/5 通过**（含“gap C creator roles: real leave-workspace dialog per role and owner refusal”）。
+  - `roles-prerequisites.spec.ts`（需先加载本地环境；首次未加载环境时全部停在隔离 API 就绪失败，不计入结果）：加载环境后的整轮 **5 通过 / 4 失败**；随后单独重跑失败的 4 项，`brand owner` 通过、`creator owner` 与 `creator member` 通过、`brand admin` 连续两次在清除工作区记忆后登录的 `expectUrl('/workspaces')` 处失败（实际留在 `/app/:id/overview`，位于进入工作区设置页之前的导航/记忆步骤）。因此该文件本环境可确认 **8/9 通过，`brand admin: prerequisite landing...` 仍失败，未计作通过，也未在本轮修改其导航逻辑**。从用例断言可见该失败与工作区设置页组件无直接关系，但本轮不宣称该文件全绿。
+  - E2E 运行后确认无已跟踪 `.png` 被修改；未新增调试测试文件（临时测量脚本位于 gitignore 的 `.runtime/`）。
+- **限制与未做项**：成员/只读角色的只读提示与无保存条由 `x03-account-surface` 的页面断言验证，未单独拍摄其截图；夜间与超宽 2560px 未专门实拍；账户设置页在本轮范围外（随后已在下一节「账户设置页同步重构」完成）；`roles-prerequisites` 的 `brand admin` 失败及隔离平台 API 子进程在未加载本地环境时的就绪问题未处理；未改后端，因此未重跑后端测试，不把旧后端结果当作本轮执行。本轮改动**未提交、未推送**；角色计数保持 **品牌端-角色（4/4）、创作者端-角色（4/4）、平台管理端-角色（0/1）**。
+- **文档同步**：`docs/功能说明.md` 新增第 65 节、第 64.3 节补注与第 8 节 2026-12-28 变更行；`docs/verification.md` 本节。未改 `docs/module-01-contract.md`、OpenAPI 或生成类型。
+
+### 2026-12-28 追加：账户设置页同步重构（用户“把账户设置也改了吧”）
+
+- **触发与范围**：工作区设置页按全宽主表单＋侧栏重构后，用户要求把账户设置页（`/account`）也照此修改。原页面头部 `我的投诉` 横跨主内容宽度而设置卡仍受 `.brand-page-content .settings-section { max-width: 1040px }` 限制（1920px 视口实测卡片宽 1040px，内容区 1520px），卡内为“左侧标签列＋右侧表单”，右侧大块留白。本轮仅修改 `apps/web/src/components/account.tsx` 与 `apps/web/src/app/globals.css`（复用 `.workspace-settings-page` / `.ws-*` 设置卡体系，新增 `.account-settings-page` 圆形头像、只读邮箱样式，并为 `.ws-meta-list` 长值补 `min-width: 0` 与换行保护）；**未改后端、数据库迁移、接口契约、OpenAPI、生成类型、日/夜令牌数值、测试断言或其他无关文件**。
+- **实现要点**：
+  - 根容器带 `.workspace-settings-page.account-settings-page`，页面头部（个人空间 / 账户设置 / 说明导语 / 我的投诉按钮）与两栏布局占满主内容宽度；左侧“基本信息”卡包含标题说明、并排的“姓名”输入与只读“邮箱”输入及各自说明、底部提示与操作条；右侧“账户概览”显示圆形首字头像、当前姓名、“个人账户”、登录邮箱与注册时间（`DateText`），下方为仅本人可修改/姓名影响范围的提示。
+  - 姓名改为受控状态并监听当前用户姓名变化同步；新增未保存判断：修改后提示“有未保存的修改。”并启用“撤销修改”，撤销恢复已保存姓名并清除提示。保存仍调用 `PATCH /auth/me`，但通过 `FormData(event.currentTarget)` 读取表单实际值（去除首尾空白），以保留既有 E2E 直接改 DOM 值触发后端 422 的校验路径；成功后更新会话并显示原成功文案“账户信息已保存。”，保存中显示“正在保存...”并禁用输入与按钮。
+  - 保留原标签“姓名”“邮箱”、`maxLength={80}`、只读邮箱与 `aria-readonly`、`autocomplete/inputMode` 等属性、`我的投诉` 链接与成功/错误文案；不新增修改邮箱、密码或注销账户能力。
+- **真实浏览器核对（主开发栈 3000，只读查看 + 未提交的本地输入）**：
+  - 使用临时脚本 `.runtime/check-account-redesign.mjs` 在 `http://127.0.0.1:3000` 以“改版预览”正常登录后访问 `/account`，截图 `.runtime/account-redesign-1920.png`、`-1440.png`、`-1024.png`、`-390.png`、`-dirty.png` 与强制切换夜间属性的 `-1440-night.png`（均在 gitignore 的 `.runtime/` 内）；未向主开发库发送 PATCH 或写入业务数据。
+  - 实测宽度：1920px 视口内容/头部/布局均为 1520px（主栏 1136px＋侧栏 360px，左侧表单卡 1136×299，字段 468/586px）；1440px 视口内容 1116px（主栏 732px＋侧栏 360px）；1024px 视口折为单栏 760px（账户概览与说明并排）；390px 视口内容 350px、字段 312px。四档 `documentElement.scrollWidth === clientWidth`，无溢出元素。
+  - 本地把姓名改为“原名 + 测试”后提示变为“有未保存的修改。”、“撤销修改”由禁用变为可用；点击撤销恢复原姓名并重新禁用按钮，全程未提交 PATCH。
+  - 检查侧栏登录邮箱行在 390px 下由表单约束在卡片内；随后为 `.ws-meta-list` 增加 `min-width: 0` 与 `word-break: break-word`，防止更长邮箱或长文本撑破卡片（副作用同样保护工作区设置侧栏）。夜间截图仅通过 `document.documentElement.dataset.theme = 'night'` 临时检查令牌配色，不改变用户持久化主题。
+- **静态与构建验证**：
+  - `cd apps/web && npx tsc --noEmit --pretty false` → 通过。
+  - `cd apps/web && npm test` → **458 项，444 通过、0 失败、14 环境跳过**（与基线一致）。
+  - 隔离生产构建：`BCP_ISOLATED_PREVIEW=1 NODE_ENV=production API_BASE_URL=http://127.0.0.1:9002 npm run build` → 退出码 0，输出 **Production traces checked: 59；private-file violations: 0；Development-document violations: 0**（写入 `.next-build`，未停止 3000/8000 与 9001/9002）。
+  - `node --test apps/web/tests/project-center-server.test.mjs` → **6/6 通过**（文档同步后复核）。
+- **Playwright 回归（`http://127.0.0.1:9001`，`--workers=1`，先加载本地环境）**：
+  - `tests/e2e/accounts.spec.ts` **8/8 通过**（含“profile and workspace settings persist through real API and reload”在真实 PostgreSQL 上保存账户姓名和工作区名称并刷新确认）。
+  - `tests/e2e/x03-account-surface.spec.ts` **10/10 通过（2.9 分钟）**：覆盖品牌/创作者八角色与平台管理员真实改名、81 字超长姓名直接写入表单值后保存得到 422 且错误留在表单、改回合法姓名后重试成功；同时验证工作区设置写边界与各角色退出工作区。`FormData` 读取实际提交值的做法保证直接改 DOM 的 422 路径仍成立。
+  - `tests/e2e/navigation.spec.ts` **3/3 通过**（含管理分区页签、折叠侧栏与四档视口截图无溢出）。
+  - E2E 后确认无已跟踪 `.png` 被修改；未新增测试或调试文件（临时脚本位于 gitignore 的 `.runtime/`）。
+- **限制与未做项**：账户设置页的“保存更改”在空闲时始终可用、“撤销修改”才在无修改时禁用（工作区设置是保存/撤销都按修改状态禁用）；这是为保留原有用例直接向 DOM 写超长值再点击保存触发 422 的路径，也符合部分账户页允许重复保存原值的习惯，但不假装与工作区设置逐项一致。未做修改邮箱、改密码、注销账户或头像上传；未单独拍摄各角色账户页截图（由 `x03-account-surface` 行为断言覆盖）；未重跑与账户页无关的 `x03-review-gaps` 及后端测试，不把上轮结果当作本轮执行。本轮改动**未提交、未推送**；角色计数保持 **品牌端-角色（4/4）、创作者端-角色（4/4）、平台管理端-角色（0/1）**。
+- **文档同步**：`docs/功能说明.md` 新增第 66 节、第 64.3/65 节补注与第 8 节 2026-12-28 变更行；`docs/verification.md` 本节。未改 `docs/module-01-contract.md`、OpenAPI 或生成类型。

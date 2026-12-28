@@ -118,7 +118,7 @@ export async function projectData():Promise<ProjectCenterData>{
   A:'业务范围与架构设计',B:'全栈工程与运行骨架',C:'账户、工作区与访问控制',D:'品牌与商品资料',E:'计划执行与正式终止',F:'公开门户与服务',G:'需求、申请邀请与报价确认',H:'项目、交付项与任务',I:'创意策划、脚本与分镜',J:'任务内详情页制作与离线导出',K:'详情页成品正式交付与版本反馈',L:'本团队资源与排期',M:'本方预算与收支基础台账',N:'已验收成果与本方复用',O:'业务会话、文件与通知',P:'经营统计、平台治理与投诉',Q:'任务资料与检索基线（RAG先导）',R:'性能、部署、容量与备份恢复',S:'论文、过程材料与学校交付',
  };
  const useOriginal=headings.length===19;
- const stages:Array<[string,string,number|null]>=useOriginal?headings.map(([,code,title,hours])=>[code,title,Number(hours)]):Object.keys(definitions).sort().map(code=>[code,fallbackTitles[code],null]);
+ const stages:Array<[string,string,number|null]>=useOriginal?headings.map(([,code,title,hours])=>[code,title,Number(hours)]):Object.keys(definitions).toSorted().map(code=>[code,fallbackTitles[code],null]);
  if(stages.length!==19)throw Error('Roadmap stage definitions incomplete; cannot infer stages');
  const roadmap:RoadmapItem[]=stages.map(([code,title,hours])=>{
   const row=definitions[code];return {code,title,hours,dependencies:row.dependencies,status:accepted[code]?'verified':code==='S'?'pending':'partial',delivered:row.delivered,remaining:accepted[code]?[]:code==='A'?['A设计验收记录缺失或产物已变化，请重新核查；不能据目录存在宣称放行']:row.remaining,evidenceDocIds:ids(row.sources)};

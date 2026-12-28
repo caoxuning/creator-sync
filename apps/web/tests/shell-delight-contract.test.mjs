@@ -19,7 +19,12 @@ test('command palette adds a keyboard-first ⌘K jump layer beside the visible n
     'role="option"',
     'aria-selected',
     'aria-activedescendant',
-    'aria-modal="true"',
+    '<dialog',
+    'showModal',
+    'closedby',
+    'onClose={onClose}',
+    'isComposing',
+    'keyCode !== 229',
     'aria-label="快速跳转"',
     'metaKey',
     'ctrlKey',
@@ -27,12 +32,14 @@ test('command palette adds a keyboard-first ⌘K jump layer beside the visible n
     'ArrowDown',
     'ArrowUp',
     "'Enter'",
-    "'Escape'",
     '没有匹配的页面',
     'requestWorkspaceNavigation',
     'dispatchEvent',
     "document.createElement('a')",
   ]) assert.ok(palette.includes(hook), `command palette hook missing: ${hook}`);
+  // Native modal dialog supplies focus containment/top layer/Esc/focus return; no duplicated ARIA modal.
+  assert.ok(!palette.includes('aria-modal'), 'native dialog must not duplicate aria-modal');
+  assert.ok(!palette.includes("event.key === 'Escape'"), 'native dialog handles Escape');
   // 守卫探测：先派发一次 a[href] 点击，被页面未保存守卫拦截时不跳转。
   assert.match(palette, /defaultPrevented/);
   const shell = read('src/components/shell.tsx');
@@ -66,12 +73,17 @@ test('page content staggers into blocks; palette enters from 97% (never scale(0)
   assert.match(css, /\.brand-page-content > \*/);
   assert.match(css, /\.brand-page-content > :is\(\.brand-home, \.reporting\) > \*/);
   assert.match(css, /\.brand-page-content > \.pa > \.pa-main > \*/);
+  // Native sibling-index() stagger is gated behind @supports; nth-child rules remain only as fallback.
+  assert.match(css, /@supports \(animation-delay: calc\(sibling-index\(\) \* 0\.05s\)\)/);
+  assert.match(css, /animation-delay: calc\(\(sibling-index\(\) - 1\) \* \.05s\)/);
+  assert.match(css, /@supports not \(animation-delay: calc\(sibling-index\(\) \* 0\.05s\)\)/);
   assert.match(css, /:nth-child\(2\)[^{]*\{\s*animation-delay:\s*\.05s/);
   assert.match(css, /:nth-child\(5\)[^{]*\{\s*animation-delay:\s*\.2s/);
   assert.match(css, /@keyframes palette-in\s*\{[^}]*scale\(\.97\)/);
   assert.ok(!/scale\(0(?:\.0+)?\)/.test(css), 'no entrance may grow from scale(0)');
-  assert.match(css, /\.command-overlay\s*\{[^}]*position:\s*fixed/);
   assert.match(css, /\.command-dialog\s*\{/);
+  assert.match(css, /\.command-dialog:modal\s*\{[^}]*overscroll-behavior:\s*contain/);
+  assert.match(css, /\.command-dialog::backdrop\s*\{[^}]*overflow:\s*hidden[^}]*overscroll-behavior:\s*contain/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
 

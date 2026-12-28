@@ -55,7 +55,7 @@ export function Members() {
   }
 
   const showInvitations = manage && tab === 'invitations';
-  return <><div className="page-heading"><div><span className="eyebrow">{workspace.name}</span><h1>成员与邀请</h1></div><div className="toolbar"><IconAction label="刷新列表" disabled={members.loading || invitations.loading} onClick={() => {members.reload(); invitations.reload(); setNow(Date.now());}}><RefreshCw size={17} aria-hidden="true" /></IconAction>{manage ? <button className="button primary" onClick={() => setInviteOpen(true)}><Plus size={17} aria-hidden="true" />邀请成员</button> : null}</div></div>
+  return <><div className="page-heading"><div><span className="eyebrow">{workspace.name}</span><h1>成员与邀请</h1><p className="page-lede">管理团队成员与工作区角色，邀请新成员加入协作。</p></div><div className="toolbar"><IconAction label="刷新列表" disabled={members.loading || invitations.loading} onClick={() => {members.reload(); invitations.reload(); setNow(Date.now());}}><RefreshCw size={17} aria-hidden="true" /></IconAction>{manage ? <button className="button primary" onClick={() => setInviteOpen(true)}><Plus size={17} aria-hidden="true" />邀请成员</button> : null}</div></div>
     <div className="view-tabs" aria-label="成员视图">
       <button className={!showInvitations ? 'view-tab active' : 'view-tab'} aria-pressed={!showInvitations} onClick={() => setTab('members')}><UsersRound size={17} aria-hidden="true" />成员{members.data ? <span className="tab-count">{members.data.items.length}</span> : null}</button>
       {manage ? <button className={showInvitations ? 'view-tab active' : 'view-tab'} aria-pressed={showInvitations} onClick={() => setTab('invitations')}><Mail size={17} aria-hidden="true" />邀请记录</button> : null}

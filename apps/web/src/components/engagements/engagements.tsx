@@ -93,7 +93,7 @@ function CreateEngagement({onClose}: {onClose: ()=>void}) {
       <div><label htmlFor={`${formId}-title`}>项目名称</label><input id={`${formId}-title`} value={title} onChange={e=>setTitle(e.target.value)} required maxLength={120}/></div>
       <div><label htmlFor={`${formId}-description`}>项目说明</label><textarea id={`${formId}-description`} value={description} onChange={e=>setDescription(e.target.value)} rows={4} maxLength={4000}/></div>
       {!body&&<Feedback error={write.error}/>}
-      <div className="dialog-actions"><button className="button secondary" type="button" onClick={onClose}>取消</button><button className="button" type="submit" disabled={write.busy}>核对并创建</button></div>
+      <div className="dialog-actions"><button className="button secondary" type="button" onClick={onClose}>取消</button><button className="button primary" type="submit" disabled={write.busy}>核对并创建</button></div>
     </form>
   </Modal><ConfirmDialog open={!!body} onOpenChange={open=>{if(!open)setBody(null);}} title="确认创建总体项目" description={`${brands.data?.items.find(b=>b.id===brand)?.name ?? ''} · ${body?.title ?? ''}`} confirmLabel="确认创建总体项目" busy={write.busy} error={write.error} onConfirm={()=>{if(body)void write.write<Engagement>(`${base}/engagements`,body,result=>router.push(`/app/${workspace.id}/engagements/${result.id}`));}}/></>;
 }

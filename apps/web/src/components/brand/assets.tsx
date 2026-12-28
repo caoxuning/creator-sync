@@ -131,6 +131,9 @@ function Assets() {
           <h1 id="assets-title" tabIndex={-1}>
             资料库
           </h1>
+          <p className="page-lede">
+            集中管理品牌与商品图片，按品牌筛选并标记常用资料。
+          </p>
         </div>
         {canWrite && activeBrands.length > 0 && (
           <button
@@ -236,11 +239,29 @@ function Assets() {
                   ? "没有匹配的图片"
                   : "还没有图片资料"}
             </h2>
-            {canWrite && !activeBrands.length && !brands.loading && (
-              <Link className="text-link" href={`/app/${workspace.id}/catalog`}>
+            <p>
+              {favorites
+                ? "在图片卡片上点击收藏，常用资料会集中显示在这里。"
+                : search || brand
+                  ? "试试调整搜索词或品牌筛选，查看其他图片资料。"
+                  : "上传品牌与商品图片，供简报、计划和交付引用。"}
+            </p>
+            {canWrite && !activeBrands.length && !brands.loading ? (
+              <Link className="cat-button primary" href={`/app/${workspace.id}/catalog`}>
                 先建立品牌资料
               </Link>
-            )}
+            ) : canWrite && !favorites && !search && !brand ? (
+              <button
+                className="cat-button primary"
+                onClick={() => {
+                  setError(null);
+                  setUploading(true);
+                }}
+              >
+                <Upload size={16} />
+                上传图片
+              </button>
+            ) : null}
           </div>
         ) : (
           <motion.div className="brand-asset-grid" initial={false}>
@@ -271,7 +292,8 @@ function Assets() {
                         alt={asset.filename}
                         width={asset.width}
                         height={asset.height}
-                        loading={i < 6 ? "eager" : "lazy"}
+                        loading={i < 3 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : undefined}
                         decoding="async"
                       />
                     </button>

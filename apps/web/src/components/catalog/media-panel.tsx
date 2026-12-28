@@ -144,7 +144,7 @@ export function MediaPanel({
       ) : (
         <motion.div className="cat-image-grid" layout>
           <AnimatePresence initial={false}>
-            {resource.data.items.map((media) => (
+            {resource.data.items.map((media, index) => (
               <motion.article
                 key={media.id}
                 layout
@@ -164,6 +164,8 @@ export function MediaPanel({
                       alt={media.filename}
                       width={media.width}
                       height={media.height}
+                      loading={index < 3 ? "eager" : "lazy"}
+                      decoding="async"
                     />
                   </button>
                   {editable && (manager || user?.id === media.uploaded_by) && (
@@ -261,6 +263,7 @@ export function MediaPanel({
                     alt={`预览：${preview.filename}`}
                     width={preview.width}
                     height={preview.height}
+                    decoding="async"
                   />
                 </motion.section>
               </Dialog.Content>

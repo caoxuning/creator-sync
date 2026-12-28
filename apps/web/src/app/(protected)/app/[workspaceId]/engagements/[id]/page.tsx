@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '总体项目详情' };
 import {Suspense} from 'react';
 import {Engagements} from '@/components/engagements/engagements';
 import {Loading} from '@/components/ui';

@@ -1,9 +1,7 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
-import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { AlertCircle, CheckCircle2, LoaderCircle, X } from 'lucide-react';
-import { useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 export function Loading({ label = '正在加载' }: { label?: string }) {
   return <div className="loading" role="status"><LoaderCircle className="spin" size={19} aria-hidden="true" />{label}...</div>;
@@ -27,54 +25,135 @@ export function Modal({open, onOpenChange, title, description, children, busy = 
   open: boolean; onOpenChange: (open: boolean) => void; title: string;
   description: string; children: ReactNode; busy?: boolean;
 }) {
-  const content = useRef<HTMLDivElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
-  return <Dialog.Root open={open} onOpenChange={value => { if (!busy) onOpenChange(value); }}>
-    <Dialog.Portal>
-      <Dialog.Overlay className="modal-overlay" />
-      <Dialog.Content ref={content} className="modal" onOpenAutoFocus={event => {
-        opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        const field = content.current?.querySelector<HTMLElement>('input:not([disabled]),select:not([disabled]),textarea:not([disabled])');
-        if (field) {event.preventDefault(); field.focus();}
-      }} onCloseAutoFocus={event => {event.preventDefault(); if (opener.current?.isConnected) opener.current.focus();}}
-        onEscapeKeyDown={e => { if (busy) e.preventDefault(); }} onPointerDownOutside={e => { if (busy) e.preventDefault(); }}>
-        <div className="modal-heading"><Dialog.Title>{title}</Dialog.Title><Dialog.Close disabled={busy} className="icon-button" aria-label="关闭对话框" title="关闭"><X size={19} /></Dialog.Close></div>
-        <Dialog.Description className="muted modal-description">{description}</Dialog.Description>
-        {children}
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+  const ignoreClose = useRef(false);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    // closedby="any" enables native light dismiss / mobile back gesture; disable while busy.
+    node.setAttribute('closedby', busy ? 'none' : 'any');
+    function handleCancel(event: Event) { if (busy) event.preventDefault(); }
+    node.addEventListener('cancel', handleCancel);
+    return () => node.removeEventListener('cancel', handleCancel);
+  }, [busy]);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    if (!open) {
+      if (node.open) { ignoreClose.current = true; node.close(); }
+      return;
+    }
+    if (node.open) return;
+    node.showModal();
+    const field = node.querySelector<HTMLElement>('input:not([disabled]),select:not([disabled]),textarea:not([disabled])');
+    (field ?? node.querySelector<HTMLElement>('button:not([disabled])'))?.focus();
+  }, [open]);
+  function close() {
+    if (busy) return;
+    const node = dialog.current;
+    if (node?.open) { ignoreClose.current = true; node.close(); }
+    onOpenChange(false);
+  }
+  function handleBackdropClick(event: React.MouseEvent<HTMLDialogElement>) {
+    // closedby="any" handles this natively where supported; keep coordinate fallback for older engines.
+    if (event.target !== event.currentTarget) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    if (outside && !('closedBy' in HTMLDialogElement.prototype)) close();
+  }
+  return <dialog
+    ref={dialog}
+    className="modal"
+    role="dialog"
+    aria-labelledby={titleId}
+    aria-describedby={descriptionId}
+    onClose={() => {
+      if (ignoreClose.current) { ignoreClose.current = false; return; }
+      onOpenChange(false);
+    }}
+    onClick={handleBackdropClick}
+  >
+    <div className="modal-heading">
+      <h2 id={titleId}>{title}</h2>
+      <button type="button" disabled={busy} className="icon-button" aria-label="关闭对话框" title="关闭" onClick={close}><X size={19} /></button>
+    </div>
+    <p id={descriptionId} className="muted modal-description">{description}</p>
+    {children}
+  </dialog>;
 }
 
 export function ConfirmDialog({open, onOpenChange, title, description, confirmLabel, busy, error, onConfirm, confirmDisabled = false, danger = true}: {
   open: boolean; onOpenChange: (value: boolean) => void; title: string; description: string;
   confirmLabel: string; busy: boolean; error?: string | null; onConfirm: () => void; confirmDisabled?: boolean; danger?: boolean;
 }) {
-  const opener = useRef<HTMLElement | null>(null);
-  return <AlertDialog.Root open={open} onOpenChange={value => { if (!busy) onOpenChange(value); }}>
-    <AlertDialog.Portal><AlertDialog.Overlay className="modal-overlay" />
-      <AlertDialog.Content className="modal" onOpenAutoFocus={() => {opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;}}
-        onCloseAutoFocus={event => {event.preventDefault(); if (opener.current?.isConnected) opener.current.focus();}}
-        onEscapeKeyDown={e => { if (busy) e.preventDefault(); }}>
-        <AlertDialog.Title>{title}</AlertDialog.Title>
-        <AlertDialog.Description className="modal-description muted">{description}</AlertDialog.Description>
-        <Feedback error={error} />
-        <div className="dialog-actions">
-          <AlertDialog.Cancel className="button secondary" disabled={busy}>取消</AlertDialog.Cancel>
-          <AlertDialog.Action className={`button ${danger ? 'danger' : 'primary'}`} disabled={busy || confirmDisabled} onClick={e => { e.preventDefault(); onConfirm(); }}>
-            {busy ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : null}{busy ? '处理中...' : confirmLabel}
-          </AlertDialog.Action>
-        </div>
-      </AlertDialog.Content>
-    </AlertDialog.Portal>
-  </AlertDialog.Root>;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+  const ignoreClose = useRef(false);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    // Esc / back gesture requests close; busy requests stay modal and must not dismiss.
+    node.setAttribute('closedby', busy ? 'none' : 'closerequest');
+    function handleCancel(event: Event) { if (busy) event.preventDefault(); }
+    node.addEventListener('cancel', handleCancel);
+    return () => node.removeEventListener('cancel', handleCancel);
+  }, [busy]);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    if (!open) {
+      if (node.open) { ignoreClose.current = true; node.close(); }
+      return;
+    }
+    if (!node.open) node.showModal();
+  }, [open]);
+  function cancel() {
+    if (busy) return;
+    const node = dialog.current;
+    if (node?.open) { ignoreClose.current = true; node.close(); }
+    onOpenChange(false);
+  }
+  return <dialog
+    ref={dialog}
+    className="modal"
+    role="alertdialog"
+    aria-labelledby={titleId}
+    aria-describedby={descriptionId}
+    onClose={() => {
+      if (ignoreClose.current) { ignoreClose.current = false; return; }
+      onOpenChange(false);
+    }}
+  >
+    <h2 id={titleId}>{title}</h2>
+    <p id={descriptionId} className="modal-description muted">{description}</p>
+    <Feedback error={error} />
+    <div className="dialog-actions">
+      <button type="button" className="button secondary" disabled={busy} onClick={cancel}>取消</button>
+      <button type="button" className={`button ${danger ? 'danger' : 'primary'}`} disabled={busy || confirmDisabled} onClick={onConfirm}>
+        {busy ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : null}{busy ? '处理中...' : confirmLabel}
+      </button>
+    </div>
+  </dialog>;
 }
 
-export function IconAction({ label, children, onClick, disabled = false, danger = false }: {
-  label: string; children: ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean;
+export function IconAction({ label, children, onClick, disabled = false, danger = false, pressed, controls }: {
+  label: string; children: ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean; pressed?: boolean; controls?: string;
 }) {
-  const id = useId();
-  return <span className="tooltip-anchor"><button type="button" className={`icon-button${danger ? ' destructive' : ''}`} onClick={onClick} disabled={disabled} aria-label={label} aria-describedby={id}>{children}</button><span id={id} className="tooltip" role="tooltip">{label}</span></span>;
+  const [dismissed, setDismissed] = useState(false);
+  return <span
+    className="tooltip-anchor"
+    data-tooltip-dismissed={dismissed ? "true" : undefined}
+    onMouseEnter={() => setDismissed(false)}
+    onMouseLeave={() => setDismissed(false)}
+    onKeyDown={(event) => { if (event.key === 'Escape') setDismissed(true); }}
+    onBlur={() => setDismissed(false)}
+  >
+    <button type="button" className={`icon-button${danger ? ' destructive' : ''}`} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={pressed} aria-controls={controls}>{children}</button>
+    <span className="tooltip" aria-hidden="true">{label}</span>
+  </span>;
 }
 
 export function DateText({value}: {value: string}) {

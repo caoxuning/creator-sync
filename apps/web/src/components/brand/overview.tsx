@@ -101,6 +101,7 @@ function ReferencePhoto({
             width={asset.width}
             height={asset.height}
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             decoding="async"
             onError={() => setFailed(true)}
           />
@@ -302,7 +303,7 @@ function Overview() {
                             key={cover?.id ?? "none"}
                             asset={cover}
                             title={project.title}
-                            priority={index < 2}
+                            priority={index === 0}
                             live={project.status === "active"}
                           />
                           <div className="home-project-title">

@@ -95,8 +95,8 @@ function MilestoneContent({base,projectVersion,dueDate,locked,manager,tasks,deli
     finally{controllers.current.delete(controller);if(active()){latch.current=false;setBusy(false);}}
   }
   const pending=rows.filter(row=>['planned','active'].includes(row.status));
-  const next=[...pending].sort((a,b)=>Number(b.status==='active')-Number(a.status==='active')||a.due_date.localeCompare(b.due_date))[0];
-  const nearest=[...pending].sort((a,b)=>a.due_date.localeCompare(b.due_date))[0];
+  const next=pending.toSorted((a,b)=>Number(b.status==='active')-Number(a.status==='active')||a.due_date.localeCompare(b.due_date))[0];
+  const nearest=pending.toSorted((a,b)=>a.due_date.localeCompare(b.due_date))[0];
   const reviewTitle=review?.type==='save'?(review.row?'保存里程碑':'创建里程碑'):review?`${commandLabel[review.action]}里程碑`:'';
   const reviewDescription=review?.type==='save'?`将${review.row?'更新':'创建'}本方阶段「${review.draft.title}」，目标日 ${review.draft.due_date}，关联 ${review.draft.task_ids.length} 个参考任务、${review.draft.deliverable_ids.length} 个交付项。仅本方可见，不改变商业交期。`:review?`「${review.row.title}」将${review.action==='reopen'?'重新打开为待开始':review.action==='cancel'?'标记为已取消':review.action==='start'?'开始执行':review.row.kind==='checkpoint'?'记录负责人已核对阶段目标；不改变任务或验收数量':'记录关联交付项已满足数量验收和来源核对条件'}。${review.note?`说明：${review.note}`:''}`:'';
   return <section className="milestones" aria-label="本方里程碑">

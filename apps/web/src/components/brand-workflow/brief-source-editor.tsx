@@ -294,7 +294,7 @@ export function BriefSourceEditor({
                 className="bs-media-option"
                 htmlFor={`${prefix}-${item.id}`}
               >
-                <img src={item.content_url} alt="" loading="lazy" />
+                <img src={item.content_url} alt="" width={item.width} height={item.height} loading="lazy" decoding="async" />
                 <span>
                   <input
                     id={`${prefix}-${item.id}`}

@@ -95,7 +95,25 @@ function InviteCreator({workspaceId,brief,onClose,onCreated}: {
   }
   return <>
     <Modal open onOpenChange={open=>{if(!open)onClose();}} busy={busy} title="邀请创作者" description={brief.title}>
-      <form className="brand-invite-form" onSubmit={event=>{event.preventDefault();if(valid){setError(null);setReview(true);}}}>
+      <form className="brand-invite-form" onSubmit={event=>{
+        event.preventDefault();
+        if (busy) return;
+        if (!selected || partners.loading || partners.error) {
+          setError('请选择有效的合作方，并等待合作方名录加载完成。');
+          event.currentTarget.querySelector<HTMLSelectElement>('select')?.focus();
+          return;
+        }
+        if (!uuid.test(creatorId.trim())) {
+          setError('请输入 36 位创作者工作区 UUID；可先选择合作方后自动带入。');
+          document.getElementById(`${prefix}-creator`)?.focus();
+          return;
+        }
+        if (media.loading || media.error || productMedia.loading || productMedia.error) {
+          setError('参考图资料仍在加载或加载失败，请稍后重试。');
+          return;
+        }
+        setError(null); setReview(true);
+      }}>
         {partners.error && <LoadError message={partners.error} retry={partners.reload}/>}
         {media.error && <LoadError message={media.error} retry={media.reload}/>}
         {productMedia.error && <LoadError message={productMedia.error} retry={productMedia.reload}/>}
@@ -108,7 +126,8 @@ function InviteCreator({workspaceId,brief,onClose,onCreated}: {
         </div>
         {partners.data?.items.length===0 && <Link href={`/app/${workspaceId}/partners`} className="text-link">添加合作方</Link>}
         <div className="field"><label htmlFor={`${prefix}-creator`}>创作者工作区编号</label>
-          <input id={`${prefix}-creator`} required autoComplete="off" spellCheck={false} value={creatorId} disabled={busy} onChange={event=>setCreatorId(event.target.value)} maxLength={36}/>
+          <input id={`${prefix}-creator`} required aria-describedby={`${prefix}-creator-hint`} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="done" value={creatorId} disabled={busy} onChange={event=>setCreatorId(event.target.value)} maxLength={36}/>
+          <span id={`${prefix}-creator-hint`} className="cat-muted">36 位 UUID；选择合作方后会自动带入。</span>
         </div>
         <fieldset disabled={busy} className="brand-invite-sharing"><legend>共享内容</legend>
           <p>{brief.title} · 修订 {version} · {brief.quantity} {quoteUnit(brief.content_type)}</p>
@@ -120,7 +139,7 @@ function InviteCreator({workspaceId,brief,onClose,onCreated}: {
         </fieldset>
         <Feedback error={!review?error:null}/>
         <div className="dialog-actions"><button type="button" className="button secondary" onClick={onClose} disabled={busy}>取消</button>
-          <button type="submit" className="button primary" disabled={!valid||busy}><Send size={16} aria-hidden="true"/>核对并发送邀请</button></div>
+          <button type="submit" className="button primary" disabled={busy}><Send size={16} aria-hidden="true"/>核对并发送邀请</button></div>
       </form>
     </Modal>
     <ConfirmDialog open={review} onOpenChange={setReview} busy={busy} error={error} title="确认发送合作邀请？"

@@ -256,5 +256,5 @@ function MessagingAttachment({ message, path, transport, active, urls, onError }
         if (scope())
             setBusy(false);
     } }
-    return <div className="MessagingAttachment">{preview && <img src={preview} alt={a.filename} width={320} height={240}/>}<div><span>{a.filename}</span><small>{(a.size / 1024).toFixed(1)} KiB</small><button title={`下载 ${a.filename}`} aria-label={`下载 ${a.filename}`} disabled={busy} onClick={download}><Download size={17}/></button></div></div>;
+    return <div className="MessagingAttachment">{preview && <img src={preview} alt={a.filename} width={320} height={240} loading="lazy" decoding="async"/>}<div><span>{a.filename}</span><small>{(a.size / 1024).toFixed(1)} KiB</small><button title={`下载 ${a.filename}`} aria-label={`下载 ${a.filename}`} disabled={busy} onClick={download}><Download size={17}/></button></div></div>;
 }

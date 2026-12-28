@@ -5,6 +5,7 @@ import {Flag,LayoutList,Columns3} from 'lucide-react';
 import {useEffect,type ReactNode} from 'react';
 import {useResource} from '@/lib/use-resource';
 import {requestWorkspaceNavigation} from '@/lib/production-navigation';
+import {tablistKeyDown} from '@/lib/tablist';
 import {LoadError} from '../ui';
 import {TaskBoard} from './task-board';
 import {MilestonePanel} from './milestones';
@@ -29,7 +30,7 @@ export function ExecutionViews(props:Props) {
   function updated(){phases.reload();return props.onChanged();}
   return <div className="execution-views">
     {rows.length>0&&view!=='milestones'&&<div className="execution-stage-summary"><span><Flag size={16}/>{summary.next?`当前阶段：${summary.next.title}`:'阶段记录已处理'}</span>{summary.next&&<time dateTime={summary.next.due_date}>目标日 {summary.next.due_date}</time>}{summary.overdue>0&&<strong>{summary.overdue} 个阶段逾期</strong>}{summary.recheck>0&&<strong>{summary.recheck} 个阶段待复核</strong>}</div>}
-    <div className="execution-tabs" role="tablist" aria-label="项目任务视图">{[{id:'list',label:'列表',icon:LayoutList},{id:'board',label:'看板',icon:Columns3},...(!props.actor.external?[{id:'milestones',label:'里程碑',icon:Flag}]:[])].map(tab=><button key={tab.id} type="button" role="tab" aria-selected={view===tab.id} onClick={()=>change(tab.id)}><tab.icon size={16}/>{tab.label}</button>)}</div>
+    <div className="execution-tabs" role="tablist" aria-label="项目任务视图" onKeyDown={tablistKeyDown}>{[{id:'list',label:'列表',icon:LayoutList},{id:'board',label:'看板',icon:Columns3},...(!props.actor.external?[{id:'milestones',label:'里程碑',icon:Flag}]:[])].map(tab=><button key={tab.id} type="button" role="tab" aria-selected={view===tab.id} onClick={()=>change(tab.id)}><tab.icon size={16}/>{tab.label}</button>)}</div>
     {view==='list'?props.children:view==='board'?<>{!props.actor.external&&phases.error&&<LoadError message={phases.error} retry={phases.reload}/>}<TaskBoard {...props} milestones={rows} onChanged={updated}/></>:<MilestonePanel base={props.base} projectVersion={props.projectVersion} dueDate={props.dueDate} locked={props.actor.locked} manager={['owner','admin'].includes(props.actor.role)} tasks={[...props.tasks]} deliverables={[...props.deliverables]} onChanged={updated}/>}
   </div>;
 }

@@ -37,7 +37,7 @@ export function CooperationsList({home = false,embedded = false}: {home?: boolea
   useEffect(() => {const timer=setInterval(()=>tick(value=>value+1),30000);return ()=>clearInterval(timer);},[]);
   const items = filter.items;
   const title = home ? workspace.role === 'member' ? '团队协作' : '工作台' : '合作邀请';
-  return <section className="coop-page">
+  return <section className={embedded ? "coop-page coop-embedded" : "coop-page"}>
     {!embedded&&<header className="brand-page-heading coop-heading">
       <div><span className="brand-kicker">{workspace.name}</span><h1>{title}</h1></div>
       <div className="coop-actions">

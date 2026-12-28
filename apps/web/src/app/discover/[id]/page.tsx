@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '公开内容详情' };
 import {Suspense} from 'react';
 import {Discovery} from '@/components/marketplace/discover';
 import {Loading} from '@/components/ui';

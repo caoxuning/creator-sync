@@ -107,7 +107,7 @@ export function ProjectTasks({
       <ExecutionViews base={path} actor={{side:'brand',role:workspace.role,userId:user?.id??'',locked:!writable,external:externalProduction}}
         projectVersion={project.version} dueDate={project.due_date} tasks={tasks.data?.items??[]} deliverables={project.deliverables}
         loading={tasks.loading} error={tasks.error} onRetry={tasks.reload} onChanged={onExecutionChanged} onOpen={id=>selectTask(id)}>
-      <ResourceState resource={tasks} empty="暂无任务">
+      <ResourceState resource={tasks} compact empty="暂无任务">
         <div className="bw-task-list">
           <ListTable
             caption="项目任务清单"
@@ -414,7 +414,7 @@ function TaskDetail({
     submissions.reload();
     onChanged();
   });
-  const ordered = [...(submissions.data?.items ?? [])].sort(
+  const ordered = (submissions.data?.items ?? []).toSorted(
     (a, b) => b.sequence - a.sequence,
   );
   const latest = ordered[0];
@@ -480,7 +480,7 @@ function TaskDetail({
           </button>
         )}
       </header>
-      <ResourceState resource={submissions} empty="暂无交付版本">
+      <ResourceState resource={submissions} compact empty="暂无交付版本">
         <ol className="bw-timeline">
           {ordered.map((submission) => (
             <li key={submission.id}>
@@ -627,6 +627,7 @@ function SubmissionImage({ id, label }: { id: string; label: string }) {
           src={url}
           alt={label}
           loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
         />
       )}
@@ -710,7 +711,7 @@ function SubmissionEditor({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <ResourceState resource={assets} empty="该品牌暂无图片">
+        <ResourceState resource={assets} compact empty="该品牌暂无图片">
           <div className="bw-media-grid">
             {choices.map((asset) => (
               <label
@@ -768,7 +769,10 @@ function AssetImage({
     <img
       src={`/api/v1/workspaces/${workspaceId}/catalog/media/${asset.id}/content`}
       alt=""
+      width={asset.width}
+      height={asset.height}
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
     />
   );

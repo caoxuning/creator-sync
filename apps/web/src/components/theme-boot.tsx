@@ -8,7 +8,7 @@
 import { useRef } from "react";
 import { useServerInsertedHTML } from "next/navigation";
 
-const themeBoot = `try{var t=localStorage.getItem("bcp:theme");if(t!=="day"&&t!=="night"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";}document.documentElement.dataset.theme=t;}catch(e){try{document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";}catch(e2){}}`;
+const themeBoot = `try{var s=localStorage.getItem("bcp:theme"),o=s==="day"||s==="night",t=o?s:(window.matchMedia("(prefers-color-scheme: dark)").matches?"night":"day");document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=o?(t==="night"?"dark":"light"):"light dark";}catch(e){try{document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";}catch(e2){}}`;
 
 export function ThemeBoot() {
   // 服务端每次 flush 都会调用回调，用 ref 保证脚本只注入一次。

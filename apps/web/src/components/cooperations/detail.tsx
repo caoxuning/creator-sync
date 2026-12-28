@@ -145,7 +145,7 @@ function Detail({id}: {id:string}) {
           </div>}
         </section>
         <section className="coop-section coop-history"><h2>报价历史</h2>
-          {value.quotes.length ? [...value.quotes].sort((a,b)=>b.sequence-a.sequence).map(item=><details key={item.id}><summary>第 {item.sequence} 版 · 承接 {item.quantity} {unit} · {money(item.amount_minor)} · {quoteStatusLabels[item.status]}</summary><QuoteSummary quote={item} unit={unit}/></details>) : <p className="muted">暂无报价记录</p>}
+          {value.quotes.length ? value.quotes.toSorted((a,b)=>b.sequence-a.sequence).map(item=><details key={item.id}><summary>第 {item.sequence} 版 · 承接 {item.quantity} {unit} · {money(item.amount_minor)} · {quoteStatusLabels[item.status]}</summary><QuoteSummary quote={item} unit={unit}/></details>) : <p className="muted">暂无报价记录</p>}
         </section>
         <section className="coop-section"><h2>合作动态</h2>
           {value.events.length ? <ol className="coop-events">{value.events.map(event=><li key={event.id}><div>{eventLabels[event.action] ?? '合作更新'}<span className="muted">{event.actor_name}</span></div><DateText value={event.created_at}/></li>)}</ol> : <p className="muted">暂无动态</p>}

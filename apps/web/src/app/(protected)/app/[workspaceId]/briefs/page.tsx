@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '需求简报' };
 import { Suspense } from 'react';
 import { Briefs } from '@/components/brand-workflow/briefs';
 import { Loading } from '@/components/ui';

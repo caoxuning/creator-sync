@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, X } from 'lucide-react';
 import { useSession } from '../session';
 import { ConfirmDialog, DateText, Feedback, IconAction, LoadError, Loading } from '../ui';
 import { PlatformHeading } from '../platform-nav';
@@ -57,7 +57,7 @@ function GovernanceScope({identity}:{identity:string}) {
       {s.listError&&<LoadError message={s.listError} retry={()=>void store.list()} />}
       {s.list&&<><div className="pg-list" role="table" aria-label="公开内容列表"><div className="pg-row pg-column-head" role="row"><span role="columnheader">公开标题 / 发布者</span><span role="columnheader">类型</span><span role="columnheader">发布状态</span><span role="columnheader">治理状态</span><span role="columnheader">办理</span></div>
         {s.list.items.map(item=><div className={`pg-row${s.selectedId===item.id?' selected':''}`} role="row" key={item.id}><div role="cell"><strong>{item.title}</strong><span className="pg-muted pg-publisher">{item.publisher_name}</span></div><span role="cell">{kinds[item.kind]}</span><span role="cell">{item.publication_status==='published'?'已发布':'已下架'}</span><span role="cell"><span className={`pg-status${item.blocked?' blocked':''}`}>{item.blocked?'已限制':'未限制'}</span></span><span role="cell"><button className="pg-link" aria-label={`查看详情 ${item.title}`} disabled={locked} onClick={()=>{if(mayChange())void store.select(item.id);}}>查看详情</button></span></div>)}
-        {!s.list.items.length&&<p className="pg-empty">没有符合条件的公开内容。</p>}</div>
+        {!s.list.items.length&&<div className="pg-empty"><Inbox size={24} aria-hidden="true"/><h3>没有符合条件的公开内容。</h3><p>换一个关键词或放宽内容类型、治理状态筛选后再试。</p></div>}</div>
         <Pager offset={s.offset} total={s.list.total} disabled={locked} change={offset=>{if(mayChange())void store.list(s.q,s.kind,s.blocked,offset);}} />
       </>}
       {s.selectedId&&<section className="pg-detail" aria-label="公开内容详情">

@@ -92,6 +92,7 @@ function PartnersContent() {
     <section className="cat-scope brand-page bw-page bw-partners">
       <PageHeading
         title="合作方"
+        lede="沉淀长期合作的团队与创作者资料，简报邀请和报价都从这里发起。"
         addLabel="新建合作方"
         onAdd={canWrite ? () => setEditing("new") : undefined}
       />
@@ -117,7 +118,7 @@ function PartnersContent() {
           {rows.loading || rows.error ? "—" : `${rows.data?.total ?? 0} 位`}
         </span>
       </div>
-      <ResourceState resource={rows} empty="暂无合作方">
+      <ResourceState resource={rows} empty="暂无合作方" description="先录入合作团队或创作者，之后即可在简报中发起邀请。">
         <div className="bw-directory-head" aria-hidden="true">
           <span>合作方</span>
           <span>服务与专长</span>
@@ -144,7 +145,7 @@ function PartnersContent() {
                   <span className="bw-partner-kind">
                     {partner.kind === "person" ? "独立个人" : "创作团队"}
                   </span>
-                  <div className="bw-partner-id"><span>编号</span><code>{partner.id}</code></div>
+                  <div className="bw-partner-id"><span>编号</span><code title={partner.id}>{partner.id}</code></div>
                   {partner.archived && (
                     <span className="bw-partner-archived">已归档</span>
                   )}

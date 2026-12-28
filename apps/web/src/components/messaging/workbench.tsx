@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Plus, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageSquareText, MessagesSquare, Plus, RefreshCw } from 'lucide-react';
 import { MessagingTransport, MessageCommand, messagingQuery, messagingUuid, messagingStatuses } from './domain';
 import type { MessagingConversationOut, MessagingPage, MessagingSourceOut, MessagingSourceKind } from './types';
 import { MessagingModal } from './modal';
@@ -15,7 +15,7 @@ export function MessagingWorkbench({ wid, role, userId, active, query }: Props) 
     const manager = ['owner', 'admin'].includes(role), base = `/workspaces/${wid}/messaging`;
     const [items, setItems] = useState<MessagingConversationOut[]>([]), [total, setTotal] = useState(0), [offset, setOffset] = useState(0), [status, setStatus] = useState(''), [selected, setSelected] = useState(''), [error, setError] = useState(''), [tick, setTick] = useState(0);
     const [sources, setSources] = useState<MessagingSourceOut[] | null>(null), [kind, setKind] = useState<MessagingSourceKind>('cooperation'), [sourceOffset, setSourceOffset] = useState(0), [sourceTotal, setSourceTotal] = useState(0), [source, setSource] = useState<MessagingSourceOut | null>(null), [command, setCommand] = useState<MessageCommand | null>(null), [busy, setBusy] = useState(false);
-    const [sourceMissing, setSourceMissing] = useState(false), [createDismissed, setCreateDismissed] = useState(false), protectedRef = useRef<() => boolean>(() => false);
+    const [loading, setLoading] = useState(true), [sourceMissing, setSourceMissing] = useState(false), [createDismissed, setCreateDismissed] = useState(false), protectedRef = useRef<() => boolean>(() => false);
     useEffect(() => { if (!command) setCreateDismissed(false); }, [command]);
     const [leave, setLeave] = useState<null | (() => void)>(null), guardRef = useRef<(action: () => void) => void>(action => action()), alive = useRef(true), transport = useRef<MessagingTransport | null>(null), posting = useRef(false);
     const current = useRef(active);
@@ -32,7 +32,7 @@ export function MessagingWorkbench({ wid, role, userId, active, query }: Props) 
         setSourceMissing(false);
         setSelected(id);
     }
-    const deny = () => { setItems([]); setSelected(''); setSources(null); setSource(null); setCommand(null); setBusy(false); setLeave(null); guardRef.current = a => a(); setError('访问已失效，私有数据已清空。'); };
+    const deny = () => { setLoading(false); setItems([]); setSelected(''); setSources(null); setSource(null); setCommand(null); setBusy(false); setLeave(null); guardRef.current = a => a(); setError('访问已失效，私有数据已清空。'); };
     useEffect(() => { alive.current = true; const t = new MessagingTransport(() => alive.current && current.current(), deny); transport.current = t; return () => { alive.current = false; t.dispose(); }; }, []);
     const guard = (action: () => void) => { if (busy || posting.current)
         return; if (command?.state === 'unknown') {
@@ -59,9 +59,22 @@ export function MessagingWorkbench({ wid, role, userId, active, query }: Props) 
         document.addEventListener('click', click, true);
         return () => { window.removeEventListener('bcp:before-navigation', event); window.removeEventListener('beforeunload', unload); document.removeEventListener('click', click, true); };
     }, []);
-    useEffect(() => { const t = transport.current; if (!t || t.expired)
-        return; let live = true; setError(''); t.read<MessagingPage<MessagingConversationOut>>(base + '/conversations' + messagingQuery({ status, limit: 24, offset }), { active: () => live }).then(p => { setItems(p.items); setTotal(p.total); }).catch(e => { if (e.name !== 'AbortError' && !t.expired)
-        setError('会话读取失败，请刷新重试。'); }); return () => { live = false; }; }, [base, status, offset, tick]);
+    useEffect(() => {
+        const t = transport.current;
+        if (!t || t.expired)
+            return;
+        let live = true;
+        setLoading(true);
+        setError('');
+        t.read<MessagingPage<MessagingConversationOut>>(base + '/conversations' + messagingQuery({ status, limit: 24, offset }), { active: () => live })
+            .then(p => { if (!live)
+            return; setItems(p.items); setTotal(p.total); })
+            .catch(e => { if (live && e.name !== 'AbortError' && !t.expired)
+            setError('会话读取失败，请刷新重试。'); })
+            .finally(() => { if (live)
+            setLoading(false); });
+        return () => { live = false; };
+    }, [base, status, offset, tick]);
     useEffect(() => {
         if (internalQuery.current === query) { internalQuery.current = null; return; }
         const p = new URLSearchParams(query), cid = p.get('conversation'), sk = p.get('source_kind'), sid = p.get('source_id');
@@ -123,15 +136,50 @@ export function MessagingWorkbench({ wid, role, userId, active, query }: Props) 
         if (active())
             setBusy(false);
     } }
+    const vacant = !loading && !items.length && !total && !status && !selected;
+    const openNew = () => guard(() => { setSources([]); setSource(null); setSourceOffset(0); });
     return <section className="MessagingRoot">
-  <header className="MessagingHeading"><div><h1>站内会话</h1><p>业务协作 / 会话记录</p></div><div className="MessagingActions"><button title="刷新会话" aria-label="刷新会话" onClick={() => guard(() => setTick(t => t + 1))}><RefreshCw size={17}/></button>{manager && <button onClick={() => guard(() => { setSources([]); setSource(null); setSourceOffset(0); })}><Plus size={17}/>新建会话</button>}</div></header>
+  <header className="MessagingHeading">
+    <div className="MessagingHeadingCopy">
+      <span className="MessagingEyebrow">协作沟通</span>
+      <h1>站内会话</h1>
+      <p>与合作团队直接沟通，消息与协作记录集中保存在这里。</p>
+    </div>
+    <div className="MessagingActions MessagingHeadingActions">
+      <button type="button" className="MessagingIconButton" title="刷新会话" aria-label="刷新会话" onClick={() => guard(() => setTick(t => t + 1))}><RefreshCw size={17} aria-hidden="true"/></button>
+      {manager && <button type="button" className="MessagingPrimary" onClick={openNew}><Plus size={17} aria-hidden="true"/>新建会话</button>}
+    </div>
+  </header>
   {error && <p role="alert" className="MessagingError">{error}</p>}
-  <div className={`MessagingWorkbench ${selected ? 'has-thread' : ''}`}>
-   <aside className="MessagingList" aria-label="会话列表"><label className="MessagingFilter">会话状态<select aria-label="会话状态" value={status} onChange={e => { const v = e.target.value; guard(() => { setStatus(v); setOffset(0); }); }}><option value="">全部状态</option><option value="active">交流中</option><option value="closed">已关闭</option></select></label>
-    <div className="MessagingRows">{items.map(row => <button key={row.id} className={selected === row.id ? 'selected' : ''} aria-label={`打开 ${row.title}`} aria-current={selected === row.id ? 'true' : undefined} onClick={() => guard(() => selectConversation(row.id))}><strong>{row.title}</strong><span>{row.other_workspace_name}</span><small>{messagingStatuses[row.status]}{row.unread_count > 0 ? ` · ${row.unread_count} 未读` : ''}</small></button>)}{!items.length && <p>暂无可见会话</p>}</div>
-    <footer className="MessagingActions"><button title="上一页会话" aria-label="上一页会话" disabled={offset === 0} onClick={() => guard(() => setOffset(o => o - 24))}><ArrowLeft size={16}/></button><span>{total} 个会话</span><button title="下一页会话" aria-label="下一页会话" disabled={offset + 24 >= total} onClick={() => guard(() => setOffset(o => o + 24))}><ArrowRight size={16}/></button></footer>
+  <div className={`MessagingWorkbench ${selected ? 'has-thread' : ''} ${vacant ? 'is-vacant' : ''}`}>
+   <aside className="MessagingList" aria-label="会话列表">
+    <div className="MessagingListTop">
+      <div className="MessagingListMeta"><span>会话</span><small>{total} 个会话</small></div>
+      <label className="MessagingFilter"><span>会话状态</span><select aria-label="会话状态" value={status} onChange={e => { const v = e.target.value; guard(() => { setStatus(v); setOffset(0); }); }}><option value="">全部状态</option><option value="active">交流中</option><option value="closed">已关闭</option></select></label>
+    </div>
+    <div className="MessagingRows">
+      {loading && <div className="MessagingRowsEmpty MessagingRowsLoading" role="status"><span>正在加载会话…</span></div>}
+      {!loading && items.map(row => <button key={row.id} type="button" className={selected === row.id ? 'selected' : ''} aria-label={`打开 ${row.title}`} aria-current={selected === row.id ? 'true' : undefined} onClick={() => guard(() => selectConversation(row.id))}><span className="MessagingRowHeader"><strong>{row.title}</strong>{row.unread_count > 0 && <span className="MessagingUnreadDot" aria-hidden="true"/>}</span><span className="MessagingRowPartner">{row.other_workspace_name}</span><small>{messagingStatuses[row.status]}{row.unread_count > 0 ? ` · ${row.unread_count} 未读` : ''}</small></button>)}
+      {!loading && !items.length && <div className="MessagingRowsEmpty"><MessageSquareText size={26} aria-hidden="true"/><strong>暂无可见会话</strong><span>有新的合作或邀请时会显示在这里。</span></div>}
+    </div>
+    <footer className="MessagingActions MessagingPagination"><button type="button" title="上一页会话" aria-label="上一页会话" disabled={offset === 0} onClick={() => guard(() => setOffset(o => o - 24))}><ArrowLeft size={16} aria-hidden="true"/></button><span>{total} 个会话</span><button type="button" title="下一页会话" aria-label="下一页会话" disabled={offset + 24 >= total} onClick={() => guard(() => setOffset(o => o + 24))}><ArrowRight size={16} aria-hidden="true"/></button></footer>
    </aside>
-   {selected ? <MessagingThread key={selected} base={base} cid={selected} wid={wid} userId={userId} active={() => alive.current && current.current()} denied={deny} changed={() => setTick(t => t + 1)} guardRef={guardRef} protectedRef={protectedRef} requestLeave={a => setLeave(() => a)} back={() => guard(() => selectConversation(''))}/> : <div className="MessagingEmpty"><h2>选择会话</h2><p>查看与合作团队的消息记录</p></div>}
+   {selected ? <MessagingThread key={selected} base={base} cid={selected} wid={wid} userId={userId} active={() => alive.current && current.current()} denied={deny} changed={() => setTick(t => t + 1)} guardRef={guardRef} protectedRef={protectedRef} requestLeave={a => setLeave(() => a)} back={() => guard(() => selectConversation(''))}/> : <div className="MessagingEmpty">
+    {loading ? <p className="MessagingEmptyLoading" role="status">正在加载会话…</p> : vacant ? <>
+      <div className="MessagingEmptyArt" aria-hidden="true"><MessagesSquare size={34}/></div>
+      <span className="MessagingEmptyEyebrow">协作记录</span>
+      <h2>还没有会话</h2>
+      <p>当合作、咨询或协作邀请开启会话后，消息与附件会集中出现在这里。</p>
+      {manager && <button type="button" className="MessagingPrimary MessagingEmptyCta" onClick={openNew}><Plus size={17} aria-hidden="true"/>发起会话</button>}
+      <div className="MessagingEmptyHints" aria-hidden="true"><span>消息记录</span><span>文件附件</span><span>合作来源</span></div>
+    </> : <>
+      <div className="MessagingEmptyArt" aria-hidden="true"><MessagesSquare size={34}/></div>
+      <span className="MessagingEmptyEyebrow">协作记录</span>
+      <h2>选择会话</h2>
+      <p>查看与合作团队的消息记录</p>
+      <div className="MessagingEmptyHints" aria-hidden="true"><span>消息记录</span><span>文件附件</span><span>合作来源</span></div>
+    </>}
+   </div>}
   </div>
   {sources !== null && !command && <MessagingModal title="新建会话" close={() => { setSources(null); setSource(null); }}><label>来源类型<select value={kind} onChange={e => { setKind(e.target.value as MessagingSourceKind); setSourceOffset(0); setSource(null); }}><option value="cooperation">合作</option><option value="consultation">咨询</option><option value="creator_invitation">协作邀请</option></select></label><div className="MessagingSourceRows">{sources.map(s => <button key={s.id} onClick={() => { if (s.existing_conversation_id) {
         setSources(null);

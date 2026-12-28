@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: '供需中心' };
 import {Suspense} from 'react';
 import {WorkspaceMarketplace} from '@/components/marketplace/workspace-marketplace';
 import {Loading} from '@/components/ui';

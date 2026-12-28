@@ -139,6 +139,9 @@ function PlansContent() {
           <h1 id="plans-title" tabIndex={-1}>
             内容计划
           </h1>
+          <p className="page-lede">
+            按品牌与需求安排发布节奏，在列表与日历间切换查看内容计划。
+          </p>
         </div>
         {canWrite && activeBrands.length > 0 && (
           <button
@@ -151,7 +154,7 @@ function PlansContent() {
         )}
       </header>
       <Tabs.Root value={view} onValueChange={setView}>
-        <Tabs.List className="cat-tabs" aria-label="计划视图">
+        <Tabs.List className="cat-tabs cat-page-tabs" aria-label="计划视图">
           <Tabs.Trigger value="list">
             <List size={16} />
             计划清单
@@ -262,9 +265,26 @@ function PlansContent() {
                         ? "还没有内容计划"
                         : "请先建立品牌资料"}
                   </h3>
-                  {!activeBrands.length && (
+                  <p>
+                    {search || brand || status
+                      ? "试试调整搜索词、品牌或状态筛选。"
+                      : activeBrands.length
+                        ? "新建内容计划，按需要日期安排发布主题与渠道。"
+                        : "在品牌与商品中先建立品牌资料，再回来安排内容计划。"}
+                  </p>
+                  {search || brand || status ? null : activeBrands.length ? (
+                    canWrite ? (
+                      <button
+                        className="cat-button primary"
+                        onClick={() => setCreating(true)}
+                      >
+                        <Plus size={16} />
+                        新建计划
+                      </button>
+                    ) : null
+                  ) : (
                     <Link
-                      className="cat-button"
+                      className="cat-button primary"
                       href={`/app/${workspace.id}/catalog`}
                     >
                       前往品牌与商品

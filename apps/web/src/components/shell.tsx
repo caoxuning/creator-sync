@@ -35,6 +35,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -133,6 +134,8 @@ export function Shell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const initialPath = useRef(pathname);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
   useEffect(() => {
@@ -145,6 +148,16 @@ export function Shell({
   }, []);
   useEffect(() => {
     setMobileOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (initialPath.current === pathname) return;
+    // SPA navigation: move focus to the new page's heading/main region unless a modal dialog owns focus.
+    if (document.querySelector('dialog[open]')) return;
+    const main = mainRef.current;
+    if (!main) return;
+    const heading = main.querySelector<HTMLElement>('h1');
+    if (heading) heading.tabIndex = -1;
+    (heading ?? main).focus();
   }, [pathname]);
   function toggleRail() {
     const next = !collapsed;
@@ -207,7 +220,7 @@ export function Shell({
     if (platformRoute) {
       push('平台管理', platformItems.map((item) => ({ id: `platform-${item.key}`, label: item.label, href: item.href })));
     } else {
-      push(workspace ? '当前工作区' : '个人', navigation.main.flatMap((group) =>
+      push(workspace ? '当前工作区' : '个人空间', navigation.main.flatMap((group) =>
         group.items.map((item) => ({ label: item.label, href: item.href, hint: group.label !== item.label ? group.label : undefined }))));
     }
     push('工作区', (spaces.data?.items ?? []).map((space) => ({
@@ -366,28 +379,32 @@ export function Shell({
       </aside>
       <div className="main-column">
         <header className="topbar">
-          <div className="brand-breadcrumb" aria-label="当前位置">
+          <nav className="brand-breadcrumb" aria-label="当前位置">
             {platformRoute ? (
               <>
-                <span>平台管理</span>
+                <span title="平台管理">平台管理</span>
                 <ChevronRight size={14} aria-hidden="true" />
-                <span>{platformCurrent}</span>
+                <span title={platformCurrent ?? undefined} aria-current="page">{platformCurrent}</span>
               </>
             ) : (
               <>
-                <span>{workspace?.name ?? '个人空间'}</span>
+                <span title={workspace?.name ?? '个人空间'}>{workspace?.name ?? '个人空间'}</span>
                 <ChevronRight size={14} aria-hidden="true" />
-                {currentGroup && currentGroup.items.length > 1 && currentGroup.label !== currentLabel && <><span>{currentGroup.label}</span><ChevronRight size={14} aria-hidden="true" /></>}
-                <span>{currentLabel}</span>
+                {currentGroup && currentGroup.items.length > 1 && currentGroup.label !== currentLabel && <><span title={currentGroup.label}>{currentGroup.label}</span><ChevronRight size={14} aria-hidden="true" /></>}
+                <span title={currentLabel} aria-current="page">{currentLabel}</span>
               </>
             )}
-          </div>
+          </nav>
           <button
             type="button"
             className="command-trigger"
             onClick={openPalette}
             aria-label="快速跳转"
             title="快速跳转（⌘K）"
+            aria-haspopup="dialog"
+            aria-expanded={paletteOpen}
+            aria-controls="command-palette-dialog"
+            aria-keyshortcuts="Meta+K Control+K"
           >
             <Search size={16} aria-hidden="true" />
             <span className="command-trigger-label">快速跳转</span>
@@ -467,7 +484,7 @@ export function Shell({
             <Feedback error={error} />
           </div>
         ) : null}
-        <main id="main-content" className="main-content">
+        <main ref={mainRef} id="main-content" className="main-content" tabIndex={-1}>
           {!platformRoute && currentGroup && currentGroup.items.length > 1 && (
             <nav className="section-navigation" aria-label={`${currentGroup.label}页面`}>
               {currentGroup.items.map(item => {

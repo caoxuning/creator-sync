@@ -59,6 +59,7 @@ export function Workspaces() {
     <div className="page-shell">
       <div className="page-heading">
         <div>
+          <span className="eyebrow">工作空间</span>
           <h1>工作区</h1>
           <p className="page-lede">选择一个空间，继续今天的协作。</p>
         </div>

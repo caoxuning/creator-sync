@@ -30,7 +30,7 @@
 .pa-email { display: block; margin-top: 4px; font-size: 13px; color: var(--pa-muted); overflow-wrap: anywhere; }
 .pa-status { color: var(--pa-green); background: var(--ok-wash); padding: 3px 8px; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 20px; display: inline-block; }
 .pa-status.paused { color: var(--pa-warning); background: var(--warn-wash); }
-.pa-detail-link { border: 0; background: none; color: var(--pa-green); display: inline-flex; align-items: center; padding: 2px 0; font: inherit; cursor: pointer; }
+.pa-detail-link { border: 0; background: none; color: var(--pa-green); display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; font: inherit; cursor: pointer; }
 .pa button:disabled { cursor: not-allowed; opacity: .55; }
 .pa button:not(:disabled):hover, .pa a:hover { color: var(--pa-ink); }
 .pa :focus-visible { outline: 2px solid var(--pa-green); outline-offset: 3px; }

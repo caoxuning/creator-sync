@@ -72,7 +72,7 @@ export function ProjectSources({project,path,writable,onChanged}:{project:Projec
     </header>
     <Feedback error={mutation.error}/>
     <BriefSourceSummary snapshot={project.current_source_snapshot} title="当前资料内容" heading={false}/>
-    <details className="bw-source-history"><summary>资料版本历史</summary><ResourceState resource={history} empty="暂无独立历史记录，初始资料见立项快照"><ol className="bw-timeline">{history.data?.items.map(item=><li key={item.id}><h3>资料版本 {item.version}</h3><Details rows={[["更新原因",item.reason],["更新时间",new Date(item.created_at).toLocaleString('zh-CN')]]}/><BriefSourceSummary snapshot={item.snapshot} title={`版本 ${item.version} 资料`}/></li>)}</ol></ResourceState></details>
+    <details className="bw-source-history"><summary>资料版本历史</summary><ResourceState resource={history} compact empty="暂无独立历史记录，初始资料见立项快照"><ol className="bw-timeline">{history.data?.items.map(item=><li key={item.id}><h3>资料版本 {item.version}</h3><Details rows={[["更新原因",item.reason],["更新时间",new Date(item.created_at).toLocaleString('zh-CN')]]}/><BriefSourceSummary snapshot={item.snapshot} title={`版本 ${item.version} 资料`}/></li>)}</ol></ResourceState></details>
     {editing&&<Editor title="纠正项目资料" fields={[{key:'reason',label:'资料更新原因',type:'textarea',required:true}]} initial={{reason:''}} saveLabel="确认更新资料" saveDisabled={!valid||brands.loading||!!brands.error} onClose={()=>setEditing(false)} onSave={values=>{
       if(!valid||!values.reason.trim()) return Promise.reject(new Error('请核对关联资料并填写更新原因。'));
       return mutation.run(`${path}/sources`,{version:project.version,reason:values.reason.trim(),product_id:selection.product_id,sku_id:selection.sku_id,reference_media_ids:selection.reference_media_ids});

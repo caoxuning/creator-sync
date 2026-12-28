@@ -140,6 +140,9 @@ function CatalogContent() {
           <h1 id="catalog-title" tabIndex={-1}>
             品牌与商品
           </h1>
+          <p className="page-lede">
+            维护品牌档案、商品与 SKU 资料，作为简报、计划与交付的统一来源。
+          </p>
         </div>
         <div className="cat-inline">
           {manager && (
@@ -453,6 +456,7 @@ function ProductCard({
               width={cover.width}
               height={cover.height}
               loading="lazy"
+              decoding="async"
             />
           ) : (
             <div className="cat-product-placeholder">
