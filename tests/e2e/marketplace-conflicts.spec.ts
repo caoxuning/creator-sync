@@ -95,7 +95,7 @@ test('application invitation locks a real 409 then refreshes all sources before 
     await dialog.getByRole('button',{name:'取消',exact:true}).click();
     await Promise.all(refreshed);
     await expect(dialog).toHaveCount(0);
-    await expect(page.locator('.market-page .feedback.error[role="alert"]')).toBeVisible();
+    await expect(page.locator('.market-page .feedback.error[role="alert"]:visible')).toBeVisible();
     await expect(open).toBeEnabled();
     expect(inviteBodies).toHaveLength(1);
     expect((await call<{items:Application[]}>(f.owner.context,`${f.base}/marketplace/listings/${listing.id}/applications`)).items[0].cooperation_id).toBeNull();
@@ -138,7 +138,7 @@ test('conflict refresh does not make an application to a revised demand invitabl
     await dialog.getByRole('button',{name:'取消',exact:true}).click();
     await expect(page.getByText('申请依据的公开版本已失效，请重新核对需求。',{exact:true})).toBeVisible();
     await expect(open).toBeDisabled();
-    await expect(page.locator('.market-page .feedback.error[role="alert"]')).toBeVisible();
+    await expect(page.locator('.market-page .feedback.error[role="alert"]:visible')).toBeVisible();
     const current=(await call<{items:Application[]}>(f.owner.context,`${f.base}/marketplace/listings/${listing.id}/applications`)).items[0];
     expect(current.source_current).toBe(false);expect(current.cooperation_id).toBeNull();
   } finally {await f.owner.context.close();await creator.context.close();}

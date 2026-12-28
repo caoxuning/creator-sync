@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {marketParams,referenceAmount,applicationInput,publicImageHref,invitationInput,invitationLabels,invitationSendNotice} from '../src/components/marketplace/domain.ts';
+import {marketParams,safeSearchQuery,lastPageOffset,navigableLastOffset,parseMarketOffset,fetchMarketOffset,hasNextMarketPage,MARKET_MAX_OFFSET,MARKET_MAX_PAGE_OFFSET,referenceAmount,applicationInput,publicImageHref,invitationInput,invitationLabels,invitationSendNotice} from '../src/components/marketplace/domain.ts';
 import {loginDestination,workspaceSwitchDestination} from '../src/lib/workspace-entry.ts';
 import {devRoleDestination} from '../src/lib/dev-role-navigation.ts';
 import {workspaceNavigation,activeNavigationGroup} from '../src/lib/workspace-navigation.ts';
@@ -17,6 +17,61 @@ test('acquisition errors explain stale publication and idempotency without leaki
 test('public discovery query allows only stable filters and page offsets',()=>{
   assert.equal(marketParams(new URLSearchParams('kind=service&q=摄影&offset=24&content_type=image&token=secret')).toString(),'kind=service&q=%E6%91%84%E5%BD%B1&content_type=image&offset=24');
   assert.equal(marketParams(new URLSearchParams('kind=unknown&offset=1&content_type=unsafe')).toString(),'kind=work');
+  assert.equal(marketParams(new URLSearchParams('kind=work&offset=100008')).has('offset'),false);
+  assert.equal(marketParams(new URLSearchParams('kind=work&offset=100000')).has('offset'),false);
+  assert.equal(marketParams(new URLSearchParams('kind=work&offset=999984')).has('offset'),false);
+  assert.equal(marketParams(new URLSearchParams('kind=work&offset=99984')).get('offset'),'99984');
+});
+
+test('market query truncation keeps UTF-16 length within 120 without splitting surrogate pairs',()=>{
+  const emojiCut='😀'.repeat(59)+'a'+'😀';
+  const safe=safeSearchQuery(emojiCut);
+  assert.equal(safe,'😀'.repeat(59)+'a');
+  assert.ok(safe.length<=120);
+  assert.ok(safe.isWellFormed());
+  assert.doesNotThrow(()=>encodeURIComponent(safe));
+  assert.equal(safeSearchQuery('角'.repeat(121)),'角'.repeat(120));
+  assert.equal(safeSearchQuery('ab\uD83D'), 'ab\uFFFD');
+  assert.equal(safeSearchQuery('正常文字'.repeat(30)),'正常文字'.repeat(30));
+  assert.doesNotThrow(()=>encodeURIComponent(marketParams(new URLSearchParams({kind:'work',q:emojiCut})).get('q')??''));
+});
+
+test('out-of-range page offsets clamp to the last valid page',()=>{
+  assert.equal(lastPageOffset(0),0);
+  assert.equal(lastPageOffset(1),0);
+  assert.equal(lastPageOffset(24),0);
+  assert.equal(lastPageOffset(25),24);
+  assert.equal(lastPageOffset(100),96);
+  assert.equal(lastPageOffset(104),96);
+});
+
+test('requested offsets keep huge valid pages identifiable while requests stay within the API cap',()=>{
+  assert.equal(MARKET_MAX_OFFSET,100000);
+  assert.equal(MARKET_MAX_PAGE_OFFSET,99984);
+  assert.equal(parseMarketOffset('120'),120);
+  assert.equal(parseMarketOffset('99984'),99984);
+  assert.equal(parseMarketOffset('100008'),100008);
+  assert.equal(parseMarketOffset('999984'),999984);
+  assert.equal(parseMarketOffset('100000'),0);
+  assert.equal(parseMarketOffset('25'),0);
+  assert.equal(parseMarketOffset('abc'),0);
+  assert.equal(parseMarketOffset(''),0);
+  assert.equal(parseMarketOffset(null),0);
+  assert.equal(parseMarketOffset('9007199254740992'),0);
+  assert.equal(fetchMarketOffset(120),120);
+  assert.equal(fetchMarketOffset(99984),99984);
+  assert.equal(fetchMarketOffset(100008),0);
+  assert.equal(fetchMarketOffset(999984),0);
+  assert.equal(navigableLastOffset(0),0);
+  assert.equal(navigableLastOffset(104),96);
+  assert.equal(navigableLastOffset(100009),99984);
+  assert.equal(navigableLastOffset(1_100_000),99984);
+  assert.equal(hasNextMarketPage(72,104),true);
+  assert.equal(hasNextMarketPage(96,104),false);
+  assert.equal(hasNextMarketPage(0,25),true);
+  assert.equal(hasNextMarketPage(0,24),false);
+  assert.equal(hasNextMarketPage(99960,200000),true);
+  assert.equal(hasNextMarketPage(99984,200000),false);
 });
 test('a package price is one package plus selected options, never multiplied by content count',()=>{
   const payload={quantity:5,amount_minor:10001,options:[{key:'rush',label:'加急',amount_minor:500},{key:'raw',label:'源文件',amount_minor:1000}]};

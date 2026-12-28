@@ -1,5 +1,42 @@
 const kinds = ['work','service','demand'];
 const types = ['image','detail_page','short_video','article'];
+export const MARKET_PAGE_SIZE = 24;
+export const MARKET_MAX_OFFSET = 100_000;
+export const MARKET_MAX_PAGE_OFFSET = Math.floor(MARKET_MAX_OFFSET / MARKET_PAGE_SIZE) * MARKET_PAGE_SIZE;
+
+export function safeSearchQuery(value: string, max = 120) {
+  let result = '';
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    const text = character.length === 1 && code >= 0xD800 && code <= 0xDFFF ? '\uFFFD' : character;
+    if (result.length + text.length > max) break;
+    result += text;
+  }
+  return result;
+}
+
+export function lastPageOffset(total: number, pageSize = MARKET_PAGE_SIZE) {
+  return Number.isFinite(total) && total > 0 && Number.isFinite(pageSize) && pageSize > 0
+    ? Math.floor((total - 1) / pageSize) * pageSize
+    : 0;
+}
+
+export function parseMarketOffset(value: string | null) {
+  const offset = Number(value ?? '');
+  return Number.isSafeInteger(offset) && offset > 0 && offset % MARKET_PAGE_SIZE === 0 ? offset : 0;
+}
+
+export function fetchMarketOffset(offset: number) {
+  return offset > 0 && offset <= MARKET_MAX_OFFSET ? offset : 0;
+}
+
+export function navigableLastOffset(total: number) {
+  return Math.min(lastPageOffset(total), MARKET_MAX_PAGE_OFFSET);
+}
+
+export function hasNextMarketPage(offset: number, total: number) {
+  return offset + MARKET_PAGE_SIZE < total && offset + MARKET_PAGE_SIZE <= MARKET_MAX_PAGE_OFFSET;
+}
 export const kindLabels = {work:'作品',service:'服务套餐',demand:'公开需求'};
 export const applicationLabels = {submitted:'待处理',withdrawn:'已撤回',declined:'未采纳',invited:'已邀请报价'};
 export const invitationLabels = {pending:'待处理',accepted:'已接受',declined:'已拒绝',withdrawn:'已撤回'};
@@ -14,14 +51,14 @@ export function marketParams(params: Pick<URLSearchParams,'get'>) {
   const next=new URLSearchParams();
   const kind=params.get('kind')??'work';
   next.set('kind',kinds.includes(kind)?kind:'work');
-  const q=(params.get('q')??'').slice(0,120);
+  const q=safeSearchQuery(params.get('q')??'');
   if(q)next.set('q',q);
   const type=params.get('content_type')??'';
   if(types.includes(type))next.set('content_type',type);
   const category=params.get('category_id')??'';
   if(/^[a-z][a-z-]{0,39}$/.test(category)&&kind==='service')next.set('category_id',category);
   const offset=Number(params.get('offset'));
-  if(Number.isSafeInteger(offset)&&offset>0&&offset%24===0)next.set('offset',String(offset));
+  if(Number.isSafeInteger(offset)&&offset>0&&offset%MARKET_PAGE_SIZE===0&&offset<=MARKET_MAX_PAGE_OFFSET)next.set('offset',String(offset));
   return next;
 }
 

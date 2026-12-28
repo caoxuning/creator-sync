@@ -291,6 +291,14 @@ def test_public_search_pagination_only_published_snapshot(client, market):
     assert client.get(root, params={'q': '\x00'}).status_code == 422
 
 
+@pytest.mark.parametrize('path', ['/api/v1/marketplace/listings', '/api/v1/marketplace/profiles'])
+def test_marketplace_pagination_rejects_out_of_range_offset_without_database_error(client, path):
+    for offset in (100001, 2**63, 10**20):
+        error(client.get(path, params={'offset': offset}), 422, 'invalid_input')
+    assert ok(client.get(path, params={'offset': 100000}))['total'] == 0
+    assert client.get('/api/v1/marketplace/listings', params={'limit': 1}).status_code == 200
+
+
 @pytest.mark.parametrize('action', ['withdraw', 'decline'])
 def test_application_terminal_decisions_cannot_reopen_or_invite(client, market, action):
     m = market

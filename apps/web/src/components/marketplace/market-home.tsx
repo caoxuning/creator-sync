@@ -10,7 +10,7 @@ import {money} from '@/lib/brand-workflow';
 import {contentLabels,contentUnits} from '@/lib/planning-domain';
 import {Loading,LoadError} from '../ui';
 import type {CreatorInvitation,Page,PublicListing} from './types';
-import {kindLabels,publicImageHref} from './domain';
+import {fetchMarketOffset,hasNextMarketPage,kindLabels,navigableLastOffset,parseMarketOffset,publicImageHref,safeSearchQuery} from './domain';
 import {MarketMasthead} from './market-masthead';
 
 const kinds=[['all','全部'],['work','作品'],['service','服务'],['demand','需求']] as const;
@@ -20,12 +20,12 @@ export function MarketHome({title,tabs,creator:creatorProp}:{title:string;tabs:R
   const {workspace}=useWorkspace();
   const creator=workspace.kind==='creator';
   const params=useSearchParams();
-  const rawQ=(params.get('q')??'').slice(0,120);
+  const rawQ=safeSearchQuery(params.get('q')??'');
   const q=rawQ.trim();
   const rawKind=params.get('search_kind');
   const searchKind:SearchKind=kinds.some(([value])=>value===rawKind)?rawKind as SearchKind:'all';
-  const rawOffset=Number(params.get('offset'));
-  const offset=Number.isSafeInteger(rawOffset)&&rawOffset>0&&rawOffset%24===0?rawOffset:0;
+  const requestedOffset=parseMarketOffset(params.get('offset'));
+  const offset=fetchMarketOffset(requestedOffset);
   function writeParams(next:URLSearchParams){
     const text=next.toString();
     window.history.replaceState(null,'',`/app/${workspace.id}/marketplace${text?`?${text}`:''}`);
@@ -54,6 +54,15 @@ export function MarketHome({title,tabs,creator:creatorProp}:{title:string;tabs:R
   const lastTotal=useRef<number|null>(null);
   if(rows.data)lastTotal.current=rows.data.total;
   const resultTotal=rows.data?.total??lastTotal.current;
+  const lastOffset=navigableLastOffset(rows.data?.total??0);
+  const offsetParam=params.get('offset');
+  const normalizingOffset=Boolean(rows.data&&(requestedOffset>lastOffset||(offsetParam!==null&&requestedOffset===0)));
+  useEffect(()=>{
+    if(!normalizingOffset)return;
+    const next=new URLSearchParams(params.toString());
+    if(lastOffset>0)next.set('offset',String(lastOffset));else next.delete('offset');
+    writeParams(next);
+  },[normalizingOffset,lastOffset,params,workspace.id]);
   const works=useResource<Page<PublicListing>>(listingMode?null:'/marketplace/listings?kind=work&sort=featured&limit=6');
   const demands=useResource<Page<PublicListing>>(listingMode?null:'/marketplace/listings?kind=demand&sort=featured&limit=6');
   const received=useResource<Page<CreatorInvitation>>(!listingMode&&creator?`/workspaces/${workspace.id}/marketplace/creator-invitations?direction=received&limit=100`:null);
@@ -86,8 +95,8 @@ export function MarketHome({title,tabs,creator:creatorProp}:{title:string;tabs:R
     </div>
     {listingMode?<section className="market-home-section market-results" aria-label="搜索结果">
       <header className="market-home-section-head"><div><h2>{listingHeading}</h2><p className="market-muted">{resultSubcopy}</p></div><button type="button" className="cat-button quiet market-back-home" onClick={resetScope}><ArrowLeft size={15} aria-hidden="true"/>返回市场首页</button></header>
-      {rows.loading?<Loading label="正在搜索公开内容"/>:rows.error?<LoadError message={rows.error} retry={rows.reload}/>:!rows.data?.items.length?<div className="market-empty"><div className="market-empty-art" aria-hidden="true"><Search size={28}/></div><h3>暂无符合条件的公开内容</h3><p className="market-muted">换个关键词，或切换上方搜索范围再试试。</p></div>:<div className="market-gallery market-result-grid">{rows.data.items.map(item=><SearchCard key={item.id} item={item} query={debounced?`q=${encodeURIComponent(debounced)}&kind=${item.kind}&from=${from}`:`kind=${item.kind}&from=${from}`}/>)}</div>}
-      {resultTotal!==null&&<footer className="market-pagination"><span>共 {resultTotal} 项</span><div><button className="cat-button" disabled={offset===0||rows.loading} onClick={()=>update('offset',String(Math.max(0,offset-24)))}>上一页</button><button className="cat-button" disabled={offset+24>=resultTotal||rows.loading} onClick={()=>update('offset',String(offset+24))}>下一页</button></div></footer>}
+      {rows.loading||normalizingOffset?<Loading label={normalizingOffset?'正在返回最后一页':'正在搜索公开内容'}/>:rows.error?<LoadError message={rows.error} retry={rows.reload}/>:!rows.data?.items.length?<div className="market-empty"><div className="market-empty-art" aria-hidden="true"><Search size={28}/></div><h3>暂无符合条件的公开内容</h3><p className="market-muted">换个关键词，或切换上方搜索范围再试试。</p></div>:<div className="market-gallery market-result-grid">{rows.data.items.map(item=><SearchCard key={item.id} item={item} query={debounced?`q=${encodeURIComponent(debounced)}&kind=${item.kind}&from=${from}`:`kind=${item.kind}&from=${from}`}/>)}</div>}
+      {resultTotal!==null&&<footer className="market-pagination"><span>共 {resultTotal} 项</span><div><button className="cat-button" disabled={offset===0||rows.loading||normalizingOffset} onClick={()=>update('offset',String(Math.max(0,offset-24)))}>上一页</button><button className="cat-button" disabled={!hasNextMarketPage(offset,resultTotal)||rows.loading||normalizingOffset} onClick={()=>update('offset',String(offset+24))}>下一页</button></div></footer>}
     </section>:<>
       <section className="market-home-section market-works-section" aria-label="优质作品">
         <header className="market-home-section-head"><div><h2>优质作品</h2><p className="market-muted">按收到的协作邀请热度与发布时间排列；点进作品即可与对应创作者合作。</p></div><Link className="cat-button quiet market-more" href="/discover?kind=work">查看全部作品<ArrowUpRight size={15} aria-hidden="true"/></Link></header>

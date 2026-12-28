@@ -12,7 +12,7 @@ import {money} from '@/lib/brand-workflow';
 import {contentLabels,contentUnits} from '@/lib/planning-domain';
 import type {WorkspaceList} from '@/lib/types';
 import type {CreatorInvitation,PublicListing,Page} from './types';
-import {kindLabels,marketParams,publicImageHref,invitationInput,invitationSendNotice} from './domain';
+import {hasNextMarketPage,kindLabels,marketParams,navigableLastOffset,parseMarketOffset,publicImageHref,invitationInput,invitationSendNotice} from './domain';
 import {MarketBackdrop} from './market-backdrop';
 import {MarketScrollEffects} from './market-scroll-effects';
 import {ReportContent} from '../complaints';
@@ -30,7 +30,7 @@ function DiscoveryList() {
   const clean=marketParams(params);
   const kind=clean.get('kind')??'work';
   const query=clean.get('q')??'';
-  const [debounced,setDebounced]=useState(query);
+  const [debounced,setDebounced]=useState(query.trim());
   useEffect(()=>{const timer=setTimeout(()=>setDebounced(query.trim()),250);return()=>clearTimeout(timer);},[query]);
   const fetchParams=new URLSearchParams(clean);
   if(debounced)fetchParams.set('q',debounced);else fetchParams.delete('q');
@@ -41,6 +41,16 @@ function DiscoveryList() {
   const resultTotal=rows.data?.total??lastTotal.current;
   const categories=useResource<Page<ServiceCategory>>('/marketplace/service-categories');
   const offset=Number(clean.get('offset')??0);
+  const requestedOffset=parseMarketOffset(params.get('offset'));
+  const lastOffset=navigableLastOffset(rows.data?.total??0);
+  const offsetParam=params.get('offset');
+  const normalizingOffset=Boolean(rows.data&&(requestedOffset>lastOffset||(offsetParam!==null&&requestedOffset===0)));
+  useEffect(()=>{
+    if(!normalizingOffset)return;
+    const next=new URLSearchParams(params.toString());
+    if(lastOffset>0)next.set('offset',String(lastOffset));else next.delete('offset');
+    window.history.replaceState(null,'',`/discover?${marketParams(next)}`);
+  },[normalizingOffset,lastOffset,params]);
   function update(key:string,value:string) {
     const next=new URLSearchParams(clean);next.set(key,value);if(key!=='offset')next.delete('offset');
     window.history.replaceState(null,'',`/discover?${marketParams(next)}`);
@@ -49,8 +59,8 @@ function DiscoveryList() {
     {kind==='service'&&<div className="market-filters"><select aria-label="服务分类筛选" value={clean.get('category_id')??''} onChange={e=>update('category_id',e.target.value)}><option value="">全部服务分类</option>{categories.data?.items.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>{categories.error&&<LoadError message={categories.error} retry={categories.reload}/>}</div>}
     <div className="market-tabs" role="group" aria-label="发现分类">{Object.entries(kindLabels).map(([value,label])=><button key={value} type="button" aria-pressed={kind===value} onClick={()=>update('kind',value)}>{label}</button>)}</div>
     <div className="market-filters"><label className="market-search"><Search size={18} aria-hidden="true"/><input aria-label="搜索公开内容" placeholder="搜索作品、服务或需求" value={query} maxLength={120} onChange={e=>update('q',e.target.value)}/></label><select aria-label="内容类型筛选" value={clean.get('content_type')??''} onChange={e=>update('content_type',e.target.value)}><option value="">全部内容类型</option>{Object.entries(contentLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
-    {rows.loading?<Loading/>:rows.error?<LoadError message={rows.error} retry={rows.reload}/>:!rows.data?.items.length?<div className="cat-empty"><Search size={28}/><h2>暂无符合条件的公开内容</h2></div>:<div className={kind==='demand'?'market-demand-list':'market-gallery'}>{rows.data.items.map((item,index)=><PublicItem key={item.id} item={item} query={clean.toString()} priority={index===0}/>)}</div>}
-    {resultTotal!==null&&<footer className="market-pagination"><span>{resultTotal} 项</span><div><button className="cat-button" disabled={offset===0||rows.loading} onClick={()=>update('offset',String(Math.max(0,offset-24)))}>上一页</button><button className="cat-button" disabled={offset+24>=resultTotal||rows.loading} onClick={()=>update('offset',String(offset+24))}>下一页</button></div></footer>}
+    {rows.loading||normalizingOffset?<Loading/>:rows.error?<LoadError message={rows.error} retry={rows.reload}/>:!rows.data?.items.length?<div className="cat-empty"><Search size={28}/><h2>暂无符合条件的公开内容</h2></div>:<div className={kind==='demand'?'market-demand-list':'market-gallery'}>{rows.data.items.map((item,index)=><PublicItem key={item.id} item={item} query={clean.toString()} priority={index===0}/>)}</div>}
+    {resultTotal!==null&&<footer className="market-pagination"><span>{resultTotal} 项</span><div><button className="cat-button" disabled={offset===0||rows.loading||normalizingOffset} onClick={()=>update('offset',String(Math.max(0,offset-24)))}>上一页</button><button className="cat-button" disabled={!hasNextMarketPage(offset,resultTotal)||rows.loading||normalizingOffset} onClick={()=>update('offset',String(offset+24))}>下一页</button></div></footer>}
   </>;
 }
 
