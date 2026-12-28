@@ -2,9 +2,9 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `fa4c56e93d5a216ef00cb26d41721ecc60d5704ac68c674af13e890c7f569e2a`
+Content SHA256: `b140bcc00e293952266a1137e71b48476b42a2851090260310583d2d2d50900b`
 
-Migration script heads: ["0034_cooperation_disputes"]
+Migration script heads: ["0036_evidence_embeddings"]
 
 Defaults describe definitions only; callables are named, never executed. Sensitive fields describe storage design, not credential values. Composite constraints retain ordered column/target pairs; partial indexes retain PostgreSQL predicates.
 
@@ -1302,6 +1302,36 @@ None.
 
 - `{"columns":["workspace_id","created_at","id"],"dialect_options":{},"expressions":["engagements.workspace_id","engagements.created_at","engagements.id"],"name":"ix_engagements_listing","unique":false}`
 
+## evidence_embedding
+
+| Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workspace_id | UUID | false | false | null | null | [{"ondelete":"CASCADE","onupdate":null,"target":"workspaces.id"}] | false | false | false |
+| project_id | UUID | false | false | null | null | [{"ondelete":"CASCADE","onupdate":null,"target":"brand_projects.id"}] | false | false | false |
+| evidence_id | VARCHAR(200) | false | false | null | null | [] | false | false | false |
+| kind | VARCHAR(8) | false | false | null | null | [] | false | false | false |
+| source_version | INTEGER | false | false | null | null | [] | false | false | false |
+| media_id | UUID | true | false | null | null | [] | false | false | false |
+| media_kind | VARCHAR(8) | true | false | null | null | [] | false | false | false |
+| content_sha256 | VARCHAR(64) | false | false | null | null | [] | false | false | false |
+| model_fingerprint | VARCHAR(64) | false | false | null | null | [] | false | false | false |
+| vector | REAL[] | false | false | null | null | [] | false | false | false |
+| vector_dimension | INTEGER | false | false | {"kind":"scalar","value":2048} | {"kind":"scalar","value":"2048"} | [] | false | false | false |
+| id | UUID | false | true | {"kind":"callable","value":"uuid.uuid4"} | null | [] | false | false | false |
+| created_at | TIMESTAMP WITH TIME ZONE | false | false | {"kind":"callable","value":"app.models.now"} | {"kind":"sql","value":"now()"} | [] | false | false | false |
+
+### Constraints
+
+- `{"columns":["id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"PrimaryKeyConstraint","name":null}`
+- `{"columns":["project_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":"CASCADE","onupdate":null,"targets":["brand_projects.id"]}`
+- `{"columns":["workspace_id","project_id","evidence_id","source_version","content_sha256","model_fingerprint"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"UniqueConstraint","name":"uq_evidence_embedding_key"}`
+- `{"columns":["workspace_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":"CASCADE","onupdate":null,"targets":["workspaces.id"]}`
+- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"source_version > 0 AND vector_dimension = 2048 AND cardinality(vector) = 2048 AND char_length(content_sha256) = 64 AND char_length(model_fingerprint) = 64 AND ((kind = 'text' AND media_id IS NULL AND media_kind IS NULL) OR (kind = 'image' AND media_id IS NOT NULL AND media_kind IN ('shared', 'upload')))","initially":null,"kind":"CheckConstraint","name":"evidence_embedding_limits"}`
+
+### Indexes
+
+- `{"columns":["workspace_id","project_id","source_version","model_fingerprint"],"dialect_options":{},"expressions":["evidence_embedding.workspace_id","evidence_embedding.project_id","evidence_embedding.source_version","evidence_embedding.model_fingerprint"],"name":"ix_evidence_embedding_lookup","unique":false}`
+
 ## finance_budgets
 
 | Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
@@ -1780,6 +1810,38 @@ None.
 
 - `{"columns":["workspace_id","created_at","id"],"dialect_options":{},"expressions":["market_consultations.workspace_id","market_consultations.created_at","market_consultations.id"],"name":"ix_market_consultations_workspace","unique":false}`
 
+## market_creator_invitations
+
+| Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workspace_id | UUID | false | false | null | null | [{"ondelete":null,"onupdate":null,"target":"workspaces.id"}] | false | false | false |
+| target_workspace_id | UUID | false | false | null | null | [{"ondelete":null,"onupdate":null,"target":"workspaces.id"}] | false | false | false |
+| listing_id | UUID | false | false | null | null | [{"ondelete":null,"onupdate":null,"target":"market_listings.id"}] | false | false | false |
+| listing_version | INTEGER | false | false | null | null | [] | false | false | false |
+| listing_snapshot | JSONB | false | false | null | null | [] | false | false | false |
+| target_name | VARCHAR(100) | false | false | null | null | [] | false | false | false |
+| status | VARCHAR(16) | false | false | {"kind":"scalar","value":"pending"} | {"kind":"scalar","value":"pending"} | [] | false | false | false |
+| message | TEXT | false | false | null | null | [] | false | false | false |
+| conversation_id | UUID | true | false | null | null | [] | true | false | false |
+| id | UUID | false | true | {"kind":"callable","value":"uuid.uuid4"} | null | [] | false | false | false |
+| created_at | TIMESTAMP WITH TIME ZONE | false | false | {"kind":"callable","value":"app.models.now"} | {"kind":"sql","value":"now()"} | [] | false | false | false |
+| version | INTEGER | false | false | {"kind":"scalar","value":1} | {"kind":"scalar","value":"1"} | [] | false | false | false |
+| updated_at | TIMESTAMP WITH TIME ZONE | false | false | {"kind":"callable","value":"app.models.now"} | {"kind":"sql","value":"now()"} | [] | false | false | false |
+
+### Constraints
+
+- `{"columns":["conversation_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"UniqueConstraint","name":null}`
+- `{"columns":["id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"PrimaryKeyConstraint","name":null}`
+- `{"columns":["listing_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["market_listings.id"]}`
+- `{"columns":["target_workspace_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["workspaces.id"]}`
+- `{"columns":["workspace_id","target_workspace_id","listing_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"UniqueConstraint","name":"uq_market_creator_invitation"}`
+- `{"columns":["workspace_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["workspaces.id"]}`
+- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"version > 0 AND listing_version > 0 AND status IN ('pending','accepted','declined','withdrawn') AND workspace_id != target_workspace_id AND char_length(target_name) BETWEEN 1 AND 100 AND char_length(btrim(message)) BETWEEN 1 AND 4000","initially":null,"kind":"CheckConstraint","name":"market_creator_invitation_limits"}`
+
+### Indexes
+
+- `{"columns":["target_workspace_id","created_at","id"],"dialect_options":{},"expressions":["market_creator_invitations.target_workspace_id","market_creator_invitations.created_at","market_creator_invitations.id"],"name":"ix_market_creator_invitations_target","unique":false}`
+
 ## market_listings
 
 | Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
@@ -1911,7 +1973,7 @@ None.
 - `{"columns":["creator_workspace_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["workspaces.id"]}`
 - `{"columns":["id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"PrimaryKeyConstraint","name":null}`
 - `{"columns":["source_kind","source_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"UniqueConstraint","name":"uq_messaging_source"}`
-- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"source_kind IN ('cooperation','consultation') AND status IN ('active','closed') AND brand_workspace_id != creator_workspace_id AND version > 0 AND char_length(title) BETWEEN 1 AND 120 AND last_sequence BETWEEN 0 AND 10000 AND attachment_bytes BETWEEN 0 AND 67108864","initially":null,"kind":"CheckConstraint","name":"messaging_conversation_limits"}`
+- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"source_kind IN ('cooperation','consultation','creator_invitation') AND status IN ('active','closed') AND brand_workspace_id != creator_workspace_id AND version > 0 AND char_length(title) BETWEEN 1 AND 120 AND last_sequence BETWEEN 0 AND 10000 AND attachment_bytes BETWEEN 0 AND 67108864","initially":null,"kind":"CheckConstraint","name":"messaging_conversation_limits"}`
 
 ### Indexes
 

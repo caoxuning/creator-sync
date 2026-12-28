@@ -128,6 +128,16 @@ test('macro plan exposes stage bands, backlog batches and next-line decisions wi
  assert.ok(byId['x03-third-review'].date==='2026-12-24','X-03 third-review date recorded');
  assert.match(byId['x03-third-review'].evidence,/放行/,'third review releases the eight team roles');
  assert.match(byId['x03-third-review'].evidence,/4\/4/,'raised counts recorded');
+ assert.ok(byId['q2-pilot'],'Q2 embedding pilot batch present');assert.equal(byId['q2-pilot'].status,'done');assert.equal(byId['q2-pilot'].date,'2026-12-27');
+ assert.match(byId['q2-pilot'].items.join(' '),/15 张/);assert.match(byId['q2-pilot'].items.join(' '),/改名/);
+ assert.match(byId['q2-pilot'].evidence,/2026-12-24-Q2-embedding-pilot-ledger/);assert.match(byId['q2-pilot'].evidence,/pilot-run-20261227\.json/);
+ assert.ok(byId['q3-q4-hybrid'],'Q3/Q4 hybrid batch present');assert.equal(byId['q3-q4-hybrid'].status,'done');assert.equal(byId['q3-q4-hybrid'].date,'2026-12-28');
+ assert.match(byId['q3-q4-hybrid'].items.join(' '),/0036/);assert.match(byId['q3-q4-hybrid'].items.join(' '),/降级/);assert.match(byId['q3-q4-hybrid'].items.join(' '),/独立复核/);
+ assert.match(byId['q3-q4-hybrid'].evidence,/2026-12-28-Q3-Q4-hybrid-retrieval-ledger/);assert.match(byId['q3-q4-hybrid'].evidence,/q3-q4-eval-test\.json/);
+ const q2Doc=data.documents.find(doc=>doc.path==='docs/acceptance/2026-12-24-Q2-embedding-pilot-ledger.md');assert.ok(q2Doc,'Q2 ledger catalogued');
+ const q3q4Doc=data.documents.find(doc=>doc.path==='docs/acceptance/2026-12-28-Q3-Q4-hybrid-retrieval-ledger.md');assert.ok(q3q4Doc,'Q3/Q4 ledger catalogued');
+ const qRoadmap=data.roadmap.find(x=>x.code==='Q');assert.ok(qRoadmap);assert.match(qRoadmap.delivered.join(' '),/Q2/);assert.match(qRoadmap.delivered.join(' '),/离线图文嵌入先导/);assert.match(qRoadmap.delivered.join(' '),/Q3\/Q4/);assert.match(qRoadmap.delivered.join(' '),/向量索引/);assert.match(qRoadmap.remaining.join(' '),/Q5/);assert.ok(qRoadmap.evidenceDocIds.includes(q2Doc.id),'Q roadmap links Q2 ledger evidence');assert.ok(qRoadmap.evidenceDocIds.includes(q3q4Doc.id),'Q roadmap links Q3/Q4 ledger evidence');
+ assert.match(data.focus.title,/Q3\/Q4/);assert.match(data.focus.reason,/Q3\/Q4/);assert.ok(data.focus.steps.some(s=>/Q3\/Q4/.test(s)));
  assert.ok(byId['p2-edges'].date==='2026-12-23','P2 execution date recorded');
  assert.ok(byId['p2-edges'].items.join(' ').includes('U02-01')&&byId['p2-edges'].items.join(' ').includes('U06-04'),'P2 executed items listed');
  assert.match(byId['p2-edges'].evidence,/16\/16/,'P2 regression evidence recorded');
@@ -135,9 +145,9 @@ test('macro plan exposes stage bands, backlog batches and next-line decisions wi
  // Next lines: X-03 is the only line that can move role counts; platform authorization stays a user decision.
  const lines=data.macro.lines;assert.ok(Array.isArray(lines)&&lines.length>=3);
  const x03=lines.find(l=>l.id==='x03');assert.ok(x03);assert.equal(x03.status,'done','X-03 released by third independent review 2026-12-24');assert.match(x03.summary,/4\/4/);assert.match(x03.summary,/独立复核|阻塞/,'X-03 line keeps review provenance and platform block');
- const qplan=lines.find(l=>l.id==='q-plan');assert.ok(qplan,'Q implementation plan line present');assert.equal(qplan.status,'blocked');assert.match(qplan.summary,/规划|放行/);
+ const qplan=lines.find(l=>l.id==='q-plan');assert.ok(qplan,'Q implementation plan line present');assert.equal(qplan.status,'next','Q3/Q4 completed; Q5 generation remains the next step');assert.match(qplan.summary,/Q2/);assert.match(qplan.summary,/Q3\/Q4/);assert.match(qplan.summary,/Q5/);assert.match(qplan.summary,/先导/);assert.doesNotMatch(qplan.summary,/当前仍暂停实施/);
  const x04=lines.find(l=>l.id==='x04');assert.ok(x04);assert.equal(x04.status,'blocked');assert.match(x04.summary,/授权|releaseReady/);
- const paused=data.macro.paused;assert.ok(paused.some(p=>/RAG|Q/.test(p))&&paused.some(p=>/平台管理员/.test(p)),'paused decisions listed');
+ const paused=data.macro.paused;assert.ok(paused.some(p=>/RAG|Q/.test(p)&&/Q3\/Q4/.test(p)&&/Q5/.test(p))&&paused.some(p=>/平台管理员/.test(p)),'paused decisions listed');
  // Macro must not invent completions: role counts and chain statuses stay authoritative.
  assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[4,4],[4,4],[0,1]]); // 2026-12-24 third independent review released all eight team roles
  assert.deepEqual(data.chains.map(x=>x.status),Array(6).fill('scoped'));

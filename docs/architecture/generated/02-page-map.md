@@ -2,7 +2,7 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `fa4c56e93d5a216ef00cb26d41721ecc60d5704ac68c674af13e890c7f569e2a`
+Content SHA256: `b140bcc00e293952266a1137e71b48476b42a2851090260310583d2d2d50900b`
 
 Backend authorization is authoritative. Classification is routing/purpose evidence, not role acceptance. Protected pages inherit the session layout; dev gates are source-specific. /design-lab is a public sample, not a security boundary.
 

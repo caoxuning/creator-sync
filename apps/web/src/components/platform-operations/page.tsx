@@ -1,26 +1,27 @@
 'use client';
 
 import {useEffect, useMemo, useSyncExternalStore} from 'react';
-import {Activity, ChevronLeft, ChevronRight, Database, RefreshCw, ShieldCheck} from 'lucide-react';
+import {Activity, ChevronLeft, ChevronRight, Database, RefreshCw} from 'lucide-react';
 import {useSession} from '../session';
 import {DateText, Feedback, IconAction, LoadError, Loading} from '../ui';
 import {formatBytes, OperationsStore, type Usage} from './domain';
+import { PlatformHeading } from '../platform-nav';
 import './platform-operations.css';
 
 const sources: Record<string,string> = {catalog:'商品与品牌素材', production:'创作者制作上传', marketplace:'公开展示上传', finance_receipts:'费用凭证', message_attachments:'会话附件'};
 export function PlatformOperationsPage() {
   const session = useSession();
-  if (session.loading) return <main className="po"><Loading label="正在确认登录状态" /></main>;
-  if (session.error) return <main className="po"><LoadError message={session.error} retry={session.refresh} /></main>;
-  if (!session.user) return <main className="po"><Feedback error="请先登录。"/><a href="/login?next=%2Fplatform%2Foperations">登录</a></main>;
+  if (session.loading) return <div className="po platform-page"><Loading label="正在确认登录状态" /></div>;
+  if (session.error) return <div className="po platform-page"><LoadError message={session.error} retry={session.refresh} /></div>;
+  if (!session.user) return <div className="po platform-page"><Feedback error="请先登录。"/><a href="/login?next=%2Fplatform%2Foperations">登录</a></div>;
   return <OperationsScope key={session.user.id} identity={session.user.id}/>;
 }
 function OperationsScope({identity}: {identity:string}) {
   const store = useMemo(() => new OperationsStore(), []);
   const s = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
   useEffect(() => {void store.start(identity); return () => store.close();}, [store,identity]);
-  return <main className="po">
-    <header className="po-heading"><div><span className="po-eyebrow"><ShieldCheck size={17} aria-hidden="true"/>平台管理</span><h1>运行与用量</h1></div><nav aria-label="平台导航"><a href="/platform/users">用户管理</a><a href="/platform/content">公开内容</a><a href="/platform/complaints">投诉受理</a><span aria-current="page">运行与用量</span><a href="/account">账户</a></nav></header>
+  return <div className="po platform-page">
+    <PlatformHeading current="operations" title="运行与用量" />
     {s.phase==='checking' && <Loading label="正在核对平台权限"/>}
     {(s.phase==='denied'||s.phase==='error') && <LoadError message={s.error} retry={()=>void store.start(identity)}/>}
     {s.phase==='ready' && <>
@@ -36,7 +37,7 @@ function OperationsScope({identity}: {identity:string}) {
         {s.view==='usage' && s.usage && <UsageView data={s.usage}/>}
       </section>
     </>}
-  </main>;
+  </div>;
 }
 function UsageView({data}: {data:Usage}) {
   return <div className="po-usage">

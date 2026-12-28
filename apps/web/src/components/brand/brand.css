@@ -167,13 +167,10 @@
   outline-offset: 4px;
   border-radius: 2px;
 }
-.brand-frame #brand-management-nav {
-  margin-bottom: auto;
-}
 .brand-frame .sidebar-bottom {
   border-top: 1px solid var(--frame-line-soft);
   padding-top: 10px;
-  margin-top: 16px;
+  margin-top: auto;
 }
 .brand-page {
   min-width: 0;
@@ -578,15 +575,6 @@
   }
   .brand-frame[data-mobile-open="true"] .primary-nav {
     display: grid;
-  }
-  .brand-frame #brand-management-nav {
-    display: none;
-    margin: 0;
-    order: 4;
-    width: 100%;
-  }
-  .brand-frame[data-mobile-open="true"] #brand-management-nav {
-    display: block;
   }
   .brand-frame .section-navigation {
     margin-top: -8px;

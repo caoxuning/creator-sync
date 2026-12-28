@@ -16,6 +16,16 @@ class Settings(BaseSettings):
     worker_enabled: bool = False
     redis_url: str = Field(default="redis://127.0.0.1:6379/0", repr=False)
     cleanup_interval: int = Field(default=60, ge=1, le=3600)
+    # Local Q3 embedding service. Empty means explicit lexical degradation;
+    # non-empty values are restricted to loopback by validator below.
+    evidence_embedding_url: str = ""
+    evidence_embedding_fingerprint: str = "368addcb833b29db7c58aa787c300033dfb5627fcbd972a21941091b8ce255d5"
+    evidence_hybrid_lexical_weight: float = Field(default=0.5, ge=0, le=1)
+    evidence_hybrid_vector_weight: float = Field(default=0.5, ge=0, le=1)
+    evidence_vector_min_similarity: float = Field(default=0.25, ge=-1, le=1)
+    evidence_near_duplicate_similarity: float = Field(default=0.97, ge=-1, le=1)
+    evidence_query_timeout_seconds: float = Field(default=5, gt=0, le=600)
+    evidence_index_timeout_seconds: float = Field(default=120, gt=0, le=3600)
     # Credential-endpoint throttling (per client IP, fixed window). Single-process
     # limiter; see app/services/rate_limit.py. Raise limits only for controlled
     # load tests, never to silence a real brute-force signal.
@@ -54,6 +64,40 @@ class Settings(BaseSettings):
         except ValueError:
             raise ValueError("REDIS_URL must be an exact redis/rediss broker URL on DB 0") from None
         return parts.geturl()
+
+    @field_validator("evidence_embedding_url")
+    @classmethod
+    def loopback_embedding_service(cls, value: str) -> str:
+        from urllib.parse import urlsplit
+        value = value.strip()
+        if not value:
+            return ""
+        try:
+            parts = urlsplit(value)
+            if (parts.scheme not in {"http", "https"} or parts.hostname not in {"127.0.0.1", "localhost", "::1"}
+                    or parts.port is None or parts.port == 0 or parts.username or parts.password
+                    or parts.path not in {"", "/"} or parts.query or parts.fragment
+                    or any(c.isspace() for c in value)):
+                raise ValueError
+        except ValueError:
+            raise ValueError("EVIDENCE_EMBEDDING_URL must be an exact loopback service URL") from None
+        return parts.geturl().rstrip("/")
+
+    @field_validator("evidence_embedding_fingerprint")
+    @classmethod
+    def embedding_fingerprint(cls, value: str) -> str:
+        import re
+        if not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError("EVIDENCE_EMBEDDING_FINGERPRINT must be a 64-character lowercase sha256")
+        return value
+
+    @model_validator(mode="after")
+    def evidence_weights_and_thresholds(self):
+        if self.evidence_hybrid_lexical_weight + self.evidence_hybrid_vector_weight <= 0:
+            raise ValueError("At least one hybrid retrieval weight must be positive")
+        if self.evidence_near_duplicate_similarity < self.evidence_vector_min_similarity:
+            raise ValueError("Near-duplicate threshold must not be below the vector minimum similarity")
+        return self
 
     @property
     def redis_result_url(self) -> str:
@@ -97,6 +141,8 @@ class Settings(BaseSettings):
                 raise ValueError("APP_ORIGINS must contain exact origins without paths")
         if self.environment == "production" and (not self.cookie_secure or any(not o.startswith("https://") for o in self.origins)):
             raise ValueError("Production requires secure cookies and HTTPS origins")
+        if self.environment == "production" and not self.evidence_embedding_url:
+            raise ValueError("Production requires a configured loopback evidence embedding service")
         if self.environment == "production" and self.worker_enabled and not urlsplit(self.redis_url).password:
             raise ValueError("Production worker requires a configured Redis password")
         return self

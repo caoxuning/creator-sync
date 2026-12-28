@@ -22,8 +22,9 @@ PUBLIC = '/marketplace/listings'
 @router.get(PUBLIC, response_model=s.MarketPage[s.PublicListing])
 def public_list(db: DB, kind: s.MarketKind | None = None, q: Search | None = None,
                 content_type: ContentType | None = None, limit: Limit = 24, offset: Offset = 0,
-                category_id: Annotated[str, Query(max_length=40)] | None = None, workspace_id: UUID | None = None):
-    return service.list_public(db, kind, q, content_type, limit, offset, category_id, workspace_id)
+                category_id: Annotated[str, Query(max_length=40)] | None = None, workspace_id: UUID | None = None,
+                sort: Literal['latest', 'featured'] = 'latest'):
+    return service.list_public(db, kind, q, content_type, limit, offset, category_id, workspace_id, sort)
 
 
 @router.get('/marketplace/service-categories', response_model=s.MarketPage[s.ServiceCategoryOut])
@@ -169,3 +170,29 @@ def application_decline(workspace_id: UUID, application_id: UUID, data: s.Market
 @router.post(PRIVATE + '/applications/{application_id}/invite', response_model=s.ApplicationOut)
 def application_invite(workspace_id: UUID, application_id: UUID, data: s.MarketInviteInput, db: DB, actor: Actor):
     return service.change_application(db, actor, workspace_id, application_id, data, 'invite')
+
+
+@router.post(PRIVATE + '/creator-invitations', response_model=s.CreatorInvitationOut, status_code=201)
+def creator_invitation_create(workspace_id: UUID, data: s.CreatorInvitationInput, db: DB, actor: Actor):
+    return service.create_creator_invitation(db, actor, workspace_id, data)
+
+
+@router.get(PRIVATE + '/creator-invitations', response_model=s.MarketPage[s.CreatorInvitationOut])
+def creator_invitation_list(workspace_id: UUID, db: DB, actor: Actor,
+                            direction: Literal['received', 'sent'] = 'received', limit: Limit = 24, offset: Offset = 0):
+    return service.list_creator_invitations(db, actor, workspace_id, direction, limit, offset)
+
+
+@router.post(PRIVATE + '/creator-invitations/{invitation_id}/accept', response_model=s.CreatorInvitationOut)
+def creator_invitation_accept(workspace_id: UUID, invitation_id: UUID, data: s.MarketVersionInput, db: DB, actor: Actor):
+    return service.change_creator_invitation(db, actor, workspace_id, invitation_id, data, 'accept')
+
+
+@router.post(PRIVATE + '/creator-invitations/{invitation_id}/decline', response_model=s.CreatorInvitationOut)
+def creator_invitation_decline(workspace_id: UUID, invitation_id: UUID, data: s.MarketVersionInput, db: DB, actor: Actor):
+    return service.change_creator_invitation(db, actor, workspace_id, invitation_id, data, 'decline')
+
+
+@router.post(PRIVATE + '/creator-invitations/{invitation_id}/withdraw', response_model=s.CreatorInvitationOut)
+def creator_invitation_withdraw(workspace_id: UUID, invitation_id: UUID, data: s.MarketVersionInput, db: DB, actor: Actor):
+    return service.change_creator_invitation(db, actor, workspace_id, invitation_id, data, 'withdraw')

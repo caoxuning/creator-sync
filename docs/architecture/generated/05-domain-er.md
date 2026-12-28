@@ -2,7 +2,7 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `fa4c56e93d5a216ef00cb26d41721ecc60d5704ac68c674af13e890c7f569e2a`
+Content SHA256: `b140bcc00e293952266a1137e71b48476b42a2851090260310583d2d2d50900b`
 
 Literal table/column names; edges are actual model FK constraints only. Domains organize reading, not ownership enforcement. No cardinality/business acceptance is inferred. Full constraints and fields are authoritative in the dictionary.
 
@@ -297,6 +297,8 @@ flowchart LR
   engagements -->|"workspace_id to workspace_id"| catalog_brands
   engagements -->|"brand_id to id"| catalog_brands
   engagements -->|"workspace_id to id"| workspaces
+  evidence_embedding -->|"project_id to id"| brand_projects
+  evidence_embedding -->|"workspace_id to id"| workspaces
   formal_submission_videos -->|"submission_id to id"| brand_submissions
   formal_submission_videos -->|"upload_id to id"| formal_video_uploads
   formal_video_uploads -->|"project_id to id"| brand_projects
@@ -316,6 +318,9 @@ flowchart LR
   market_consultations -->|"creator_workspace_id to id"| workspaces
   market_consultations -->|"service_id to id"| market_listings
   market_consultations -->|"workspace_id to id"| workspaces
+  market_creator_invitations -->|"listing_id to id"| market_listings
+  market_creator_invitations -->|"target_workspace_id to id"| workspaces
+  market_creator_invitations -->|"workspace_id to id"| workspaces
   market_listings -->|"brief_id to id"| brand_briefs
   market_listings -->|"workspace_id to id"| workspaces
   marketplace_media -->|"uploaded_by to id"| users

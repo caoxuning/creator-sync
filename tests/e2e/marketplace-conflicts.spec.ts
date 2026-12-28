@@ -1,5 +1,5 @@
 import {test,expect,type Browser,type BrowserContext} from '@playwright/test';
-import {account,headers} from './helpers/roles';
+import {account,headers,fitViewport} from './helpers/roles';
 import type {Application,Listing,MarketPayload,PublicListing} from '../../apps/web/src/components/marketplace/types';
 import type {Brief} from '../../apps/web/src/lib/brand-workflow';
 
@@ -37,7 +37,7 @@ test('published demand card keeps unpublished edits separate from the actual pub
     const publicListing=await call<PublicListing>(f.owner.context,`/marketplace/listings/${listing.id}`);
     expect(publicListing.payload).toMatchObject({title:'Published recruitment',description:'Synthetic test fixture. Published summary',quantity:5,content_type:'article'});
     const page=await f.owner.context.newPage();
-    await page.goto(`/app/${f.workspace.id}/marketplace`);
+    await page.goto(`/app/${f.workspace.id}/marketplace?tab=demands`);
     const card=page.locator('.market-list article').filter({has:page.getByRole('heading',{name:'Published recruitment',exact:true})});
     await expect(card).toHaveCount(1);
     await expect(card).toContainText('文章 · 5 篇');
@@ -45,7 +45,7 @@ test('published demand card keeps unpublished edits separate from the actual pub
     await expect(card.getByText('Unpublished summary',{exact:true})).toHaveCount(0);
     await expect(card).toContainText('草稿有未发布修改');
     for(const width of [1440,1024,390]) {
-      await page.setViewportSize({width,height:900});
+      await fitViewport(page,width);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
       await page.screenshot({path:test.info().outputPath(`demand-card-${width}.png`),fullPage:true,animations:'disabled'});
     }
@@ -83,7 +83,7 @@ test('application invitation locks a real 409 then refreshes all sources before 
     expect((await rejected).status()).toBe(409);
     await expect(dialog.getByRole('alert')).toBeVisible();
     await expect(confirm).toBeDisabled();
-    await page.setViewportSize({width:390,height:844});
+    await fitViewport(page,390,844);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
     await page.screenshot({path:test.info().outputPath('invitation-conflict-390.png'),fullPage:true,animations:'disabled'});
     expect(inviteBodies).toHaveLength(1);

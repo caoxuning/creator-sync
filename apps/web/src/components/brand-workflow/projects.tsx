@@ -389,47 +389,48 @@ function ProjectDetailContent({ id }: { id: string }) {
           </section>
           <div className="bw-workspace-grid" data-execution-view={!taskQuery&&['board','milestones'].includes(params.get('view')??'')?'wide':'list'}>
             <div className="bw-workspace-main">
-              <DeliveryChecklist project={project} path={path} writable={!!writable} manager={manager} onChanged={refresh}/>
-              <ProjectSources project={project} path={path} writable={!!writable&&!project.scope_snapshot?.external_quote} onChanged={refresh}/>
-              <section
-                className="bw-page-section bw-project-progress"
-                aria-label="项目交付进度"
-                aria-busy={tasks.loading}
-              >
-                <header className="bw-section-title">
-                  <h2>项目交付进度</h2>
-                  <span>
-                    {accepted} / {total} 已验收
-                  </span>
-                </header>
-                <progress
-                  className="bw-progress-track"
-                  aria-label="任务验收进度"
-                  value={accepted}
-                  max={total || 1}
-                />
-                {taskCounts && !tasks.error ? (
-                  <ul className="bw-task-state-counts">
-                    {Object.entries(taskLabels).map(([status, label]) => (
-                      <li
-                        key={status}
-                        data-status={status}
-                        data-empty={taskCounts[status] === 0}
-                      >
-                        <span>{label}</span>
-                        <strong>{taskCounts[status]}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="cat-muted">
-                    {tasks.error ? "任务状态暂不可用" : "正在加载任务状态"}
-                  </p>
-                )}
-                {total === 0 && !tasks.loading && !tasks.error && (
-                  <p className="cat-muted">尚未创建任务</p>
-                )}
-              </section>
+              <div className="bw-baseline-panel">
+                <DeliveryChecklist project={project} path={path} writable={!!writable} manager={manager} onChanged={refresh}/>
+                <section
+                  className="bw-page-section bw-project-progress"
+                  aria-label="项目交付进度"
+                  aria-busy={tasks.loading}
+                >
+                  <header className="bw-section-title">
+                    <h2>项目交付进度</h2>
+                    <span>
+                      {accepted} / {total} 已验收
+                    </span>
+                  </header>
+                  <progress
+                    className="bw-progress-track"
+                    aria-label="任务验收进度"
+                    value={accepted}
+                    max={total || 1}
+                  />
+                  {taskCounts && !tasks.error ? (
+                    <ul className="bw-task-state-counts">
+                      {Object.entries(taskLabels).map(([status, label]) => (
+                        <li
+                          key={status}
+                          data-status={status}
+                          data-empty={taskCounts[status] === 0}
+                        >
+                          <span>{label}</span>
+                          <strong>{taskCounts[status]}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="cat-muted">
+                      {tasks.error ? "任务状态暂不可用" : "正在加载任务状态"}
+                    </p>
+                  )}
+                  {total === 0 && !tasks.loading && !tasks.error && (
+                    <p className="cat-muted">尚未创建任务</p>
+                  )}
+                </section>
+              </div>
               <nav className="bw-section-nav" aria-label="项目详情分区">
                 <a href="#bw-project-tasks">
                   <ClipboardList size={16} />
@@ -487,7 +488,7 @@ function ProjectDetailContent({ id }: { id: string }) {
                 </details>
               </section>
             </div>
-            <aside className="bw-workspace-aside" aria-label="项目资料">
+            <aside className="bw-workspace-aside bw-project-aside" aria-label="项目资料">
               <section className="bw-record-context">
                 <header className="bw-aside-heading">
                   <h2>合作信息</h2>
@@ -495,15 +496,7 @@ function ProjectDetailContent({ id }: { id: string }) {
                 </header>
                 <Details
                   rows={[
-                    ["品牌", source?.name ?? "品牌资料"],
                     ["立项合作方", partnerName ?? "快照未记录名称"],
-                    ["修订", String(project.version)],
-                    [
-                      "创建时间",
-                      <time key="created" dateTime={project.created_at}>
-                        {new Date(project.created_at).toLocaleString("zh-CN")}
-                      </time>,
-                    ],
                     [
                       "更新时间",
                       <time key="updated" dateTime={project.updated_at}>
@@ -513,6 +506,7 @@ function ProjectDetailContent({ id }: { id: string }) {
                   ]}
                 />
               </section>
+              <ProjectSources project={project} path={path} writable={!!writable&&!project.scope_snapshot?.external_quote} onChanged={refresh}/>
               <BriefSourceSummary snapshot={snapshotBriefSources(project.scope_snapshot)} title="立项资料快照"/>
               <WorkflowReferences
                 brandId={project.brand_id}
@@ -580,9 +574,6 @@ function ScopeChanges({
       <Details
         rows={[
           ["当前范围", project.current_scope],
-          ["当前约定版本", String(project.terms_version)],
-          ["当前截止日期", project.due_date],
-          ["当前约定金额", money(project.amount_minor)],
         ]}
       />
       {bilateral && <p className="bw-notice">双边合作约定须双方分别确认。{project.cooperation_id&&<Link className="text-link" href={`/app/${workspace.id}/cooperations/${project.cooperation_id}/changes`}>合作变更</Link>}</p>}

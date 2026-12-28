@@ -557,3 +557,123 @@
     transition: none;
   }
 }
+
+/* ── 2026-12-24 项目详情页精简（docs/design-review/2026-12-24-前端重构审计.md §6）──
+   极简 = 只展示关键内容：左侧只留「交付基线 → 分区页签 → 任务 → 变更 → 原始快照」，
+   资料类信息统一归入右侧「项目资料」，与顶部事实条重复的字段不再重复出现。 */
+.bw-detail-page :is(.cat-section-heading h2, .bw-page-section > h2) {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.bw-detail-page .cat-section-heading > span {
+  color: var(--cat-body);
+  font-size: 12px;
+}
+
+/* 交付基线：约定交付清单 + 紧凑交付进度共用一张「样片台」面板。 */
+.bw-baseline-panel {
+  margin-top: 8px;
+  padding: 22px 24px 6px;
+  background: var(--sheet);
+  border: 1px solid var(--cat-line);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow, 0 1px 0 #1719140A);
+}
+.bw-baseline-panel > .bw-page-section {
+  padding: 0 0 18px;
+  margin: 0;
+  border-bottom: 0;
+}
+.bw-baseline-panel > .bw-project-progress {
+  padding: 16px 0 14px;
+  border-top: 1px solid var(--cat-line);
+}
+.bw-baseline-panel .bw-project-progress .bw-section-title { margin-bottom: 10px; }
+.bw-baseline-panel .bw-project-progress h2 { font-size: 13px; font-weight: 500; color: var(--cat-body); }
+.bw-baseline-panel .bw-progress-track { height: 4px; border-radius: 999px; overflow: hidden; }
+.bw-baseline-panel .bw-task-state-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; }
+.bw-baseline-panel .bw-task-state-counts li { flex-direction: row; align-items: baseline; gap: 6px; }
+.bw-baseline-panel .bw-task-state-counts li span { font-size: 12px; }
+.bw-baseline-panel .bw-task-state-counts li strong { font-size: 13px; font-weight: 600; }
+.bw-baseline-panel .bw-task-state-counts li[data-empty="true"] { opacity: .55; }
+.bw-baseline-panel .bw-notice { margin-top: 14px; }
+
+/* 分区页签：安静的文字下划线标签，而不是第三层按钮。 */
+.bw-workspace-main .bw-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 18px;
+  padding: 0;
+  border-bottom: 1px solid var(--cat-line);
+}
+.bw-workspace-main .bw-section-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-bottom: -1px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cat-body);
+  font-size: 13px;
+  transition: color .16s ease, border-color .16s ease;
+}
+.bw-workspace-main .bw-section-nav a:hover {
+  color: var(--cat-ink);
+  border-bottom-color: var(--cat-line);
+  text-decoration: none;
+}
+
+/* 右侧项目资料：当前有效资料作为紧凑区块（版本徽标 + 纠正按钮 + 内容 + 可折叠历史）。 */
+.bw-project-aside > section.bw-source-current {
+  padding: 0 0 26px;
+  margin: 0 0 26px;
+  border-bottom: 1px solid var(--cat-line);
+  scroll-margin-top: 0;
+}
+.bw-source-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.bw-source-heading > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bw-source-heading h2 { font-size: 14px; margin: 0; line-height: 1.5; }
+.bw-source-version {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px solid var(--cat-line);
+  border-radius: 999px;
+  color: var(--cat-body);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.bw-source-heading .cat-button { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+.bw-project-aside .bs-summary { padding-block: 0; border-top: 0; }
+.bw-project-aside .bs-summary h2 { font-size: 14px; }
+.bw-source-current .bs-source-facts { margin-block: 6px 12px; }
+.bw-source-current .bs-source-history { margin-top: 6px; font-size: 12px; }
+.bw-source-current .bs-source-history > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--cat-body);
+}
+
+/* 收尾区（原始快照）更安静：不与任务主区抢注意力。 */
+.bw-workspace-main #bw-project-snapshot { padding-block: 20px 0; border-bottom: 0; }
+.bw-workspace-main #bw-project-snapshot > h2 { color: var(--cat-body); font-size: 13px; font-weight: 500; }
+.bw-workspace-main #bw-project-snapshot .bw-snapshot-disclosure > summary { color: var(--cat-body); font-size: 13px; }
+@media (max-width: 760px) {
+  .bw-baseline-panel { padding: 18px 16px 4px; }
+  .bw-workspace-main .bw-section-nav { gap: 4px 18px; }
+}

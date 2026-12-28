@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { ChevronLeft, ChevronRight, LogOut, RefreshCw, Search, ShieldCheck, UserRound, Users, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import { useSession } from '../session';
 import { ConfirmDialog, DateText, Feedback, IconAction, LoadError, Loading } from '../ui';
+import { PlatformHeading } from '../platform-nav';
 import { PlatformAccountsStore } from './domain';
 import './platform-accounts.css';
 
 export function PlatformAccountsPage() {
   const session = useSession();
-  if (session.loading) return <main className="pa"><Loading label="正在确认登录状态" /></main>;
-  if (session.error) return <main className="pa"><LoadError message={session.error} retry={session.refresh} /></main>;
-  if (!session.user) return <main className="pa"><Feedback error="请先登录，账户资料已清空。" /><a href="/login">登录</a></main>;
+  if (session.loading) return <div className="pa platform-page"><Loading label="正在确认登录状态" /></div>;
+  if (session.error) return <div className="pa platform-page"><LoadError message={session.error} retry={session.refresh} /></div>;
+  if (!session.user) return <div className="pa platform-page"><Feedback error="请先登录，账户资料已清空。" /><a href="/login">登录</a></div>;
   return <AccountsScope key={session.user.id} identity={session.user.id} />;
 }
 
@@ -45,10 +46,9 @@ function AccountsScope({ identity }: { identity: string }) {
   function select(id: string) { if (store.locked()) return; if (store.dirty()) { if (!window.confirm('切换账户将丢弃未提交的办理原因，是否继续？')) return; store.discard(); } void store.select(id); }
   function closeDetail() { if (store.locked()) return; if (store.dirty()) { if (!window.confirm('关闭将丢弃未提交的办理原因，是否继续？')) return; store.discard(); } store.closeDetail(); }
   async function logout() { if (store.locked()) return; if (store.dirty()) { if (!window.confirm('退出将丢弃未提交的办理原因，是否继续？')) return; store.discard(); } if (await store.logout()) { setUser(null); window.location.assign('/login'); } }
-  return <div className="pa">
-    <header className="pa-header"><div className="pa-brand"><ShieldCheck size={23} aria-hidden="true" /><strong>平台管理</strong></div><nav aria-label="平台导航"><span aria-current="page"><Users size={17} aria-hidden="true" />用户管理</span><a href="/platform/content">公开内容</a><a href="/platform/complaints">投诉受理</a><a href="/platform/operations">运行与用量</a><a href="/account"><UserRound size={17} aria-hidden="true" />账户</a><button type="button" onClick={() => void logout()} disabled={locked}><LogOut size={17} aria-hidden="true" />退出登录</button></nav></header>
-    <main className="pa-main">
-      <div className="pa-title"><h1>用户管理</h1><span className="pa-identity">{user?.name}<span>{user?.email}</span></span></div>
+  return <div className="pa platform-page">
+    <div className="pa-main">
+      <PlatformHeading current="users" title="用户管理" locked={locked} onLogout={() => void logout()} meta={<span className="pa-identity">{user?.name}<span>{user?.email}</span></span>} />
       {state.phase === 'checking' ? <Loading label="正在核对平台权限" /> : null}
       {state.phase === 'denied' || state.phase === 'error' ? <LoadError message={state.error} retry={() => void store.start(identity)} /> : null}
       {state.phase === 'ready' ? <>
@@ -84,7 +84,7 @@ function AccountsScope({ identity }: { identity: string }) {
           {state.history ? <><ol className="pa-history">{state.history.items.map((item, index) => <li key={`${item.id}-${index}`}><div className="pa-history-top"><strong>{item.previous_suspended ? '暂停' : '有效'} → {item.suspended ? '暂停' : '有效'}</strong><DateText value={item.created_at} /></div><p>{item.reason}</p><dl><div><dt>办理人</dt><dd>{item.actor_id}</dd></div><div><dt>办理编号</dt><dd>{item.id}</dd></div><div><dt>请求编号</dt><dd>{item.request_id}</dd></div></dl></li>)}</ol>{state.history.total === 0 ? <p className="pa-empty">暂无办理历史。</p> : null}<Pager history total={state.history.total} offset={state.historyOffset} onPage={offset => void store.history(offset)} /></> : null}
         </section> : null}
       </> : null}
-    </main>
+    </div>
     <ConfirmDialog open={dialog && !!command && state.phase === 'ready'} onOpenChange={open => { if (!open) { store.cancel(); setDialog(false); } }} title={command?.input.suspended ? '确认暂停' : '确认恢复'} description={command ? `账户：${command.name}（${command.email}）。${command.input.suspended ? '暂停将撤销该账户现有会话，并阻止后续登录；不会撤销已鉴权的在途操作。' : '恢复后须重新登录，旧会话不会恢复。'} 不修改邮箱、密码、成员或项目。办理原因：${command.input.reason}` : ''} confirmLabel={command?.phase === 'unknown' ? '原请求重试' : command?.input.suspended ? '确认暂停' : '确认恢复'} busy={state.busy} error={state.commandError} onConfirm={() => void store.submit()} />
   </div>;
 }

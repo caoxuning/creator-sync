@@ -5,7 +5,8 @@ from uuid import UUID
 
 from celery.backends.redis import RedisBackend
 
-SAFE_ERRORS = {'cleanup_pending', 'cleanup_unavailable', 'invalid_cleanup_limit'}
+SAFE_ERRORS = {'cleanup_pending', 'cleanup_unavailable', 'invalid_cleanup_limit',
+               'evidence_index_not_found', 'evidence_index_unavailable', 'invalid_evidence_index_job'}
 
 
 class SafeWorkerFormatter(logging.Formatter):
@@ -13,6 +14,8 @@ class SafeWorkerFormatter(logging.Formatter):
         event = 'worker_event'
         if record.msg == 'cleanup_enqueue_deferred':
             event = 'cleanup_enqueue_deferred'
+        elif record.msg == 'evidence_index_enqueue_deferred':
+            event = 'evidence_index_enqueue_deferred'
         elif record.name == 'celery.app.trace':
             event = 'task_failure' if record.levelno >= logging.ERROR else 'task_event'
             from celery.app.trace import LOG_RETRY, LOG_SUCCESS

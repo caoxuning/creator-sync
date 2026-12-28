@@ -1861,19 +1861,20 @@
     {
       "id": "D05-08",
       "domain": "D05",
-      "name": "按任务检索授权资料（Q1）",
+      "name": "按任务检索授权资料（Q1/Q3/Q4混合检索）",
       "actors": [
         "创作者所有者",
         "创作者管理员",
         "创作者成员",
         "创作者只读成员"
       ],
-      "operation": "查询任务允许资料的文本/文件名词项，显示来源与冲突",
+      "operation": "查询任务允许资料的词项或图文混合检索结果，执行预算覆盖选择与近重复合并展示，显示来源版本与降级原因",
       "records": [
         "brand_projects",
         "brand_source_versions",
         "brand_source_media",
-        "creator_production_uploads"
+        "creator_production_uploads",
+        "evidence_embedding"
       ],
       "pages": [
         "/app/[workspaceId]/projects/[projectId]/pages/[taskId]"
@@ -1884,15 +1885,19 @@
           "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/evidence"
         }
       ],
-      "result": "只读词项检索基线，无图像编码、持久向量索引或生成",
+      "result": "只读词项基线或图文语义混合检索；无生成；模型服务、索引或来源变化时显式降级或拒绝",
       "exceptions": [
-        "来源或授权变化返回evidence_source_conflict；品牌/平台身份不能绕过权限"
+        "来源或授权变化返回evidence_source_conflict；越权/陈旧/失配向量不得返回；品牌/平台身份不能绕过权限"
       ],
       "status": "implemented",
       "gaps": [],
       "sources": [
         "apps/api/app/services/task_evidence.py",
-        "apps/api/tests/test_task_evidence.py"
+        "apps/api/app/services/evidence_selection.py",
+        "apps/api/app/services/evidence_index.py",
+        "apps/api/tests/test_task_evidence.py",
+        "apps/api/tests/test_task_evidence_hybrid.py",
+        "apps/api/tests/test_evidence_selection.py"
       ]
     },
     {
@@ -3043,19 +3048,27 @@
         "运行维护人员"
       ],
       "operation": "按授权和有效版本解析图文，经真实图像编码构建检索索引",
-      "records": [],
+      "records": [
+        "evidence_embedding"
+      ],
       "pages": [],
       "apis": [],
-      "result": "拟保留来源/模型/索引版本并拒绝陈旧结果",
+      "result": "经回环冻结模型服务生成图文向量，按授权资料版本/摘要/模型指纹写入持久索引；读时拒绝陈旧或失配索引",
       "exceptions": [
-        "尚未实现；不得伪造执行成功"
+        "模型、存储或授权不可用返回安全错误码或显式降级，失败不写半成品索引"
       ],
-      "status": "planned",
-      "gaps": [
-        "planned：Q未实现；pgvector、Celery/Redis及视觉编码不可计为当前运行组件"
+      "status": "implemented",
+      "gaps": [],
+      "entrypoints": [
+        "apps/api/app/worker.py"
       ],
       "sources": [
-        "docs/开发顺序与联调放行.md"
+        "apps/api/app/worker.py",
+        "apps/api/app/services/evidence_index.py",
+        "apps/api/app/models.py",
+        "apps/api/migrations/versions/0036_evidence_embeddings.py",
+        "scripts/embedding-pilot/embedding_server.py",
+        "apps/api/tests/test_task_evidence_hybrid.py"
       ]
     },
     {
@@ -3076,7 +3089,7 @@
       ],
       "status": "planned",
       "gaps": [
-        "planned：Q生成/条件覆盖选择/近重复控制及六配置评估未完成；当前Q1仅词项检索，无模型调用"
+        "planned：Q5生成适配与六配置评估未完成；当前已有Q1词项+Q3/Q4混合检索/选择与Q2先导，仍无模型生成调用"
       ],
       "sources": [
         "docs/开发顺序与联调放行.md"

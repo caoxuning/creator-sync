@@ -93,7 +93,7 @@ test('AF real browser registration, workspace creation, refresh persistence, log
   expect((await fresh.request.get(f.apiBase+'/api/v1/auth/me')).status()).toBe(401);
   await page.getByLabel('邮箱',{exact:true}).fill(email);await page.getByLabel(/^密码/).fill(f.password);await page.getByRole('button',{name:'登录',exact:true}).click();await expect(page).toHaveURL(new RegExp(`/app/${wid}/overview$`));
   for(const [actor,ws] of [[f.brand,f.bw],[f.creatorA,f.ca],[f.creatorB,f.cb]]){
-   const portal=await actor.context.newPage();await portal.goto(`/app/${ws.id}/overview`);await expect(portal.getByRole('link',{name:'工作区管理',exact:true})).toBeVisible();expect((await f.json(actor.context,'/auth/me')).id).toBe(actor.user.id);expect((await f.json(actor.context,'/workspaces')).items[0].id).toBe(ws.id);
+   const portal=await actor.context.newPage();await portal.goto(`/app/${ws.id}/overview`);await expect(portal.getByRole('link',{name:'管理',exact:true})).toBeVisible();expect((await f.json(actor.context,'/auth/me')).id).toBe(actor.user.id);expect((await f.json(actor.context,'/workspaces')).items[0].id).toBe(ws.id);
   }
   const adminPage=await f.admin.newPage();await adminPage.goto('/platform/users');await expect(adminPage.getByRole('heading',{name:'用户管理',exact:true})).toBeVisible();expect((await f.json(f.admin,'/auth/me')).id).toBe(f.adminId);
  }finally{await f.close();}

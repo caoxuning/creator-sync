@@ -38,22 +38,30 @@ test('eight team roles land on their actual home and receive role-specific navig
         await expect(page).toHaveURL(new RegExp(`${home.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
         await expect(page.getByRole('navigation', {name: '主要导航', exact: true})).toBeVisible();
         if (kind === 'brand') {
-          await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link')).toHaveCount(5);
-          await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: '品牌与商品', exact: true})).toBeVisible();
+          await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link')).toHaveCount(6);
+          await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: '资料', exact: true})).toBeVisible();
+          for (const moduleLabel of ['聊天', '市场', '合作', '管理'])
+            await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: moduleLabel, exact: true})).toBeVisible();
           const homeLabel = role === 'member' ? '我的工作' : role === 'viewer' ? '品牌概览' : '工作台';
           await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: homeLabel, exact: true})).toBeVisible();
           await page.goto(`/app/${workspace.id}/members`);
-          const management = page.getByRole('navigation', {name: '工作区管理页面', exact: true});
+          const management = page.getByRole('navigation', {name: '管理页面', exact: true});
           await expect(management.getByRole('link', {name: '操作记录', exact: true})).toHaveCount(['owner', 'admin'].includes(role) ? 1 : 0);
           await expect(management.getByRole('link', {name: '预算与收支', exact: true})).toHaveCount(['owner', 'admin'].includes(role) ? 1 : 0);
         } else {
-          await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link')).toHaveCount(4);
+          await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link')).toHaveCount(6);
           await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: '品牌与商品', exact: true})).toHaveCount(0);
-          await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: '我的项目', exact: true})).toBeVisible();
+          for (const moduleLabel of ['聊天', '市场', '合作', '资料', '管理'])
+            await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: moduleLabel, exact: true})).toBeVisible();
           const homeLabel = role === 'member' ? '团队协作' : '工作台';
           await expect(page.getByRole('navigation', {name: '主要导航', exact: true}).getByRole('link', {name: homeLabel, exact: true})).toBeVisible();
+          await page.goto(`/app/${workspace.id}/projects`);
+          const cooperation = page.getByRole('navigation', {name: '合作页面', exact: true});
+          await expect(cooperation.getByRole('link', {name: '我的项目', exact: true})).toHaveAttribute('aria-current', 'page');
+          await expect(cooperation.getByRole('link', {name: '合作邀请', exact: true})).toBeVisible();
+          await expect(cooperation.getByRole('link', {name: '资源排期', exact: true})).toBeVisible();
           await page.goto(`/app/${workspace.id}/members`);
-          const management = page.getByRole('navigation', {name: '工作区管理页面', exact: true});
+          const management = page.getByRole('navigation', {name: '管理页面', exact: true});
           await expect(management.getByRole('link', {name: '预算与收支', exact: true})).toHaveCount(['owner', 'admin'].includes(role) ? 1 : 0);
           await expect(management.getByRole('link', {name: '经营统计', exact: true})).toHaveCount(['owner', 'admin'].includes(role) ? 1 : 0);
           await expect(management.getByRole('link', {name: '操作记录', exact: true})).toHaveCount(['owner', 'admin'].includes(role) ? 1 : 0);

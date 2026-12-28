@@ -13,6 +13,7 @@
 .te-input input { width:100%; height:100%; padding:0; border:0; background:transparent; color:var(--foreground); font:inherit; font-size:14px; outline:none; box-shadow:none; }
 .te-search .button { min-height:42px; max-width:100%; }
 .te-status { height:20px; line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.te-notice { border-left:2px solid var(--border); padding-left:10px; font-size:13px; line-height:1.6; color:var(--secondary); }
 .te-results { list-style:none; padding:0; margin:0; }
 .te-results li { padding:16px 0; border-top:1px solid var(--border); }
 .te-item-heading { display:flex; align-items:flex-start; gap:8px; }

@@ -11,7 +11,7 @@ class MessagingConversation(Identity, Revision, Base):
     __tablename__ = 'messaging_conversations'
     __table_args__ = (
         UniqueConstraint('source_kind', 'source_id', name='uq_messaging_source'),
-        CheckConstraint("source_kind IN ('cooperation','consultation') AND status IN ('active','closed') AND brand_workspace_id != creator_workspace_id AND version > 0 AND char_length(title) BETWEEN 1 AND 120 AND last_sequence BETWEEN 0 AND 10000 AND attachment_bytes BETWEEN 0 AND 67108864", name='messaging_conversation_limits'),
+        CheckConstraint("source_kind IN ('cooperation','consultation','creator_invitation') AND status IN ('active','closed') AND brand_workspace_id != creator_workspace_id AND version > 0 AND char_length(title) BETWEEN 1 AND 120 AND last_sequence BETWEEN 0 AND 10000 AND attachment_bytes BETWEEN 0 AND 67108864", name='messaging_conversation_limits'),
     )
     source_kind: Mapped[str] = mapped_column(String(20))
     source_id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True))

@@ -15,27 +15,33 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  MessageSquare,
   Package,
   NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
   Settings2,
+  ShieldCheck,
+  Store,
   UserRound,
   UsersRound,
   X,
 } from "lucide-react";
+import { motion, MotionConfig } from "motion/react";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { api, errorMessage } from "@/lib/api";
 import { kindLabels, roleLabels } from "@/lib/domain";
-import { rememberWorkspace, preferenceStorage, workspaceSwitchDestination } from "@/lib/workspace-entry";
-import { workspaceNavigation, activeNavigationGroup, navigationItem, matchesNavigation } from "@/lib/workspace-navigation";
+import { rememberWorkspace, preferenceStorage, workspaceHome, workspaceSwitchDestination } from "@/lib/workspace-entry";
+import { workspaceNavigation, activeNavigationGroup, navigationItem, matchesNavigation, type NavigationGroup } from "@/lib/workspace-navigation";
 import type { WorkspaceList, Workspace } from "@/lib/types";
 import { useResource } from "@/lib/use-resource";
 import { useSession } from "./session";
@@ -45,6 +51,8 @@ import { InboxBell } from "./inbox/bell";
 import { ThemeToggle } from "./theme-toggle";
 import { requestWorkspaceNavigation } from '@/lib/production-navigation';
 import { Feedback, IconAction, LoadError, Loading } from "./ui";
+import { platformItems } from "./platform-nav";
+import { CommandPalette, type CommandGroup } from "./command-palette";
 import "./catalog/catalog.css";
 import "./brand/brand.css";
 
@@ -54,7 +62,17 @@ type WorkspaceContextValue = {
   reloadWorkspace: () => void;
 };
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
-const navigationIcons = {home:House, planning:CalendarDays, cooperation:FolderOpen, catalog:Package, assets:ImageIcon, settings:Settings2, members:UsersRound, workspaces:LayoutGrid, account:UserRound, profile:NotebookPen};
+const navigationIcons = {home:House, chat:MessageSquare, market:Store, planning:CalendarDays, cooperation:FolderOpen, catalog:Package, assets:ImageIcon, settings:Settings2, members:UsersRound, workspaces:LayoutGrid, account:UserRound, profile:NotebookPen, platform:ShieldCheck};
+
+/* 激活指示滑动：轻弹簧、无回弹过冲（Motion layoutId），尊重 reducedMotion="user"。 */
+const indicatorSpring = { type: "spring", bounce: 0.18, duration: 0.38 } as const;
+
+const platformTitles: Record<string, string> = {
+  "/platform/users": "用户管理",
+  "/platform/content": "公开内容",
+  "/platform/complaints": "投诉管理",
+  "/platform/operations": "运行与用量",
+};
 
 export function useWorkspace() {
   const value = useContext(WorkspaceContext);
@@ -62,47 +80,48 @@ export function useWorkspace() {
   return value;
 }
 
-export function WorkspaceShell({
-  workspaceId,
-  children,
-}: {
-  workspaceId: string;
-  children: ReactNode;
-}) {
-  const resource = useResource<Workspace>(
-    `/workspaces/${encodeURIComponent(workspaceId)}`,
-  );
+/** 唯一持久壳层：所有受保护路由共用同一个实例，路由切换时侧栏与顶栏不重挂载。
+ *  `/app/<workspaceId>` 由路径推导工作区并加载；其余路由（个人空间、平台管理、我的投诉）沿用同一侧栏骨架。 */
+export function ProtectedShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const match = pathname.match(/^\/app\/([^/]+)/);
+  const workspaceId = match ? decodeURIComponent(match[1]) : null;
+  const resource = useResource<Workspace>(workspaceId ? `/workspaces/${encodeURIComponent(workspaceId)}` : null);
+  const workspace = workspaceId ? resource.data : undefined;
+  const content = !workspaceId ? children : resource.loading ? (
+    <Loading label="正在加载工作区" />
+  ) : resource.error ? (
+    <div>
+      <LoadError message={resource.error} retry={resource.reload} />
+      <Link className="text-link" href="/workspaces">
+        返回工作区列表
+      </Link>
+    </div>
+  ) : resource.data ? (
+    <WorkspaceContext.Provider
+      value={{
+        workspace: resource.data,
+        updateWorkspace: resource.replace,
+        reloadWorkspace: resource.reload,
+      }}
+    >
+      {children}
+    </WorkspaceContext.Provider>
+  ) : null;
   return (
-    <Shell workspace={resource.data}>
-      {resource.loading ? (
-        <Loading label="正在加载工作区" />
-      ) : resource.error ? (
-        <div>
-          <LoadError message={resource.error} retry={resource.reload} />
-          <Link className="text-link" href="/workspaces">
-            返回工作区列表
-          </Link>
-        </div>
-      ) : resource.data ? (
-        <WorkspaceContext.Provider
-          value={{
-            workspace: resource.data,
-            updateWorkspace: resource.replace,
-            reloadWorkspace: resource.reload,
-          }}
-        >
-          {children}
-        </WorkspaceContext.Provider>
-      ) : null}
+    <Shell workspace={workspace} workspaceLoading={Boolean(workspaceId) && resource.loading && !workspace}>
+      {content}
     </Shell>
   );
 }
 
 export function Shell({
   workspace,
+  workspaceLoading = false,
   children,
 }: {
   workspace?: Workspace;
+  workspaceLoading?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -113,7 +132,9 @@ export function Shell({
   const [error, setError] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const reduce = useReducedMotion();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
   useEffect(() => {
     if (user && workspace) rememberWorkspace(preferenceStorage(), user.id, workspace.id);
   }, [user?.id, workspace?.id]);
@@ -132,9 +153,20 @@ export function Shell({
       localStorage.setItem("bcp:rail-collapsed", String(next));
     } catch {}
   }
-  const navigation = workspaceNavigation(workspace);
+  const platformRoute = pathname === "/platform" || pathname.startsWith("/platform/");
+  const platformCurrent = platformRoute
+    ? Object.entries(platformTitles).find(([href]) => pathname === href || pathname.startsWith(`${href}/`))?.[1] ?? "平台管理"
+    : null;
+  const platformGroup: NavigationGroup = {
+    id: "platform",
+    label: "平台管理",
+    href: "/platform/users",
+    icon: "platform",
+    items: platformItems.map(({ label, href }) => ({ label, href })),
+  };
+  const navigation = platformRoute ? { main: [platformGroup] } : workspaceNavigation(workspace);
   const currentGroup = activeNavigationGroup(navigation, pathname);
-  const currentItem = navigationItem(navigation, pathname);
+  const currentItem = platformRoute ? null : navigationItem(navigation, pathname);
 
   function logout() {
     requestWorkspaceNavigation('/login',()=>void performLogout());
@@ -153,24 +185,67 @@ export function Shell({
     }
   }
 
-  const currentLabel = currentItem?.label ?? "工作区";
+  /* 命令面板分组：平台路由只列平台管理入口；工作区路由列六个大模块下的全部页面 + 其它工作区 + 个人入口。 */
+  const paletteGroups = useMemo<CommandGroup[]>(() => {
+    const groups: CommandGroup[] = [];
+    const seen = new Set<string>();
+    const push = (label: string, entries: { id?: string; label: string; href: string; hint?: string }[]) => {
+      const items = entries
+        .filter((entry) => {
+          if (seen.has(entry.href)) return false;
+          seen.add(entry.href);
+          return true;
+        })
+        .map((entry, position) => ({
+          id: entry.id ?? `${groups.length}-${position}-${entry.href}`,
+          label: entry.label,
+          href: entry.href,
+          hint: entry.hint,
+        }));
+      if (items.length) groups.push({ label, items });
+    };
+    if (platformRoute) {
+      push('平台管理', platformItems.map((item) => ({ id: `platform-${item.key}`, label: item.label, href: item.href })));
+    } else {
+      push(workspace ? '当前工作区' : '个人', navigation.main.flatMap((group) =>
+        group.items.map((item) => ({ label: item.label, href: item.href, hint: group.label !== item.label ? group.label : undefined }))));
+    }
+    push('工作区', (spaces.data?.items ?? []).map((space) => ({
+      id: `space-${space.id}`,
+      label: space.name,
+      href: workspaceHome(space),
+      hint: kindLabels[space.kind],
+    })));
+    push('个人', [
+      { id: 'personal-workspaces', label: '全部工作区', href: '/workspaces' },
+      { id: 'personal-account', label: '账户设置', href: '/account' },
+      { id: 'personal-complaints', label: '我的投诉', href: '/complaints' },
+    ]);
+    return groups;
+  }, [platformRoute, navigation, workspace, spaces.data]);
+
+  const currentLabel = platformRoute ? platformCurrent ?? "平台管理" : pathname === "/complaints" || pathname.startsWith("/complaints/") ? "我的投诉" : currentItem?.label ?? "工作区";
   const creator = workspace?.kind === 'creator';
   const IdentityIcon = creator ? UserRound : Building2;
-  const BrandIcon = creator ? NotebookPen : Layers2;
+  const BrandIcon = platformRoute ? ShieldCheck : creator ? NotebookPen : Layers2;
+  const brandTitle = platformRoute ? '平台管理' : creator ? '创作者工作台' : '品牌内容工作台';
+  const brandHref = platformRoute ? '/platform/users' : '/workspaces';
   return (
+    <MotionConfig reducedMotion="user">
     <div
       className="app-frame catalog-frame brand-frame"
       data-collapsed={collapsed}
       data-mobile-open={mobileOpen}
+      data-surface={platformRoute ? 'platform' : workspace ? workspace.kind : 'personal'}
     >
       <a className="skip-link" href="#main-content">
         跳至主要内容
       </a>
       <aside className="sidebar">
-        <Link className="brand" href="/workspaces" aria-label={creator ? '创作者工作台' : '品牌内容工作台'}>
+        <Link className="brand" href={brandHref} aria-label={brandTitle}>
           <BrandIcon size={24} aria-hidden="true" />
           <span className="rail-label">
-            {creator ? '创作者工作台' : '品牌内容工作台'}<small>内容与协作</small>
+            {brandTitle}<small>{platformRoute ? '治理与运行' : '内容与协作'}</small>
           </span>
         </Link>
         <button
@@ -191,12 +266,20 @@ export function Shell({
           className="icon-button mobile-nav-toggle"
           aria-label={mobileOpen ? "关闭导航" : "打开导航"}
           aria-expanded={mobileOpen}
-          aria-controls={navigation.management ? "brand-primary-nav brand-management-nav" : "brand-primary-nav"}
+          aria-controls="brand-primary-nav"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
           {mobileOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
-        {workspace ? (
+        {platformRoute ? (
+          <div className="workspace-identity platform">
+            <span className="workspace-mark platform" aria-hidden="true"><ShieldCheck size={18} /></span>
+            <div className="rail-label">
+              <strong>平台管理</strong>
+              <span>账户与公开内容治理</span>
+            </div>
+          </div>
+        ) : workspace ? (
           <div className="workspace-identity">
             <span className={`workspace-mark${creator ? ' creator' : ''}`} aria-hidden="true">
               {workspace.name.slice(0, 1)}
@@ -208,10 +291,30 @@ export function Shell({
               </span>
             </div>
           </div>
+        ) : workspaceLoading ? (
+          <div className="workspace-identity loading-identity" aria-hidden="true">
+            <span className="workspace-mark" />
+            <div className="rail-label">
+              <strong>正在读取工作区</strong>
+              <span>稍候片刻</span>
+            </div>
+          </div>
         ) : (
-          <div className="sidebar-label rail-label">个人空间</div>
+          <div className="workspace-identity personal">
+            <span className="workspace-mark" aria-hidden="true"><UserRound size={18} /></span>
+            <div className="rail-label">
+              <strong>个人空间</strong>
+              <span>账户与工作区</span>
+            </div>
+          </div>
         )}
-        {workspace ? <span className="rail-caption rail-label" aria-hidden="true">协作</span> : null}
+        {platformRoute ? (
+          <span className="rail-caption rail-label" aria-hidden="true">平台</span>
+        ) : workspace ? (
+          <span className="rail-caption rail-label" aria-hidden="true">协作</span>
+        ) : (
+          <span className="rail-caption rail-label" aria-hidden="true">个人</span>
+        )}
         <nav
           id="brand-primary-nav"
           className="primary-nav"
@@ -219,7 +322,7 @@ export function Shell({
         >
           {navigation.main.map(({ id, href, label, icon, items }) => {
             const Icon = navigationIcons[icon];
-            const active = currentGroup?.id === id;
+            const active = platformRoute ? id === "platform" : currentGroup?.id === id;
             return (
             <Link
               key={href}
@@ -237,27 +340,18 @@ export function Shell({
                   : undefined
               }
             >
+              {active ? (
+                <motion.span layoutId="rail-active" className="rail-active-pill" transition={indicatorSpring} aria-hidden="true" />
+              ) : null}
               <Icon size={18} aria-hidden="true" />
               <span className="rail-label">{label}</span>
             </Link>
           );})}
         </nav>
-        {navigation.management ? (
-          <>
-            <span className="rail-caption rail-label" aria-hidden="true">管理</span>
-            <nav id="brand-management-nav" aria-label="工作区管理入口">
-              <Link href={navigation.management.href} className={`nav-link${currentGroup?.id === 'management' ? ' active' : ''}`}
-                aria-label="工作区管理" title={collapsed ? '工作区管理' : undefined}
-                aria-current={currentGroup?.id === 'management' ? 'location' : undefined}>
-                <Settings2 size={18} aria-hidden="true"/><span className="rail-label">工作区管理</span>
-              </Link>
-            </nav>
-          </>
-        ) : null}
         <div className="sidebar-bottom">
           <DevRolesLink collapsed={collapsed}/>
           <DevRolesLink collapsed={collapsed} kind="creator"/>
-          {workspace ? (
+          {workspace || platformRoute ? (
             <Link
               className="nav-link"
               href="/workspaces"
@@ -273,11 +367,32 @@ export function Shell({
       <div className="main-column">
         <header className="topbar">
           <div className="brand-breadcrumb" aria-label="当前位置">
-            <span>{workspace?.name ?? '个人空间'}</span>
-            <ChevronRight size={14} aria-hidden="true" />
-            {currentGroup && currentGroup.items.length > 1 && <><span>{currentGroup.label}</span><ChevronRight size={14} aria-hidden="true" /></>}
-            <span>{currentLabel}</span>
+            {platformRoute ? (
+              <>
+                <span>平台管理</span>
+                <ChevronRight size={14} aria-hidden="true" />
+                <span>{platformCurrent}</span>
+              </>
+            ) : (
+              <>
+                <span>{workspace?.name ?? '个人空间'}</span>
+                <ChevronRight size={14} aria-hidden="true" />
+                {currentGroup && currentGroup.items.length > 1 && currentGroup.label !== currentLabel && <><span>{currentGroup.label}</span><ChevronRight size={14} aria-hidden="true" /></>}
+                <span>{currentLabel}</span>
+              </>
+            )}
           </div>
+          <button
+            type="button"
+            className="command-trigger"
+            onClick={openPalette}
+            aria-label="快速跳转"
+            title="快速跳转（⌘K）"
+          >
+            <Search size={16} aria-hidden="true" />
+            <span className="command-trigger-label">快速跳转</span>
+            <kbd aria-hidden="true">⌘K</kbd>
+          </button>
           <div className="workspace-switch">
             <label className="sr-only" htmlFor="workspace-switch">
               切换工作区
@@ -335,13 +450,15 @@ export function Shell({
               </span>
               <span className="account-name">{user?.name}</span>
             </Link>
-            <IconAction
-              label={leaving ? "正在退出" : "退出登录"}
-              disabled={leaving}
-              onClick={logout}
-            >
-              <LogOut size={18} aria-hidden="true" />
-            </IconAction>
+            {platformRoute ? null : (
+              <IconAction
+                label={leaving ? "正在退出" : "退出登录"}
+                disabled={leaving}
+                onClick={logout}
+              >
+                <LogOut size={18} aria-hidden="true" />
+              </IconAction>
+            )}
           </div>
         </header>
         <DevRoleTabs workspaceId={workspace?.id} kind={workspace?.kind}/>
@@ -351,27 +468,29 @@ export function Shell({
           </div>
         ) : null}
         <main id="main-content" className="main-content">
-          {currentGroup && currentGroup.items.length > 1 && (
+          {!platformRoute && currentGroup && currentGroup.items.length > 1 && (
             <nav className="section-navigation" aria-label={`${currentGroup.label}页面`}>
-              {currentGroup.items.map(item => (
-                <Link key={item.href} href={item.href} className={matchesNavigation(pathname,item.href) ? 'section-link active' : 'section-link'}
-                  aria-current={matchesNavigation(pathname,item.href) ? pathname === item.href ? 'page' : 'location' : undefined}>
+              {currentGroup.items.map(item => {
+                const active = matchesNavigation(pathname, item.href);
+                return (
+                <Link key={item.href} href={item.href} className={active ? 'section-link active' : 'section-link'}
+                  aria-current={active ? pathname === item.href ? 'page' : 'location' : undefined}>
+                  {active ? (
+                    <motion.span layoutId="section-active" className="section-active-bar" transition={indicatorSpring} aria-hidden="true" />
+                  ) : null}
                   {item.label}
                 </Link>
-              ))}
+                );
+              })}
             </nav>
           )}
-          <motion.div
-            key={pathname}
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.18 }}
-            className="brand-page-content"
-          >
+          <div key={pathname} className="brand-page-content">
             {children}
-          </motion.div>
+          </div>
         </main>
       </div>
+      <CommandPalette open={paletteOpen} onOpen={openPalette} onClose={closePalette} groups={paletteGroups} activePath={pathname} />
     </div>
+    </MotionConfig>
   );
 }

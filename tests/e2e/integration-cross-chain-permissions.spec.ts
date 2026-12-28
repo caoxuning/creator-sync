@@ -339,7 +339,7 @@ test('P0-X01 U03: demoted creator admin stale creative submit gets a real 403, p
 
     await expectViewerHome(creativePage, f, creatorAdmin, cw.id, '工作台');
     await creativePage.goto(`/app/${cw.id}/members`);
-    const management = creativePage.getByRole('navigation', { name: '工作区管理页面', exact: true });
+    const management = creativePage.getByRole('navigation', { name: '管理页面', exact: true });
     await expect(management.getByRole('link', { name: '预算与收支', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '经营统计', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '操作记录', exact: true })).toHaveCount(0);
@@ -700,7 +700,7 @@ test('P0-X01 U06: demoted brand admin stale library archive gets a real 403, lib
 
     await expectViewerHome(libraryPage, f, brandAdmin, bw.id, '品牌概览');
     await libraryPage.goto(`/app/${bw.id}/members`);
-    const management = libraryPage.getByRole('navigation', { name: '工作区管理页面', exact: true });
+    const management = libraryPage.getByRole('navigation', { name: '管理页面', exact: true });
     await expect(management.getByRole('link', { name: '操作记录', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '预算与收支', exact: true })).toHaveCount(0);
     await libraryPage.close();
@@ -789,7 +789,7 @@ test('P0-X01 U01 demotion: demoted brand admin stale demand unpublish gets a rea
 
     await expectViewerHome(marketPage, f, brandAdmin, bw.id, '品牌概览');
     await marketPage.goto(`/app/${bw.id}/members`);
-    const management = marketPage.getByRole('navigation', { name: '工作区管理页面', exact: true });
+    const management = marketPage.getByRole('navigation', { name: '管理页面', exact: true });
     await expect(management.getByRole('link', { name: '操作记录', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '预算与收支', exact: true })).toHaveCount(0);
     await marketPage.close();
@@ -1004,7 +1004,7 @@ test('P0-X01 U04 demotion: demoted brand member stale feedback write gets a real
 
     await expectViewerHome(feedbackPage, f, brandMember, bw.id, '品牌概览');
     await feedbackPage.goto(`/app/${bw.id}/members`);
-    const management = feedbackPage.getByRole('navigation', { name: '工作区管理页面', exact: true });
+    const management = feedbackPage.getByRole('navigation', { name: '管理页面', exact: true });
     await expect(management.getByRole('link', { name: '操作记录', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '预算与收支', exact: true })).toHaveCount(0);
     await feedbackPage.close();
@@ -1103,7 +1103,7 @@ test('P0-X01 U05 demotion: demoted brand admin stale change confirmation and fin
 
     await expectViewerHome(changePage, f, brandAdmin, bw.id, '品牌概览');
     await changePage.goto(`/app/${bw.id}/members`);
-    const management = changePage.getByRole('navigation', { name: '工作区管理页面', exact: true });
+    const management = changePage.getByRole('navigation', { name: '管理页面', exact: true });
     await expect(management.getByRole('link', { name: '操作记录', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '预算与收支', exact: true })).toHaveCount(0);
     await changePage.close();

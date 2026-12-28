@@ -65,11 +65,14 @@ export function ProjectSources({project,path,writable,onChanged}:{project:Projec
   const [selection,setSelection]=useState(()=>sourceSelection(project));
   const [valid,setValid]=useState(false);
   const mutation=useMutation(()=>{history.reload();onChanged();});
-  return <section className="bw-page-section" aria-label="当前有效资料" id="bw-project-sources">
-    <header className="cat-section-heading"><h2>当前有效资料 · 版本 {project.source_version}</h2>{writable&&<button className="cat-button" onClick={()=>{setSelection(sourceSelection(project));setEditing(true);}}><Pencil size={16}/>纠正项目资料</button>}</header>
+  return <section className="bw-page-section bw-source-current" aria-label="当前有效资料" id="bw-project-sources">
+    <header className="bw-source-heading">
+      <div><h2>当前有效资料</h2><span className="bw-source-version">版本 {project.source_version}</span></div>
+      {writable&&<button className="cat-button quiet" onClick={()=>{setSelection(sourceSelection(project));setEditing(true);}}><Pencil size={15}/>纠正项目资料</button>}
+    </header>
     <Feedback error={mutation.error}/>
-    <BriefSourceSummary snapshot={project.current_source_snapshot} title="当前资料内容"/>
-    <details><summary>资料版本历史</summary><ResourceState resource={history} empty="暂无独立历史记录，初始资料见立项快照"><ol className="bw-timeline">{history.data?.items.map(item=><li key={item.id}><h3>资料版本 {item.version}</h3><Details rows={[["更新原因",item.reason],["更新时间",new Date(item.created_at).toLocaleString('zh-CN')]]}/><BriefSourceSummary snapshot={item.snapshot} title={`版本 ${item.version} 资料`}/></li>)}</ol></ResourceState></details>
+    <BriefSourceSummary snapshot={project.current_source_snapshot} title="当前资料内容" heading={false}/>
+    <details className="bw-source-history"><summary>资料版本历史</summary><ResourceState resource={history} empty="暂无独立历史记录，初始资料见立项快照"><ol className="bw-timeline">{history.data?.items.map(item=><li key={item.id}><h3>资料版本 {item.version}</h3><Details rows={[["更新原因",item.reason],["更新时间",new Date(item.created_at).toLocaleString('zh-CN')]]}/><BriefSourceSummary snapshot={item.snapshot} title={`版本 ${item.version} 资料`}/></li>)}</ol></ResourceState></details>
     {editing&&<Editor title="纠正项目资料" fields={[{key:'reason',label:'资料更新原因',type:'textarea',required:true}]} initial={{reason:''}} saveLabel="确认更新资料" saveDisabled={!valid||brands.loading||!!brands.error} onClose={()=>setEditing(false)} onSave={values=>{
       if(!valid||!values.reason.trim()) return Promise.reject(new Error('请核对关联资料并填写更新原因。'));
       return mutation.run(`${path}/sources`,{version:project.version,reason:values.reason.trim(),product_id:selection.product_id,sku_id:selection.sku_id,reference_media_ids:selection.reference_media_ids});

@@ -1,2 +1,3 @@
 import { Protected } from '@/components/session';
-export default function ProtectedLayout({children}: {children: React.ReactNode}) { return <Protected>{children}</Protected>; }
+import { ProtectedShell } from '@/components/shell';
+export default function ProtectedLayout({children}: {children: React.ReactNode}) { return <Protected><ProtectedShell>{children}</ProtectedShell></Protected>; }

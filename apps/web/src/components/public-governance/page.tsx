@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { ChevronLeft, ChevronRight, FileCheck2, LogOut, RefreshCw, Search, ShieldCheck, UserRound, Users, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Search, X } from 'lucide-react';
 import { useSession } from '../session';
 import { ConfirmDialog, DateText, Feedback, IconAction, LoadError, Loading } from '../ui';
+import { PlatformHeading } from '../platform-nav';
 import { PublicGovernanceStore } from './domain';
 import type { GovernanceContentOut } from './types';
 import './public-governance.css';
@@ -11,9 +12,9 @@ import './public-governance.css';
 const kinds = {work:'作品',service:'服务',demand:'需求'};
 export function PublicGovernancePage() {
   const session = useSession();
-  if(session.loading)return <main className="pg"><Loading label="正在确认登录状态" /></main>;
-  if(session.error)return <main className="pg"><LoadError message={session.error} retry={session.refresh} /></main>;
-  if(!session.user)return <main className="pg"><Feedback error="请先登录，管理资料已清空。" /><a href="/login">登录</a></main>;
+  if(session.loading)return <div className="pg platform-page"><Loading label="正在确认登录状态" /></div>;
+  if(session.error)return <div className="pg platform-page"><LoadError message={session.error} retry={session.refresh} /></div>;
+  if(!session.user)return <div className="pg platform-page"><Feedback error="请先登录，管理资料已清空。" /><a href="/login">登录</a></div>;
   return <GovernanceScope key={session.user.id} identity={session.user.id} />;
 }
 function GovernanceScope({identity}:{identity:string}) {
@@ -39,8 +40,8 @@ function GovernanceScope({identity}:{identity:string}) {
     if(store.dirty()){if(!window.confirm('退出将丢弃未提交的办理原因，是否继续？'))return;store.discard();}
     if(await store.logout()){setUser(null);window.location.assign('/login');}
   }
-  return <main className="pg" aria-label="公开内容治理">
-    <header className="pg-heading"><div><span className="pg-eyebrow"><ShieldCheck size={17} aria-hidden="true" />平台管理</span><h1>公开内容</h1></div><nav className="pg-platform-nav" aria-label="平台导航"><a href="/platform/users"><Users size={17} aria-hidden="true" />用户管理</a><span aria-current="page"><FileCheck2 size={17} aria-hidden="true" />公开内容</span><a href="/platform/complaints">投诉受理</a><a href="/platform/operations">运行与用量</a><a href="/account"><UserRound size={17} aria-hidden="true" />账户</a><button type="button" disabled={locked||s.phase==='checking'} onClick={()=>void logout()}><LogOut size={17} aria-hidden="true" />退出登录</button></nav>{s.list&&<span className="pg-total">{s.list.total} 条内容</span>}</header>
+  return <div className="pg platform-page" aria-label="公开内容治理">
+    <PlatformHeading current="content" title="公开内容" locked={locked||s.phase==='checking'} onLogout={()=>void logout()} meta={s.list ? <span className="pg-total">{s.list.total} 条内容</span> : null} />
     {s.phase==='checking'&&<Loading label="正在核对平台权限" />}
     {(s.phase==='denied'||s.phase==='error')&&<LoadError message={s.error} retry={()=>void store.start(identity)} />}
     {s.phase==='ready'&&<>
@@ -81,7 +82,7 @@ function GovernanceScope({identity}:{identity:string}) {
       </section>}
       <ConfirmDialog open={dialog&&!!command} onOpenChange={open=>{setDialog(open);if(!open)store.cancel();}} title={command?.input.blocked?'限制公开内容':'恢复公开内容'} description={command?`对象：${command.title}（${command.target}）。${command.input.blocked?'限制后，该内容的公开入口与新咨询、申请将被阻止；不修改发布者草稿或既有合作。':'恢复仅移除治理限制，不自动重新发布，也不保证已下架或失效内容重新可见。'} 原因：${command.input.reason}`:''} confirmLabel={command?.phase==='unknown'?'原请求重试':command?.input.blocked?'确认限制':'确认恢复'} busy={s.busy} error={s.commandError} onConfirm={()=>void store.submit()} />
     </>}
-  </main>;
+  </div>;
 }
 function Pager({offset,total,disabled,change,history=false}:{offset:number;total:number;disabled:boolean;change:(offset:number)=>void;history?:boolean}){
  return <nav className="pg-pager" aria-label={history?'历史分页':'内容分页'}><span>共 {total} 条 · 第 {Math.floor(offset/24)+1} 页</span><IconAction label={history?'历史上一页':'上一页'} disabled={disabled||offset===0} onClick={()=>change(Math.max(0,offset-24))}><ChevronLeft size={18}/></IconAction><IconAction label={history?'历史下一页':'下一页'} disabled={disabled||offset+24>=total} onClick={()=>change(offset+24)}><ChevronRight size={18}/></IconAction></nav>;

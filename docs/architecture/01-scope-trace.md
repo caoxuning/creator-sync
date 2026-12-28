@@ -17,7 +17,7 @@
 
 11月16日维护：S00-13依据独立Linux冷运行证据转为implemented；功能计数为64 implemented、5 partial、9 planned。Worker/CLI以绑定实际源码的entrypoints追踪，不编造HTTP接口或业务页面；其余功能范围与角色计数不变。
 
-同日C维护：S00-04成员拒绝邀请已完成，维护时65 implemented、5 partial、8 planned。随后D/E/F补齐有效资料、关联导航、正式终止回算、公开档案与服务分类，11月16日为72 implemented、2 partial、4 planned；11月17日G独立报价有效期及结构化明细补齐后为73 implemented、1 partial、4 planned；12月17日K补齐视频播放/时间点反馈与履约争议留痕后当前75 implemented、1 partial、2 planned，总范围仍78项。代码实现状态与整包验收分别记录；九角色计数不变，C四方演示仅存在隔离test schema。
+同日C维护：S00-04成员拒绝邀请已完成，维护时65 implemented、5 partial、8 planned。随后D/E/F补齐有效资料、关联导航、正式终止回算、公开档案与服务分类，11月16日为72 implemented、2 partial、4 planned；11月17日G独立报价有效期及结构化明细补齐后为73 implemented、1 partial、4 planned；12月17日K补齐视频播放/时间点反馈与履约争议留痕后75 implemented、1 partial、2 planned，总范围仍78项；12月28日Q3/Q4混合检索与向量索引落地后S00-14转为implemented，当前76 implemented、1 partial、1 planned，S00-15证据约束生成仍保留planned。代码实现状态与整包验收分别记录；九角色计数不变，C四方演示仅存在隔离test schema。
 
 actors 表示操作涉及的业务身份或拟定参与者，不代表其枚举每个身份均可执行该行全部子动作。发布、正式提交、审批、代表本方确认等由实际后端逐动作限制；只读成员只能执行本行读取部分。九角色完成计数保持品牌0/4、创作者0/4、平台0/1，全部进行中。摄影师等能力标签不是权限角色。
 
@@ -49,7 +49,7 @@ actors 表示操作涉及的业务身份或拟定参与者，不代表其枚举�
 | D02 内容计划 | 活动周期、商品渠道规格清单、日历、转需求、分批制作和执行汇总 | E | 6 |
 | D03 服务与供需 | 作品、套餐选项、检索、咨询转需求、公开需求申请邀请；公开品牌/完整创作者/服务分类缺项保留 | F/G | 10 |
 | D04 合作与项目 | 总体项目、需求、邀请报价确认、独立单、交付任务里程碑、正式提交批注/验收、变更归档、取消、争议与视频时间点反馈 | G/H/K | 16 |
-| D05 策划与制作 | 方案脚本分镜、参考素材、客户确认、图片草稿、详情页区块/历史/导出；Q1资料检索 | I/J/Q1 | 8 |
+| D05 策划与制作 | 方案脚本分镜、参考素材、客户确认、图片草稿、详情页区块/历史/导出；Q1/Q3/Q4资料检索与向量索引 | I/J/Q1/Q3/Q4 | 8 |
 | D06 资源与排期 | 成员能力、可用时间、人员设备场地、预约日历、冲突、改期影响/取消 | L | 5 |
 | D07 成果资产 | 验收入库、商品渠道项目关联、范围分类、预览、复用批准/取消、下载 | N | 5 |
 | D08 预算与费用 | 预算科目、支出/应收应付、部分收付、凭据、变更关联、作废汇总/导出 | M | 6 |
@@ -131,7 +131,7 @@ actors 表示操作涉及的业务身份或拟定参与者，不代表其枚举�
 | `D05-05` 编辑详情页区块与恢复草稿 | 创作者所有者、创作者管理员、创作者成员<br>编辑标题文本图片参数区块，排序并保存恢复草稿 | `detail_page_documents` | 刷新后可继续编辑，手工流程独立运行<br>`/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | `GET /api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page`<br>`POST /api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/draft` | 旧草稿版本、跨项目图片和脚本注入拒绝 | `implemented`；限定操作有代码，整包/全角色未据此验收 | `apps/api/app/services/detail_pages.py` |
 | `D05-06` 冻结详情页版本与历史比较 | 创作者所有者、创作者管理员、创作者成员<br>从草稿固化版本并读取版本历史进行比较 | `detail_page_documents`<br>`detail_page_versions` | 历史版本与当前草稿分离<br>`/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | `POST /api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/versions`<br>`GET /api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page` | 源版本改变或并发草稿冲突拒绝 | `implemented`；限定操作有代码，整包/全角色未据此验收 | `apps/api/app/services/detail_pages.py` |
 | `D05-07` 预览导出详情页与资源包 | 创作者所有者、创作者管理员、创作者成员、创作者只读成员<br>从版本预览导出HTML或资源包，检查图片完整性 | `detail_page_versions`<br>`page_artifacts` | 真实导出可打开，不等同于正式提交<br>`/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | `GET /api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/versions/{version_id}/export/{kind}` | 非法导出类型、资源失效、无权取回拒绝 | `implemented`；限定操作有代码，整包/全角色未据此验收 | `apps/api/app/services/detail_page_exporter.py`<br>`apps/api/app/services/page_artifacts.py` |
-| `D05-08` 按任务检索授权资料（Q1） | 创作者所有者、创作者管理员、创作者成员、创作者只读成员<br>查询任务允许资料的文本/文件名词项，显示来源与冲突 | `brand_projects`<br>`brand_source_versions`<br>`brand_source_media`<br>`creator_production_uploads` | 只读词项检索基线，无图像编码、持久向量索引或生成<br>`/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | `GET /api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/evidence` | 来源或授权变化返回evidence_source_conflict；品牌/平台身份不能绕过权限 | `implemented`；限定操作有代码，整包/全角色未据此验收 | `apps/api/app/services/task_evidence.py`<br>`apps/api/tests/test_task_evidence.py` |
+| `D05-08` 按任务检索授权资料（Q1/Q3/Q4混合检索） | 创作者所有者、创作者管理员、创作者成员、创作者只读成员<br>查询任务允许资料的词项或图文混合检索结果，执行预算覆盖选择与近重复合并展示，显示来源版本与降级原因 | `brand_projects`<br>`brand_source_versions`<br>`brand_source_media`<br>`creator_production_uploads`<br>`evidence_embedding` | 只读词项基线或图文语义混合检索；无生成；模型服务、索引或来源变化时显式降级或拒绝<br>`/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | `GET /api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/evidence` | 来源或授权变化返回evidence_source_conflict；越权/陈旧/失配向量不得返回；品牌/平台身份不能绕过权限 | `implemented`；限定操作有代码，整包/全角色未据此验收 | `apps/api/app/services/task_evidence.py`<br>`apps/api/app/services/evidence_selection.py`<br>`apps/api/app/services/evidence_index.py`<br>`apps/api/tests/test_task_evidence.py`<br>`apps/api/tests/test_task_evidence_hybrid.py`<br>`apps/api/tests/test_evidence_selection.py` |
 
 ### D06 资源与排期
 
@@ -181,5 +181,5 @@ actors 表示操作涉及的业务身份或拟定参与者，不代表其枚举�
 | `S00-11` 举报公开内容与投诉办理 | 登录用户、平台管理员<br>用户举报当前有权公开内容并查询本人记录；平台受理办理 | `content_complaints`<br>`content_complaint_actions` | 投诉及人工处理可追溯，不代办履约争议<br>`/complaints`<br>`/platform/complaints` | `POST /api/v1/complaints`<br>`GET /api/v1/complaints`<br>`POST /api/v1/platform/complaints/{id}/actions` | 跨举报人访问、无权平台办理和重复办理拒绝 | `implemented`；限定操作有代码，整包/全角色未据此验收 | `apps/api/app/services/complaints.py` |
 | `S00-12` 查看运行清理异常和用量 | 平台管理员<br>只读查询清理失败队列及全局登记量 | `media_cleanup`<br>`users`<br>`workspaces`<br>`catalog_media` | 提供安全错误码和登记量，不读取私有正文也不执行Worker任务<br>`/platform/operations` | `GET /api/v1/platform/operations/cleanup`<br>`GET /api/v1/platform/operations/usage` | 无独立平台权限拒绝 | `implemented`；限定操作有代码，整包/全角色未据此验收 | `apps/api/app/services/platform_operations.py` |
 | `S00-13` 独立Worker执行与重试 | 运行维护人员<br>配置限定Celery回收任务、生产端与独立worker/beat | `media_cleanup` | 维护CLI输出安全状态，Redis结果保留7天；PG保留未完成义务<br>CLI而非业务页面 | 无新增HTTP接口 | Redis不可用保留提交；文件失败重试并保留安全结果 | `implemented`<br>11月16日独立Linux冷环境、空卷、重试恢复、重启持久化与浏览器同轮验收通过；不等于R容量验收 | `apps/api/app/worker.py`<br>`apps/api/app/worker_cli.py`<br>`infra/full-stack.compose.yaml`<br>`docs/acceptance/2026-11-16-B-resume.md` |
-| `S00-14` 离线图文解析与向量索引 | 授权资料维护者、运行维护人员<br>按授权和有效版本解析图文，经真实图像编码构建检索索引 | — | 拟保留来源/模型/索引版本并拒绝陈旧结果<br>— | — | 尚未实现；不得伪造执行成功 | `planned`<br>planned：Q未实现；pgvector及视觉编码不可计为当前运行组件，B回收Worker不等于离线索引管线 | `docs/开发顺序与联调放行.md` |
-| `S00-15` 证据约束生成与人工采用 | 品牌创作人员、创作者制作人员<br>在允许资料和确认条件下生成候选区块并由人工采用 | — | 拟提供证据引用、失败可人工继续的生成流程<br>— | — | 尚未实现；不得伪造执行成功 | `planned`<br>planned：Q生成/条件覆盖选择/近重复控制及六配置评估未完成；当前Q1仅词项检索，无模型调用 | `docs/开发顺序与联调放行.md` |
+| `S00-14` 离线图文解析与向量索引 | 授权资料维护者、运行维护人员<br>按授权和有效版本解析图文，经真实图像编码构建检索索引 | `evidence_embedding` | 经回环冻结模型服务生成图文向量，按授权资料版本/摘要/模型指纹写入持久索引；读时拒绝陈旧或失配索引<br>Worker任务而非业务页面 | 无新增HTTP接口；`bcp.evidence.index` | 模型、存储或授权不可用返回安全错误码或显式降级，失败不写半成品索引 | `implemented`<br>Worker/回环索引流程有真实PG测试；不等于Q5生成或完整角色/生产部署验收 | `apps/api/app/worker.py`<br>`apps/api/app/services/evidence_index.py`<br>`apps/api/migrations/versions/0036_evidence_embeddings.py`<br>`scripts/embedding-pilot/embedding_server.py` |
+| `S00-15` 证据约束生成与人工采用 | 品牌创作人员、创作者制作人员<br>在允许资料和确认条件下生成候选区块并由人工采用 | — | 拟提供证据引用、失败可人工继续的生成流程<br>— | — | 尚未实现；不得伪造执行成功 | `planned`<br>planned：Q5生成适配与六配置评估未完成；当前已有Q1词项+Q3/Q4混合检索/选择与Q2先导，仍无模型生成调用 | `docs/开发顺序与联调放行.md` |

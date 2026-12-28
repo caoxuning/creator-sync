@@ -21,9 +21,11 @@ function imageUrl(value: unknown) {
 export function BriefSourceSummary({
   snapshot,
   title = "需求关联资料",
+  heading = true,
 }: {
   snapshot?: unknown;
   title?: string;
+  heading?: boolean;
 }) {
   const source = record(snapshot);
   const brand = record(source.brand);
@@ -39,9 +41,11 @@ export function BriefSourceSummary({
     text(brand.name) || text(product.name) || text(sku.name) || media.length;
   return (
     <section className="bs-summary" aria-label={title}>
-      <header>
-        <h2>{title}</h2>
-      </header>
+      {heading && (
+        <header>
+          <h2>{title}</h2>
+        </header>
+      )}
       {!present ? (
         <p className="cat-muted">未记录关联资料</p>
       ) : (
@@ -91,26 +95,28 @@ export function BriefSourceSummary({
               <p className="cat-prose">{text(brand.guidelines)}</p>
             </details>
           )}
-          <h3>选定参考图片 · {media.length}</h3>
           {media.length > 0 && (
-            <div className="bs-media-summary">
-              {media.map((item, index) => (
-                <figure key={text(item.id) || index}>
-                  <a
-                    href={imageUrl(item.content_url)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <img
-                      src={imageUrl(item.content_url)}
-                      alt={text(item.filename) || "参考图片"}
-                      loading="lazy"
-                    />
-                  </a>
-                  <figcaption>{text(item.filename)}</figcaption>
-                </figure>
-              ))}
-            </div>
+            <>
+              <h3>选定参考图片 · {media.length}</h3>
+              <div className="bs-media-summary">
+                {media.map((item, index) => (
+                  <figure key={text(item.id) || index}>
+                    <a
+                      href={imageUrl(item.content_url)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <img
+                        src={imageUrl(item.content_url)}
+                        alt={text(item.filename) || "参考图片"}
+                        loading="lazy"
+                      />
+                    </a>
+                    <figcaption>{text(item.filename)}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </>
           )}
         </>
       )}

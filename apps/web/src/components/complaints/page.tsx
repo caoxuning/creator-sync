@@ -1,9 +1,11 @@
 'use client';
 
 import {useEffect,useId,useMemo,useState,useSyncExternalStore} from 'react';
-import {ChevronLeft,ChevronRight,RefreshCw,Flag,Users,FileCheck2,UserRound,ArrowLeft,X} from 'lucide-react';
+import {ChevronLeft,ChevronRight,RefreshCw,Flag,UserRound,ArrowLeft,X} from 'lucide-react';
 import {useSession} from '../session';
 import {ConfirmDialog,DateText,Feedback,IconAction,LoadError,Loading} from '../ui';
+import {PlatformHeading} from '../platform-nav';
+import {api} from '@/lib/api';
 import {ComplaintsStore,categories,statuses} from './domain';
 import type {Category,PublicListing,Status,ComplaintOut} from './types';
 import './complaints.css';
@@ -56,19 +58,21 @@ function ReportScope({identity,listing}:{identity:string;listing:PublicListing})
 }
 export function ComplaintsPage({platform=false}:{platform?:boolean}){
  const session=useSession();
- if(session.loading)return <main className="complaints"><Loading label="正在确认登录状态"/></main>;
- if(session.error)return <main className="complaints"><LoadError message={session.error} retry={session.refresh}/></main>;
- if(!session.user)return <main className="complaints"><Feedback error="请先登录，投诉资料已清空。"/><a href={`/login?next=${encodeURIComponent(platform?'/platform/complaints':'/complaints')}`}>登录</a></main>;
+ if(session.loading)return <div className="complaints platform-page"><Loading label="正在确认登录状态"/></div>;
+ if(session.error)return <div className="complaints platform-page"><LoadError message={session.error} retry={session.refresh}/></div>;
+ if(!session.user)return <div className="complaints platform-page"><Feedback error="请先登录，投诉资料已清空。"/><a href={`/login?next=${encodeURIComponent(platform?'/platform/complaints':'/complaints')}`}>登录</a></div>;
  return <ComplaintScope key={`${session.user.id}-${platform}`} identity={session.user.id} platform={platform}/>;
 }
 function ComplaintScope({identity,platform}:{identity:string;platform:boolean}){
- const {store,s}=useStore(platform,identity),[dialog,setDialog]=useState(false),[nextStatus,setNextStatus]=useState<Exclude<Status,'submitted'>>('reviewing'),uid=useId();
+ const {setUser}=useSession();
+ const {store,s}=useStore(platform,identity),[dialog,setDialog]=useState(false),[nextStatus,setNextStatus]=useState<Exclude<Status,'submitted'>>('reviewing'),uid=useId(),[platformLeaving,setPlatformLeaving]=useState(false);
  const selected=s.selected,locked=store.locked();
  useEffect(()=>{setNextStatus(selected?.status==='reviewing'?'resolved':'reviewing');},[selected?.id,selected?.version,selected?.status]);
  useEffect(()=>{if(s.phase==='denied')setDialog(false);},[s.phase]);
  function mayChange(){if(store.locked())return false;if(store.dirty()){if(!window.confirm('切换将丢弃未提交的办理原因，是否继续？'))return false;store.discard();}return true;}
- return <main className="complaints" aria-label={platform?'投诉管理':'我的投诉'}>
-  <header className="complaints-heading"><h1>{platform?'投诉管理':'我的投诉'}</h1><nav aria-label={platform?'平台导航':'投诉导航'}>{platform?<><a href="/platform/users"><Users size={17} aria-hidden="true"/>用户管理</a><a href="/platform/content"><FileCheck2 size={17} aria-hidden="true"/>公开内容</a><span aria-current="page"><Flag size={17} aria-hidden="true"/>投诉管理</span><a href="/platform/operations">运行与用量</a></>:<a href="/discover"><ArrowLeft size={17} aria-hidden="true"/>返回发现</a>}<a href="/account"><UserRound size={17} aria-hidden="true"/>账户</a></nav></header>
+ async function platformLogout(){if(store.locked()||platformLeaving)return;if(store.dirty()){if(!window.confirm('退出将丢弃未提交的办理原因，是否继续？'))return;store.discard();}setPlatformLeaving(true);try{await api('/auth/logout',{method:'POST'});setUser(null);window.location.assign('/login');}catch{setPlatformLeaving(false);}}
+ return <div className="complaints platform-page" aria-label={platform?'投诉管理':'我的投诉'}>
+  {platform?<PlatformHeading current="complaints" title="投诉管理" locked={locked||platformLeaving} onLogout={()=>void platformLogout()}/>:<header className="complaints-heading page-heading"><h1>我的投诉</h1><nav aria-label="投诉导航"><a href="/discover"><ArrowLeft size={17} aria-hidden="true"/>返回发现</a><a href="/account"><UserRound size={17} aria-hidden="true"/>账户</a></nav></header>}
   {s.phase==='checking'&&<Loading label="正在核对访问权限"/>}
   {(s.phase==='denied'||s.phase==='error')&&<LoadError message={s.error} retry={()=>void store.start(identity)}/>}
   {s.phase==='ready'&&<>
@@ -89,7 +93,7 @@ function ComplaintScope({identity,platform}:{identity:string;platform:boolean}){
    </section>}
    <Confirmation store={store} open={dialog} setOpen={setDialog}/>
   </>}
- </main>;
+ </div>;
 }
 function Snapshot({complaint:c}:{complaint:ComplaintOut}){const s=c.public_snapshot,p=s.payload;return <section className="complaints-snapshot" aria-label="举报时公开文字快照"><h3>举报时公开文字快照</h3><h4>{p.title}</h4><p className="complaints-text">{p.description||'未填写公开说明。'}</p><dl className="complaints-meta"><div><dt>发布者 / 内容类型</dt><dd>{s.publisher_name} · {{work:'作品',service:'服务',demand:'需求'}[s.kind]}</dd></div><div><dt>公开版本 / 发布时间</dt><dd>{c.published_version} · <DateText value={s.published_at}/></dd></div><div><dt>内容编号</dt><dd>{c.listing_id}</dd></div><div><dt>内容形式</dt><dd>{{image:'图片',detail_page:'详情页',short_video:'短视频',article:'文章'}[p.content_type]}</dd></div><div><dt>数量 / 当时可用数量</dt><dd>{p.quantity} / {s.available_quantity??'未设定'}</dd></div><div><dt>公开金额</dt><dd>¥{(p.amount_minor/100).toFixed(2)}</dd></div><div><dt>交付天数 / 修改次数</dt><dd>{p.delivery_days} / {p.revision_limit}</dd></div><div><dt>截止日期</dt><dd>{p.due_date??'未设定'}</dd></div></dl>{!!p.options?.length&&<ul>{p.options.map(o=><li key={o.key}>{o.label} · ¥{(o.amount_minor/100).toFixed(2)}</li>)}</ul>}<p className="complaints-muted">历史图片不开放预览。</p></section>;}
 function Confirmation({store,open,setOpen}:{store:ComplaintsStore;open:boolean;setOpen:(open:boolean)=>void}){const s=store.state,c=s.command,input=c?JSON.parse(c.body):null;return <ConfirmDialog open={open&&!!c} onOpenChange={value=>{setOpen(value);if(!value)store.cancel();}} title={c?.report?'确认举报内容':'确认投诉办理'} description={c?`对象：${c.title}（${c.target}）。${c.report?`公开版本 ${input.published_version}；分类：${categories[input.category as Category]}；说明：${input.description}。提交后进入平台受理。`:`状态：${statuses[input.status as Status]}；原因：${input.reason}。此操作不自动下架内容。`}`:''} confirmLabel={c?.phase==='unknown'?'原请求重试':c?.report?'确认举报':'确认办理'} busy={s.busy} error={s.commandError} onConfirm={()=>void store.submit()}/>;}

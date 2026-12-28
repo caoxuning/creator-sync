@@ -8,7 +8,8 @@ from app import marketplace_schemas as s
 from app.brand_schemas import BriefInput
 from app.cooperation_schemas import CooperationInput
 from app.errors import ApiError
-from app.models import Brand, BrandBrief, BrandPartner, MarketApplication, MarketConsultation, MarketListing, MarketplaceMedia, OrderAllocation, PublicContentRestriction, Workspace, now
+from app.models import Brand, BrandBrief, BrandPartner, MarketApplication, MarketConsultation, MarketCreatorInvitation, MarketListing, MarketplaceMedia, OrderAllocation, PublicContentRestriction, Workspace, now
+from app.messaging_models import MessagingConversation
 from app.services import brand_briefs, catalog_media, cooperations, engagements
 from app.services.brand_common import bump, fields, find, pattern
 from app.services.common import access, audit, require_manager
@@ -77,7 +78,24 @@ def demand_ready(db, row, *, published=True):
     return brief
 
 
-def public_output(db, row):
+def heat_counts(db, rows):
+    counts = {}
+    for kind, model, column, extra in (
+        ('work', MarketCreatorInvitation, MarketCreatorInvitation.listing_id, MarketCreatorInvitation.status != 'withdrawn'),
+        ('service', MarketConsultation, MarketConsultation.service_id, None),
+        ('demand', MarketApplication, MarketApplication.listing_id, MarketApplication.status != 'withdrawn'),
+    ):
+        ids = [row.id for row in rows if row.kind == kind]
+        if not ids:
+            continue
+        query = select(column, func.count()).where(column.in_(ids))
+        if extra is not None:
+            query = query.where(extra)
+        counts.update(dict(db.execute(query.group_by(column)).all()))
+    return counts
+
+
+def public_output(db, row, heat=None):
     if row is None or row.status != 'published' or row.published is None:
         return None
     if db.scalar(select(PublicContentRestriction.blocked).where(PublicContentRestriction.listing_id == row.id)):
@@ -88,7 +106,9 @@ def public_output(db, row):
         if brief is None:
             return None
         available = remaining(db, brief)
-    return s.PublicListing(**{**row.published, 'available_quantity': available})
+    if heat is None:
+        heat = heat_counts(db, [row]).get(row.id, 0)
+    return s.PublicListing(**{**row.published, 'available_quantity': available, 'heat': heat})
 
 
 def public_get(db, identifier, expected_kind=None):
@@ -126,7 +146,7 @@ def list_private(db, actor, wid, kind, limit, offset):
     return page(db, MarketListing, clauses, limit, offset, listing_output)
 
 
-def list_public(db, kind, q, content_type, limit, offset, category_id=None, workspace_id=None):
+def list_public(db, kind, q, content_type, limit, offset, category_id=None, workspace_id=None, sort='latest'):
     clauses = [MarketListing.status == 'published',
         func.jsonb_typeof(MarketListing.published) == 'object',
         ~exists(select(PublicContentRestriction.listing_id).where(
@@ -161,9 +181,20 @@ def list_public(db, kind, q, content_type, limit, offset, category_id=None, work
         clauses.append(or_(MarketListing.published['payload']['title'].astext.ilike(pattern(q), escape='\\'),
                            MarketListing.published['payload']['description'].astext.ilike(pattern(q), escape='\\')))
     total = db.scalar(select(func.count()).select_from(MarketListing).where(*clauses))
-    rows = db.scalars(select(MarketListing).where(*clauses).order_by(
-        MarketListing.created_at.desc(), MarketListing.id.desc()).limit(limit).offset(offset))
-    outputs = [out for row in rows if (out := public_output(db, row)) is not None]
+    heat_expr = case(
+        (MarketListing.kind == 'work', select(func.count()).select_from(MarketCreatorInvitation).where(
+            MarketCreatorInvitation.listing_id == MarketListing.id,
+            MarketCreatorInvitation.status != 'withdrawn').correlate(MarketListing).scalar_subquery()),
+        (MarketListing.kind == 'service', select(func.count()).select_from(MarketConsultation).where(
+            MarketConsultation.service_id == MarketListing.id).correlate(MarketListing).scalar_subquery()),
+        else_=select(func.count()).select_from(MarketApplication).where(
+            MarketApplication.listing_id == MarketListing.id,
+            MarketApplication.status != 'withdrawn').correlate(MarketListing).scalar_subquery())
+    order = [MarketListing.created_at.desc(), MarketListing.id.desc()]
+    if sort == 'featured':
+        order = [heat_expr.desc(), MarketListing.created_at.desc(), MarketListing.id.desc()]
+    rows = db.execute(select(MarketListing, heat_expr).where(*clauses).order_by(*order).limit(limit).offset(offset)).all()
+    outputs = [out for row, heat in rows if (out := public_output(db, row, heat)) is not None]
     return {'items': outputs, 'total': total}
 
 
@@ -518,3 +549,91 @@ def change_application(db, actor, wid, identifier, data, action):
         row.status = 'withdrawn' if action == 'withdraw' else 'declined'
     bump(row)
     return finish(db, actor, wid, row, 'application.' + action, application_output)
+
+
+def lock_creator_pair(db, sender, target):
+    # Same sender-then-target order as messaging conversation creation for accepted invitations.
+    lock_parties(db, sender, target)
+
+
+def invitation_output(db, row):
+    sender = db.get(Workspace, row.workspace_id)
+    return fields(row, s.CreatorInvitationOut,
+        sender_name=sender.name if sender else '',
+        listing_title=(row.listing_snapshot.get('payload') or {}).get('title', ''))
+
+
+def create_creator_invitation(db, actor, wid, data):
+    authorize(db, actor, wid, write=True, kind='creator', manager=True)
+    source = db.get(MarketListing, data.listing_id)
+    if not source or source.kind != 'work':
+        missing()
+    target_id = source.workspace_id
+    if target_id == wid:
+        bad()
+    lock_creator_pair(db, wid, target_id)
+    authorize(db, actor, wid, write=True, kind='creator', manager=True)
+    source, snapshot = public_get(db, data.listing_id, 'work')
+    if snapshot.version != data.listing_version:
+        conflict()
+    target = db.get(Workspace, target_id)
+    if target is None or target.kind != 'creator':
+        missing()
+    old = db.scalar(select(MarketCreatorInvitation).where(
+        MarketCreatorInvitation.workspace_id == wid,
+        MarketCreatorInvitation.target_workspace_id == target_id,
+        MarketCreatorInvitation.listing_id == source.id))
+    if old:
+        if (old.listing_version, old.message) == (snapshot.version, data.message):
+            return invitation_output(db, old)
+        conflict('marketplace_invitation_exists')
+    row = MarketCreatorInvitation(workspace_id=wid, target_workspace_id=target_id, listing_id=source.id,
+        listing_version=snapshot.version, listing_snapshot=snapshot.model_dump(mode='json'),
+        target_name=target.name, message=data.message)
+    db.add(row)
+    return finish(db, actor, wid, row, 'invitation.create', invitation_output)
+
+
+def list_creator_invitations(db, actor, wid, direction, limit, offset):
+    authorize(db, actor, wid, kind='creator')
+    clauses = [MarketCreatorInvitation.target_workspace_id == wid] if direction == 'received' else [
+        MarketCreatorInvitation.workspace_id == wid]
+    return page(db, MarketCreatorInvitation, clauses, limit, offset, invitation_output)
+
+
+def change_creator_invitation(db, actor, wid, identifier, data, action):
+    authorize(db, actor, wid, kind='creator')
+    row = db.get(MarketCreatorInvitation, identifier)
+    if row is None or wid not in {row.workspace_id, row.target_workspace_id}:
+        missing()
+    expected = row.workspace_id if action == 'withdraw' else row.target_workspace_id
+    if wid != expected:
+        raise ApiError(403, 'forbidden', 'Action is not available on this side')
+    lock_creator_pair(db, row.workspace_id, row.target_workspace_id)
+    authorize(db, actor, wid, kind='creator', manager=True)
+    # row is re-read after locking to verify the version and pending state.
+    row = db.scalar(select(MarketCreatorInvitation).where(
+        MarketCreatorInvitation.id == identifier).execution_options(populate_existing=True))
+    version(row, data.version)
+    if row.status != 'pending':
+        conflict('marketplace_invitation_state')
+    if action == 'withdraw':
+        row.status = 'withdrawn'
+    elif action == 'decline':
+        row.status = 'declined'
+    else:
+        row.status = 'accepted'
+        conversation = db.scalar(select(MessagingConversation).where(
+            MessagingConversation.source_kind == 'creator_invitation',
+            MessagingConversation.source_id == row.id).execution_options(populate_existing=True))
+        if conversation is None:
+            title = '协作邀请：' + str((row.listing_snapshot.get('payload') or {}).get('title') or '作品')
+            conversation = MessagingConversation(source_kind='creator_invitation', source_id=row.id,
+                brand_workspace_id=row.workspace_id, creator_workspace_id=row.target_workspace_id,
+                title=title[:120], created_by=actor.id)
+            db.add(conversation)
+            db.flush()
+            audit(db, actor.id, 'messaging.create', wid, conversation_id=str(conversation.id))
+        row.conversation_id = conversation.id
+    bump(row)
+    return finish(db, actor, wid, row, 'invitation.' + action, invitation_output)

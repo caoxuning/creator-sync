@@ -16,7 +16,6 @@ import { kindLabels, roleLabels } from "@/lib/domain";
 import { workspaceHome } from "@/lib/workspace-entry";
 import type { WorkspaceList, Workspace } from "@/lib/types";
 import { useResource } from "@/lib/use-resource";
-import { Shell } from "./shell";
 import {
   DateText,
   Empty,
@@ -57,7 +56,7 @@ export function Workspaces() {
     }
   }
   return (
-    <Shell>
+    <div className="page-shell">
       <div className="page-heading">
         <div>
           <h1>工作区</h1>
@@ -212,6 +211,6 @@ export function Workspaces() {
           </div>
         </form>
       </Modal>
-    </Shell>
+    </div>
   );
 }

@@ -35,8 +35,8 @@ test('register, create workspace, navigate members and sign out', async ({page})
   await page.getByTestId('workspace-create').click();
   await expect(page).toHaveURL(/\/app\/[^/]+\/overview$/);
   await expect(page.getByRole('heading',{name:'工作台',exact:true})).toBeVisible();
-  await page.getByRole('link',{name:'工作区管理',exact:true}).click();
-  await page.getByRole('navigation',{name:'工作区管理页面',exact:true}).getByRole('link',{name:'成员与邀请',exact:true}).click();
+  await page.getByRole('link',{name:'管理',exact:true}).click();
+  await page.getByRole('navigation',{name:'管理页面',exact:true}).getByRole('link',{name:'成员与邀请',exact:true}).click();
   await expect(page.getByRole('heading',{name:'成员与邀请',exact:true})).toBeVisible();
   await expect(page.getByText('验收用户',{exact:true}).first()).toBeVisible();
   await page.reload();

@@ -76,7 +76,7 @@ export function MessagingWorkbench({ wid, role, userId, active, query }: Props) 
                     setError('会话链接无效。');
                 return;
             }
-            if (!sk || !sid || !['cooperation', 'consultation'].includes(sk) || !messagingUuid(sid)) {
+            if (!sk || !sid || !['cooperation', 'consultation', 'creator_invitation'].includes(sk) || !messagingUuid(sid)) {
                 setError('来源链接无效。');
                 return;
             }
@@ -133,7 +133,7 @@ export function MessagingWorkbench({ wid, role, userId, active, query }: Props) 
    </aside>
    {selected ? <MessagingThread key={selected} base={base} cid={selected} wid={wid} userId={userId} active={() => alive.current && current.current()} denied={deny} changed={() => setTick(t => t + 1)} guardRef={guardRef} protectedRef={protectedRef} requestLeave={a => setLeave(() => a)} back={() => guard(() => selectConversation(''))}/> : <div className="MessagingEmpty"><h2>选择会话</h2><p>查看与合作团队的消息记录</p></div>}
   </div>
-  {sources !== null && !command && <MessagingModal title="新建会话" close={() => { setSources(null); setSource(null); }}><label>来源类型<select value={kind} onChange={e => { setKind(e.target.value as MessagingSourceKind); setSourceOffset(0); setSource(null); }}><option value="cooperation">合作</option><option value="consultation">咨询</option></select></label><div className="MessagingSourceRows">{sources.map(s => <button key={s.id} onClick={() => { if (s.existing_conversation_id) {
+  {sources !== null && !command && <MessagingModal title="新建会话" close={() => { setSources(null); setSource(null); }}><label>来源类型<select value={kind} onChange={e => { setKind(e.target.value as MessagingSourceKind); setSourceOffset(0); setSource(null); }}><option value="cooperation">合作</option><option value="consultation">咨询</option><option value="creator_invitation">协作邀请</option></select></label><div className="MessagingSourceRows">{sources.map(s => <button key={s.id} onClick={() => { if (s.existing_conversation_id) {
         setSources(null);
         guard(() => selectConversation(s.existing_conversation_id!));
     }

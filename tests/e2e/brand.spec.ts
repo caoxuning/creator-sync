@@ -127,10 +127,11 @@ test("formal brand shell adopts the approved design and exposes real brand desti
     ).toBeVisible();
     for (const name of [
       "工作台",
-      "计划与需求",
-      "合作管理",
-      "品牌与商品",
-      "资料库",
+      "聊天",
+      "市场",
+      "合作",
+      "资料",
+      "管理",
     ]) {
       await expect(
         page
@@ -145,8 +146,12 @@ test("formal brand shell adopts the approved design and exposes real brand desti
     );
     await page.getByRole("button", { name: "展开侧栏", exact: true }).click();
     await page
+      .getByRole("navigation", { name: "主要导航" })
+      .getByRole("link", { name: "资料", exact: true })
+      .click();
+    await page
+      .getByRole("navigation", { name: "资料页面", exact: true })
       .getByRole("link", { name: "资料库", exact: true })
-      .first()
       .click();
     await expect(
       page.getByRole("heading", { name: "资料库", exact: true }),
@@ -227,7 +232,7 @@ test("brand home uses real project imagery, pending work and a scrollable schedu
     await expect(
       page
         .getByRole("navigation", { name: "主要导航" })
-        .getByRole("link", { name: "合作管理", exact: true }),
+        .getByRole("link", { name: "合作", exact: true }),
     ).toHaveAttribute("aria-current", "location");
   } finally {
     await context.close();
@@ -1445,6 +1450,11 @@ test("brand pages, private asset gallery and project details fit four viewports"
           .click();
         await page
           .getByRole("navigation", { name: "主要导航" })
+          .getByRole("link", { name: "资料", exact: true })
+          .click();
+        await expect(page).toHaveURL(new RegExp(`/app/${ws.id}/catalog$`));
+        await page
+          .getByRole("navigation", { name: "资料页面", exact: true })
           .getByRole("link", { name: "资料库", exact: true })
           .click();
         await expect(

@@ -20,6 +20,7 @@ from app.db import Database
 from app.main import create_app
 from app.schemas import RegisterInput
 from app.services import accounts
+from app.evidence_embedding_client import DEFAULT_MODEL_FINGERPRINT
 
 
 def run():
@@ -68,7 +69,9 @@ def run():
             raise RuntimeError('No isolated 9-prefix port is free')
         private = root / '.runtime/platform-browser' / schema
         private.mkdir(parents=True)
-        settings = Settings(database_url=url, environment='test', app_origins=os.environ.get('PLATFORM_BROWSER_ORIGIN', 'http://127.0.0.1:9001'), cookie_secure=False, catalog_storage_dir=private)
+        settings = Settings(database_url=url, environment='test', app_origins=os.environ.get('PLATFORM_BROWSER_ORIGIN', 'http://127.0.0.1:9001'), cookie_secure=False, catalog_storage_dir=private,
+                            evidence_embedding_url=os.environ.get('PLATFORM_BROWSER_EVIDENCE_URL', ''),
+                            evidence_embedding_fingerprint=os.environ.get('PLATFORM_BROWSER_EVIDENCE_FINGERPRINT') or DEFAULT_MODEL_FINGERPRINT)
         server = uvicorn.Server(uvicorn.Config(create_app(settings=settings, database=database), log_level='critical', access_log=False, timeout_keep_alive=60))
         thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
         thread.start()
@@ -94,6 +97,21 @@ def run():
                     invitation.expires_at = datetime.now(UTC) - timedelta(seconds=1)
                     session.commit()
                 print(json.dumps({'expired_invitation': identifier}), flush=True)
+            if line.strip().startswith('build-evidence-index '):
+                # Test preparation only: run the same index builder the Worker uses,
+                # inside the disposable schema, against the configured loopback service.
+                from app.services import evidence_index
+                parts = line.strip().split(' ')
+                if len(parts) != 4 or not settings.evidence_embedding_url:
+                    print(json.dumps({'error': 'invalid_evidence_index_prep'}), flush=True)
+                    continue
+                try:
+                    ids = evidence_index.validate_job(*parts[1:])
+                    result = evidence_index.run_index_build(database, settings, *ids)
+                except Exception:
+                    print(json.dumps({'error': 'evidence_index_prep_failed'}), flush=True)
+                    continue
+                print(json.dumps({'built_evidence_index': result}), flush=True)
             if line.strip() == 'revoke-test-admin':
                 with database.sessions() as session:
                     assert session.execute(text('SELECT current_schema()')).scalar_one() == schema

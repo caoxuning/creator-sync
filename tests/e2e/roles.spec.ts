@@ -10,8 +10,8 @@ test('owner management stage exposes authorized audit and complete project expor
     await f.task('所有者待办',f.owner.user.id);
     const page=await login(f.owner.context,f.owner.email);
     await expect(page).toHaveURL(new RegExp(`/app/${f.ws.id}/overview$`));
-    await page.getByRole('link',{name:'工作区管理',exact:true}).click();
-    const nav=page.getByRole('navigation',{name:'工作区管理页面'});
+    await page.getByRole('link',{name:'管理',exact:true}).click();
+    const nav=page.getByRole('navigation',{name:'管理页面'});
     await nav.getByRole('link',{name:'操作记录',exact:true}).click();
     await expect(page.getByRole('heading',{name:'操作记录',exact:true})).toBeVisible();
     await expect(page.getByRole('table')).toContainText('验收所有者');
@@ -70,9 +70,9 @@ test('member defaults to personal work without hiding team tasks or granting man
     await expect(page.getByRole('heading',{name:'我的工作',exact:true})).toBeVisible();
     await expect(page.getByRole('link',{name:/我的图片任务/})).toBeVisible();
     await expect(page.getByRole('link',{name:/同事的图片任务/})).toHaveCount(0);
-    await page.getByRole('link',{name:'工作区管理',exact:true}).click();
-    await expect(page.getByRole('navigation',{name:'工作区管理页面',exact:true})).toBeVisible();
-    await expect(page.getByRole('navigation',{name:'工作区管理页面'}).getByRole('link',{name:'操作记录',exact:true})).toHaveCount(0);
+    await page.getByRole('link',{name:'管理',exact:true}).click();
+    await expect(page.getByRole('navigation',{name:'管理页面',exact:true})).toBeVisible();
+    await expect(page.getByRole('navigation',{name:'管理页面'}).getByRole('link',{name:'操作记录',exact:true})).toHaveCount(0);
     await page.getByRole('navigation',{name:'主要导航',exact:true}).getByRole('link',{name:'我的工作',exact:true}).click();
     await expect(page.getByRole('heading',{name:'我的工作',exact:true})).toBeVisible();
     await capture(page,'member-work');
@@ -127,9 +127,9 @@ test('viewer sees a read-only brand overview, can favorite and export, and loses
     await expect(page.getByRole('heading',{name:'品牌概览',exact:true})).toBeVisible();
     await expect(page.getByRole('link',{name:'新建需求',exact:true})).toHaveCount(0);
     await expect(page.getByRole('link',{name:'团队管理',exact:true})).toHaveCount(0);
-    await page.getByRole('link',{name:'工作区管理',exact:true}).click();
-    await expect(page.getByRole('navigation',{name:'工作区管理页面',exact:true})).toBeVisible();
-    await expect(page.getByRole('navigation',{name:'工作区管理页面'}).getByRole('link',{name:'操作记录',exact:true})).toHaveCount(0);
+    await page.getByRole('link',{name:'管理',exact:true}).click();
+    await expect(page.getByRole('navigation',{name:'管理页面',exact:true})).toBeVisible();
+    await expect(page.getByRole('navigation',{name:'管理页面'}).getByRole('link',{name:'操作记录',exact:true})).toHaveCount(0);
     await page.getByRole('navigation',{name:'主要导航',exact:true}).getByRole('link',{name:'品牌概览',exact:true}).click();
     await expect(page.getByRole('heading',{name:'品牌概览',exact:true})).toBeVisible();
     await capture(page,'viewer-home');

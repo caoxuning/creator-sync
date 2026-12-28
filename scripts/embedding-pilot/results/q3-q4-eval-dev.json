@@ -1,0 +1,4800 @@
+{
+  "schema_version": "q3-q4-eval-results-v1",
+  "generated_at": "2026-12-28T03:45:35Z",
+  "split": "dev",
+  "frozen_test_split": false,
+  "dataset": {
+    "path": "scripts/embedding-pilot/evaluation/dataset.json",
+    "sha256": "bbcc5c4fdacffaa04210ee12872cb6d4d149e635fced0fd2ea5c5beb038e468e",
+    "schema_version": "q3-q4-eval-v1"
+  },
+  "embedding_service": {
+    "status": "ok",
+    "model_fingerprint": "368addcb833b29db7c58aa787c300033dfb5627fcbd972a21941091b8ce255d5",
+    "dimension": 2048,
+    "url": "http://127.0.0.1:9311"
+  },
+  "settings": {
+    "lexical_weight": 0.5,
+    "vector_weight": 0.5,
+    "min_similarity": 0.25,
+    "near_duplicate_similarity": 0.97,
+    "expected_dimension": 2048
+  },
+  "host": {
+    "python": "3.12.16",
+    "platform": "macOS-26.7.3-arm64-arm-64bit"
+  },
+  "summary": {
+    "tasks": 10,
+    "queries": 20,
+    "documents": 50,
+    "image_documents": 2,
+    "lexical": {
+      "mean_recall_at_limit_raw": 0.95,
+      "mean_recall_at_limit_deduped": 0.95,
+      "mean_selected_recall": 0.825,
+      "mean_coverage_ratio": 0.761197,
+      "mean_mrr_raw": 0.95,
+      "top1_hits": 19,
+      "duplicates_merged_total": 0
+    },
+    "hybrid": {
+      "mean_recall_at_limit_raw": 1.0,
+      "mean_recall_at_limit_deduped": 1.0,
+      "mean_selected_recall": 0.75,
+      "mean_coverage_ratio": 0.77241,
+      "mean_mrr_raw": 0.766667,
+      "top1_hits": 11,
+      "duplicates_merged_total": 0
+    },
+    "by_kind_exact": {
+      "queries": 10,
+      "lexical_recall_at_limit_raw": 1.0,
+      "hybrid_recall_at_limit_raw": 1.0,
+      "lexical_selected_recall": 1.0,
+      "hybrid_selected_recall": 1.0
+    },
+    "by_kind_semantic": {
+      "queries": 9,
+      "lexical_recall_at_limit_raw": 1.0,
+      "hybrid_recall_at_limit_raw": 1.0,
+      "lexical_selected_recall": 0.722222,
+      "hybrid_selected_recall": 0.5
+    },
+    "by_kind_semantic-image": {
+      "queries": 1,
+      "lexical_recall_at_limit_raw": 0.0,
+      "hybrid_recall_at_limit_raw": 1.0,
+      "lexical_selected_recall": 0.0,
+      "hybrid_selected_recall": 0.5
+    },
+    "hybrid_selected_better_tasks": 1
+  },
+  "tasks": [
+    {
+      "task_id": "dev-01",
+      "domain": "露营灯",
+      "title": "露营灯详情页与素材整理",
+      "specification": "任务要求：重点呈现暖光照明与防水灯罩，画面场景为夜间帐篷营地，并保留灯体金属质感与柔和光晕。所有图片与文案需核对，最后必须说明电池续航和充电方式。",
+      "shared_requirements": "共享要求：暖光照明与防水灯罩清晰可见，夜间帐篷营地氛围一致，电池续航和充电方式不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "679634ea102b901bb304c5480a39418235941a1178296f127a1360602f06b091",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "4c3caf1ed4212bfd4c6d1bc1470e2f1cbd2bf39980333782359377558641e234",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "5f1895a303e2c0cca32c7296c849e3c257d035e57aac68b2abd485129f4f875a",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "baae93b5e87fbf3c3012ab615b7939d2759ed7116adacc6e3947a8288d346c52",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "户外露营用的便携灯具如何选",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "distractor-2",
+              "distractor-1",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "distractor-2",
+              "distractor-1",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.08,
+                "vector_score": null,
+                "fused_score": 0.08,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.12,
+                "vector_score": null,
+                "fused_score": 0.12,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.2,
+                "vector_score": null,
+                "fused_score": 0.2,
+                "estimated_tokens": 48,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.08,
+                "vector_score": null,
+                "fused_score": 0.08,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 183,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 166,
+              "ratio": 0.777108
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.08,
+                "vector_score": 0.726714,
+                "fused_score": 0.403357,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.12,
+                "vector_score": 0.543147,
+                "fused_score": 0.331574,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.2,
+                "vector_score": 0.761662,
+                "fused_score": 0.480831,
+                "estimated_tokens": 48,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.08,
+                "vector_score": 0.401132,
+                "fused_score": 0.240566,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 183,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 166,
+              "ratio": 0.777108
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "4c3caf1ed4212bfd4c6d1bc1470e2f1cbd2bf39980333782359377558641e234",
+              "title": "已确认产品说明",
+              "lexical_score": 0.2,
+              "vector_score": 0.761662,
+              "fused_score": 0.480831,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "5f1895a303e2c0cca32c7296c849e3c257d035e57aac68b2abd485129f4f875a",
+              "title": "场景与参数补充",
+              "lexical_score": 0.16,
+              "vector_score": 0.751906,
+              "fused_score": 0.455953,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "baae93b5e87fbf3c3012ab615b7939d2759ed7116adacc6e3947a8288d346c52",
+              "title": "要求核对清单",
+              "lexical_score": 0.08,
+              "vector_score": 0.726714,
+              "fused_score": 0.403357,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.12,
+              "vector_score": 0.543147,
+              "fused_score": 0.331574,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "679634ea102b901bb304c5480a39418235941a1178296f127a1360602f06b091",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.08,
+              "vector_score": 0.401132,
+              "fused_score": 0.240566,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "防水灯罩",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.142857,
+                "vector_score": null,
+                "fused_score": 0.142857,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 48,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 55,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 204,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 128,
+              "total_requirement_tokens": 166,
+              "ratio": 0.771084
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.602192,
+                "fused_score": 0.801096,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.142857,
+                "vector_score": 0.440369,
+                "fused_score": 0.291613,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.598694,
+                "fused_score": 0.799347,
+                "estimated_tokens": 48,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.331072,
+                "fused_score": 0.165536,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 183,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 166,
+              "ratio": 0.777108
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "5f1895a303e2c0cca32c7296c849e3c257d035e57aac68b2abd485129f4f875a",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.631845,
+              "fused_score": 0.815922,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "baae93b5e87fbf3c3012ab615b7939d2759ed7116adacc6e3947a8288d346c52",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.602192,
+              "fused_score": 0.801096,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "4c3caf1ed4212bfd4c6d1bc1470e2f1cbd2bf39980333782359377558641e234",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.598694,
+              "fused_score": 0.799347,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.142857,
+              "vector_score": 0.440369,
+              "fused_score": 0.291613,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "679634ea102b901bb304c5480a39418235941a1178296f127a1360602f06b091",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.331072,
+              "fused_score": 0.165536,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-02",
+      "domain": "手冲咖啡壶",
+      "title": "手冲咖啡壶详情页与素材整理",
+      "specification": "任务要求：重点呈现细口控流壶嘴，画面场景为清晨厨房操作台，并保留不锈钢拉丝表面与握柄手感。所有图片与文案需核对，最后必须说明刻度容量标识。",
+      "shared_requirements": "共享要求：细口控流壶嘴清晰可见，清晨厨房操作台氛围一致，刻度容量标识不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "db63b472499f31b513f8e0534cdc432616348ab17726637ee6e18bd04cad4b3a",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "2879c09139c69323793ca8ece5edc03ce024c0831d84995f38a8b26b00e51d58",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "a0e2899819052e1ec76ab672c1356d320cd8a6833613b3e335f5dcee83b3dfad",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "6c0ae96f1aa43114f57a05f7b0264b5720e1db1f1291a4274c6221091b9f5f3b",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "在家手冲咖啡时的水流控制工具",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.111111,
+                "vector_score": null,
+                "fused_score": 0.111111,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.37037,
+                "vector_score": null,
+                "fused_score": 0.37037,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.074074,
+                "vector_score": null,
+                "fused_score": 0.074074,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 0.185185,
+                "vector_score": null,
+                "fused_score": 0.185185,
+                "estimated_tokens": 51,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 194,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 128,
+              "total_requirement_tokens": 165,
+              "ratio": 0.775758
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.111111,
+                "vector_score": 0.656006,
+                "fused_score": 0.383558,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.37037,
+                "vector_score": 0.710718,
+                "fused_score": 0.540544,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.074074,
+                "vector_score": 0.403805,
+                "fused_score": 0.23894,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.325561,
+                "fused_score": 0.16278,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 175,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 165,
+              "ratio": 0.781818
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "2879c09139c69323793ca8ece5edc03ce024c0831d84995f38a8b26b00e51d58",
+              "title": "已确认产品说明",
+              "lexical_score": 0.37037,
+              "vector_score": 0.710718,
+              "fused_score": 0.540544,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "a0e2899819052e1ec76ab672c1356d320cd8a6833613b3e335f5dcee83b3dfad",
+              "title": "场景与参数补充",
+              "lexical_score": 0.185185,
+              "vector_score": 0.699582,
+              "fused_score": 0.442384,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "6c0ae96f1aa43114f57a05f7b0264b5720e1db1f1291a4274c6221091b9f5f3b",
+              "title": "要求核对清单",
+              "lexical_score": 0.111111,
+              "vector_score": 0.656006,
+              "fused_score": 0.383558,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.074074,
+              "vector_score": 0.403805,
+              "fused_score": 0.23894,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "db63b472499f31b513f8e0534cdc432616348ab17726637ee6e18bd04cad4b3a",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.325561,
+              "fused_score": 0.16278,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "细口控流壶嘴",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.090909,
+                "vector_score": null,
+                "fused_score": 0.090909,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 51,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 194,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 128,
+              "total_requirement_tokens": 165,
+              "ratio": 0.775758
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.738307,
+                "fused_score": 0.869154,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.721809,
+                "fused_score": 0.860904,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.090909,
+                "vector_score": 0.361934,
+                "fused_score": 0.226421,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.349088,
+                "fused_score": 0.174544,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 175,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 165,
+              "ratio": 0.781818
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "a0e2899819052e1ec76ab672c1356d320cd8a6833613b3e335f5dcee83b3dfad",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.784191,
+              "fused_score": 0.892095,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "6c0ae96f1aa43114f57a05f7b0264b5720e1db1f1291a4274c6221091b9f5f3b",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.738307,
+              "fused_score": 0.869154,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "2879c09139c69323793ca8ece5edc03ce024c0831d84995f38a8b26b00e51d58",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.721809,
+              "fused_score": 0.860904,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.090909,
+              "vector_score": 0.361934,
+              "fused_score": 0.226421,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "db63b472499f31b513f8e0534cdc432616348ab17726637ee6e18bd04cad4b3a",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.349088,
+              "fused_score": 0.174544,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-03",
+      "domain": "真丝眼罩",
+      "title": "真丝眼罩详情页与素材整理",
+      "specification": "任务要求：重点呈现桑蚕丝亲肤面料，画面场景为长途飞行与午休，并保留可调节绑带与遮光边缘。所有图片与文案需核对，最后必须说明洗涤保养说明。",
+      "shared_requirements": "共享要求：桑蚕丝亲肤面料清晰可见，长途飞行与午休氛围一致，洗涤保养说明不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "4c308c472e5a242632768931d0b5915162cdb1e0e5b7012929ab004e37cc1389",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "748b70d25ae03acfb4a17dc84fd6bb71fdbea7c8cca827e175b5b66f83e0d39a",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "2fc806608907f6b42ed44cbc1c4fc86b7c7abd6eb7555301e24314011a12db96",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "57bb77a7910b90c1a6fe1438d0ca2f482873b3b59d304e03409d76e8e8fc6a73",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "旅行途中帮助安稳入睡的遮光用品",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.172414,
+                "vector_score": null,
+                "fused_score": 0.172414,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.241379,
+                "vector_score": null,
+                "fused_score": 0.241379,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.103448,
+                "vector_score": null,
+                "fused_score": 0.103448,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.068966,
+                "vector_score": null,
+                "fused_score": 0.068966,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 172,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 122,
+              "total_requirement_tokens": 158,
+              "ratio": 0.772152
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.172414,
+                "vector_score": 0.636935,
+                "fused_score": 0.404675,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.241379,
+                "vector_score": 0.602128,
+                "fused_score": 0.421754,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.103448,
+                "vector_score": 0.502297,
+                "fused_score": 0.302872,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.068966,
+                "vector_score": 0.406426,
+                "fused_score": 0.237696,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 172,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 122,
+              "total_requirement_tokens": 158,
+              "ratio": 0.772152
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "2fc806608907f6b42ed44cbc1c4fc86b7c7abd6eb7555301e24314011a12db96",
+              "title": "场景与参数补充",
+              "lexical_score": 0.275862,
+              "vector_score": 0.695307,
+              "fused_score": 0.485584,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "748b70d25ae03acfb4a17dc84fd6bb71fdbea7c8cca827e175b5b66f83e0d39a",
+              "title": "已确认产品说明",
+              "lexical_score": 0.241379,
+              "vector_score": 0.602128,
+              "fused_score": 0.421754,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "57bb77a7910b90c1a6fe1438d0ca2f482873b3b59d304e03409d76e8e8fc6a73",
+              "title": "要求核对清单",
+              "lexical_score": 0.172414,
+              "vector_score": 0.636935,
+              "fused_score": 0.404675,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.103448,
+              "vector_score": 0.502297,
+              "fused_score": 0.302872,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "4c308c472e5a242632768931d0b5915162cdb1e0e5b7012929ab004e37cc1389",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.068966,
+              "vector_score": 0.406426,
+              "fused_score": 0.237696,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "桑蚕丝亲肤面料",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 50,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 156,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 117,
+              "total_requirement_tokens": 158,
+              "ratio": 0.740506
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.723969,
+                "fused_score": 0.861984,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.674973,
+                "fused_score": 0.837487,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.0,
+                "vector_score": 0.376079,
+                "fused_score": 0.188039,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.340985,
+                "fused_score": 0.170492,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 172,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 122,
+              "total_requirement_tokens": 158,
+              "ratio": 0.772152
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "2fc806608907f6b42ed44cbc1c4fc86b7c7abd6eb7555301e24314011a12db96",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.742568,
+              "fused_score": 0.871284,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "57bb77a7910b90c1a6fe1438d0ca2f482873b3b59d304e03409d76e8e8fc6a73",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.723969,
+              "fused_score": 0.861984,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "748b70d25ae03acfb4a17dc84fd6bb71fdbea7c8cca827e175b5b66f83e0d39a",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.674973,
+              "fused_score": 0.837487,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.0,
+              "vector_score": 0.376079,
+              "fused_score": 0.188039,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "4c308c472e5a242632768931d0b5915162cdb1e0e5b7012929ab004e37cc1389",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.340985,
+              "fused_score": 0.170492,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-04",
+      "domain": "蓝牙音箱",
+      "title": "蓝牙音箱详情页与素材整理",
+      "specification": "任务要求：重点呈现织物网罩与立体声单元，画面场景为海边野餐草地，并保留防泼水外壳与按键布局。所有图片与文案需核对，最后必须说明蓝牙连接距离。",
+      "shared_requirements": "共享要求：织物网罩与立体声单元清晰可见，海边野餐草地氛围一致，蓝牙连接距离不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "6b5f79aef009a30e7cdb57adb02dbfce0a6e22aa17590ff3eec72d8b58870f0b",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "fb54d14e27e508400d16acd1683f6815f4f34736309db3b60896e9f180b2c253",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "cb93604e03ee7cb9dbf4a22592b32f2b8d8a178793c7b3827eb16c34d3cdb751",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "97e2ae3473d075bbbc98194da609f4ace27f781006603f654424d374c8a75083",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "户外聚会播放音乐的便携音箱",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.041667,
+                "vector_score": null,
+                "fused_score": 0.041667,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.166667,
+                "vector_score": null,
+                "fused_score": 0.166667,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 0.083333,
+                "vector_score": null,
+                "fused_score": 0.083333,
+                "estimated_tokens": 52,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 162,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 124,
+              "total_requirement_tokens": 166,
+              "ratio": 0.746988
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.041667,
+                "vector_score": 0.519835,
+                "fused_score": 0.280751,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.166667,
+                "vector_score": 0.61975,
+                "fused_score": 0.393209,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.0,
+                "vector_score": 0.392069,
+                "fused_score": 0.196035,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.294284,
+                "fused_score": 0.147142,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 176,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 166,
+              "ratio": 0.777108
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "fb54d14e27e508400d16acd1683f6815f4f34736309db3b60896e9f180b2c253",
+              "title": "已确认产品说明",
+              "lexical_score": 0.166667,
+              "vector_score": 0.61975,
+              "fused_score": 0.393209,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "cb93604e03ee7cb9dbf4a22592b32f2b8d8a178793c7b3827eb16c34d3cdb751",
+              "title": "场景与参数补充",
+              "lexical_score": 0.083333,
+              "vector_score": 0.560823,
+              "fused_score": 0.322078,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "97e2ae3473d075bbbc98194da609f4ace27f781006603f654424d374c8a75083",
+              "title": "要求核对清单",
+              "lexical_score": 0.041667,
+              "vector_score": 0.519835,
+              "fused_score": 0.280751,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.0,
+              "vector_score": 0.392069,
+              "fused_score": 0.196035,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "6b5f79aef009a30e7cdb57adb02dbfce0a6e22aa17590ff3eec72d8b58870f0b",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.294284,
+              "fused_score": 0.147142,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "织物网罩与立体声单元",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.052632,
+                "vector_score": null,
+                "fused_score": 0.052632,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.052632,
+                "vector_score": null,
+                "fused_score": 0.052632,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 176,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 166,
+              "ratio": 0.777108
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.673106,
+                "fused_score": 0.836553,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.703013,
+                "fused_score": 0.851506,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.052632,
+                "vector_score": 0.450686,
+                "fused_score": 0.251659,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.052632,
+                "vector_score": 0.339359,
+                "fused_score": 0.195996,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 176,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 129,
+              "total_requirement_tokens": 166,
+              "ratio": 0.777108
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "cb93604e03ee7cb9dbf4a22592b32f2b8d8a178793c7b3827eb16c34d3cdb751",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.723199,
+              "fused_score": 0.8616,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "fb54d14e27e508400d16acd1683f6815f4f34736309db3b60896e9f180b2c253",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.703013,
+              "fused_score": 0.851506,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "97e2ae3473d075bbbc98194da609f4ace27f781006603f654424d374c8a75083",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.673106,
+              "fused_score": 0.836553,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.052632,
+              "vector_score": 0.450686,
+              "fused_score": 0.251659,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "6b5f79aef009a30e7cdb57adb02dbfce0a6e22aa17590ff3eec72d8b58870f0b",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.052632,
+              "vector_score": 0.339359,
+              "fused_score": 0.195996,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-05",
+      "domain": "玻璃花瓶",
+      "title": "玻璃花瓶详情页与素材整理",
+      "specification": "任务要求：重点呈现手工吹制玻璃瓶身，画面场景为客厅木质茶几，并保留通透玻璃折射与圆润瓶口。所有图片与文案需核对，最后必须说明尺寸和包装防护。",
+      "shared_requirements": "共享要求：手工吹制玻璃瓶身清晰可见，客厅木质茶几氛围一致，尺寸和包装防护不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "a0dc7fcada06f7fc92e6c4c3386b8be82e1694ac9f498b21e5b612dab4df2103",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "cdb14d7d576ee48962b3dd4d294bf600ef7bf7d1d43c6ae863690ee25b6fa289",
+          "asset": null
+        },
+        {
+          "id": "image-1",
+          "kind": "image",
+          "title": "vase-clear-reference.jpg",
+          "content_sha256": "6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-vase-clear-reference.jpg"
+        },
+        {
+          "id": "image-2",
+          "kind": "image",
+          "title": "home-scene.jpg",
+          "content_sha256": "a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-home-scene.jpg"
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "db4efc70bacca1cc4058212452720b9c980695691f5d4d7c848af7a9b773c2c9",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-image",
+          "query": "客厅里的玻璃花瓶和陶瓷杯",
+          "kind": "semantic-image",
+          "rationale": "多模态语义查询应检索到相关图片参考",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.347826,
+                "vector_score": null,
+                "fused_score": 0.347826,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.478261,
+                "vector_score": null,
+                "fused_score": 0.478261,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 110,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 120,
+              "total_requirement_tokens": 162,
+              "ratio": 0.740741
+            },
+            "expected_ids": [
+              "image-1",
+              "image-2"
+            ],
+            "recall_at_limit_raw": 0.0,
+            "recall_at_limit_deduped": 0.0,
+            "selected_recall": 0.0,
+            "mrr_raw": 0.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "requirement-tail",
+              "image-1",
+              "image-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "requirement-tail",
+              "image-1",
+              "image-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.347826,
+                "vector_score": 0.48034,
+                "fused_score": 0.414083,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.478261,
+                "vector_score": 0.635624,
+                "fused_score": 0.556943,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.278162,
+                "fused_score": 0.139081,
+                "estimated_tokens": 28,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "image-1",
+                "kind": "image",
+                "title": "vase-clear-reference.jpg",
+                "lexical_score": 0.0,
+                "vector_score": 0.329054,
+                "fused_score": 0.164527,
+                "estimated_tokens": 7,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 145,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 121,
+              "total_requirement_tokens": 162,
+              "ratio": 0.746914
+            },
+            "expected_ids": [
+              "image-1",
+              "image-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 0.333333
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "cdb14d7d576ee48962b3dd4d294bf600ef7bf7d1d43c6ae863690ee25b6fa289",
+              "title": "已确认产品说明",
+              "lexical_score": 0.478261,
+              "vector_score": 0.635624,
+              "fused_score": 0.556943,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "db4efc70bacca1cc4058212452720b9c980695691f5d4d7c848af7a9b773c2c9",
+              "title": "要求核对清单",
+              "lexical_score": 0.347826,
+              "vector_score": 0.48034,
+              "fused_score": 0.414083,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "image-1",
+              "kind": "image",
+              "content_sha256": "6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+              "title": "vase-clear-reference.jpg",
+              "lexical_score": 0.0,
+              "vector_score": 0.329054,
+              "fused_score": 0.164527,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "image-2",
+              "kind": "image",
+              "content_sha256": "a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+              "title": "home-scene.jpg",
+              "lexical_score": 0.0,
+              "vector_score": 0.296732,
+              "fused_score": 0.148366,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "a0dc7fcada06f7fc92e6c4c3386b8be82e1694ac9f498b21e5b612dab4df2103",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.278162,
+              "fused_score": 0.139081,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "手工吹制玻璃瓶身",
+          "kind": "exact",
+          "rationale": "精确要求词应检索到对应文字说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 110,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 120,
+              "total_requirement_tokens": 162,
+              "ratio": 0.740741
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.716689,
+                "fused_score": 0.858345,
+                "estimated_tokens": 64,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.726111,
+                "fused_score": 0.863055,
+                "estimated_tokens": 46,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 110,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 120,
+              "total_requirement_tokens": 162,
+              "ratio": 0.740741
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "cdb14d7d576ee48962b3dd4d294bf600ef7bf7d1d43c6ae863690ee25b6fa289",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.726111,
+              "fused_score": 0.863055,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "db4efc70bacca1cc4058212452720b9c980695691f5d4d7c848af7a9b773c2c9",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.716689,
+              "fused_score": 0.858345,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "image-1",
+              "kind": "image",
+              "content_sha256": "6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+              "title": "vase-clear-reference.jpg",
+              "lexical_score": 0.0,
+              "vector_score": 0.2354,
+              "fused_score": 0.1177,
+              "included_in_hybrid": false
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "a0dc7fcada06f7fc92e6c4c3386b8be82e1694ac9f498b21e5b612dab4df2103",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.213684,
+              "fused_score": 0.106842,
+              "included_in_hybrid": false
+            },
+            {
+              "doc_id": "image-2",
+              "kind": "image",
+              "content_sha256": "a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+              "title": "home-scene.jpg",
+              "lexical_score": 0.0,
+              "vector_score": 0.115228,
+              "fused_score": 0.057614,
+              "included_in_hybrid": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-06",
+      "domain": "登山背包",
+      "title": "登山背包详情页与素材整理",
+      "specification": "任务要求：重点呈现防泼水面料与背负系统，画面场景为雨后山脊徒步，并保留肩带加厚与腰封支撑。所有图片与文案需核对，最后必须说明雨罩收纳位置。",
+      "shared_requirements": "共享要求：防泼水面料与背负系统清晰可见，雨后山脊徒步氛围一致，雨罩收纳位置不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "cef825f4cbe4b2bdac81f49dd734f738cf96d7a412bf833bfb3f08041875fbca",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "ecb313a28fda4f3f39fd97879bd7a93a0d05e52147fbc36da3df45a916367871",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "c3ceba5e969bcb4a1a8fdbf92d6eb6d3939d1ec209f9cf2a35ce60085413dd6c",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "e4c60fbe6f89b63c43b3f406ec1383fe24f8809cde6cb080bb3b507c0913ba55",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "雨天长距离徒步的负重装备",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.26087,
+                "vector_score": null,
+                "fused_score": 0.26087,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.217391,
+                "vector_score": null,
+                "fused_score": 0.217391,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.043478,
+                "vector_score": null,
+                "fused_score": 0.043478,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 0.26087,
+                "vector_score": null,
+                "fused_score": 0.26087,
+                "estimated_tokens": 51,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 193,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 124,
+              "total_requirement_tokens": 162,
+              "ratio": 0.765432
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.26087,
+                "vector_score": 0.736181,
+                "fused_score": 0.498525,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.217391,
+                "vector_score": 0.713917,
+                "fused_score": 0.465654,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.043478,
+                "vector_score": 0.475907,
+                "fused_score": 0.259692,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.433672,
+                "fused_score": 0.216836,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 174,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 125,
+              "total_requirement_tokens": 162,
+              "ratio": 0.771605
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "c3ceba5e969bcb4a1a8fdbf92d6eb6d3939d1ec209f9cf2a35ce60085413dd6c",
+              "title": "场景与参数补充",
+              "lexical_score": 0.26087,
+              "vector_score": 0.761895,
+              "fused_score": 0.511382,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "e4c60fbe6f89b63c43b3f406ec1383fe24f8809cde6cb080bb3b507c0913ba55",
+              "title": "要求核对清单",
+              "lexical_score": 0.26087,
+              "vector_score": 0.736181,
+              "fused_score": 0.498525,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "ecb313a28fda4f3f39fd97879bd7a93a0d05e52147fbc36da3df45a916367871",
+              "title": "已确认产品说明",
+              "lexical_score": 0.217391,
+              "vector_score": 0.713917,
+              "fused_score": 0.465654,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.043478,
+              "vector_score": 0.475907,
+              "fused_score": 0.259692,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "cef825f4cbe4b2bdac81f49dd734f738cf96d7a412bf833bfb3f08041875fbca",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.433672,
+              "fused_score": 0.216836,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "防泼水面料与背负系统",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.052632,
+                "vector_score": null,
+                "fused_score": 0.052632,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 51,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 191,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 121,
+              "total_requirement_tokens": 162,
+              "ratio": 0.746914
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.807619,
+                "fused_score": 0.903809,
+                "estimated_tokens": 63,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.775834,
+                "fused_score": 0.887917,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.0,
+                "vector_score": 0.493905,
+                "fused_score": 0.246952,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.052632,
+                "vector_score": 0.42481,
+                "fused_score": 0.238721,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 174,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 125,
+              "total_requirement_tokens": 162,
+              "ratio": 0.771605
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "c3ceba5e969bcb4a1a8fdbf92d6eb6d3939d1ec209f9cf2a35ce60085413dd6c",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.846895,
+              "fused_score": 0.923447,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "e4c60fbe6f89b63c43b3f406ec1383fe24f8809cde6cb080bb3b507c0913ba55",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.807619,
+              "fused_score": 0.903809,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "ecb313a28fda4f3f39fd97879bd7a93a0d05e52147fbc36da3df45a916367871",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.775834,
+              "fused_score": 0.887917,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.0,
+              "vector_score": 0.493905,
+              "fused_score": 0.246952,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "cef825f4cbe4b2bdac81f49dd734f738cf96d7a412bf833bfb3f08041875fbca",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.052632,
+              "vector_score": 0.42481,
+              "fused_score": 0.238721,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-07",
+      "domain": "木制书桌",
+      "title": "木制书桌详情页与素材整理",
+      "specification": "任务要求：重点呈现胡桃木实木台面，画面场景为居家书房工作区，并保留走线槽与圆角打磨。所有图片与文案需核对，最后必须说明承重测试说明。",
+      "shared_requirements": "共享要求：胡桃木实木台面清晰可见，居家书房工作区氛围一致，承重测试说明不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "5ebd59f1d1edba3c0496f27de1994ddf8800fccc8e0211bed181824d0359bf3c",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "e8bd5dc91b3b0382e5d0ad8d45862d3d089740cbdcc82af18e3c1763096596c8",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "b4eeb1b9209b8401336b355a3afcf0fd7a490a81dfdf40fa845e1216c869253d",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "ce1bfd95118f05ace6a1a2e19c950907f5f283d30517712d5d8474767c261fcd",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "在家办公使用的实木桌子",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.190476,
+                "vector_score": null,
+                "fused_score": 0.190476,
+                "estimated_tokens": 60,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.333333,
+                "vector_score": null,
+                "fused_score": 0.333333,
+                "estimated_tokens": 42,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.047619,
+                "vector_score": null,
+                "fused_score": 0.047619,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.142857,
+                "vector_score": null,
+                "fused_score": 0.142857,
+                "estimated_tokens": 31,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 167,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 117,
+              "total_requirement_tokens": 154,
+              "ratio": 0.75974
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.190476,
+                "vector_score": 0.658127,
+                "fused_score": 0.424301,
+                "estimated_tokens": 60,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.333333,
+                "vector_score": 0.722552,
+                "fused_score": 0.527942,
+                "estimated_tokens": 42,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.047619,
+                "vector_score": 0.336588,
+                "fused_score": 0.192104,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.142857,
+                "vector_score": 0.37106,
+                "fused_score": 0.256958,
+                "estimated_tokens": 31,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 167,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 117,
+              "total_requirement_tokens": 154,
+              "ratio": 0.75974
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "e8bd5dc91b3b0382e5d0ad8d45862d3d089740cbdcc82af18e3c1763096596c8",
+              "title": "已确认产品说明",
+              "lexical_score": 0.333333,
+              "vector_score": 0.722552,
+              "fused_score": 0.527942,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "b4eeb1b9209b8401336b355a3afcf0fd7a490a81dfdf40fa845e1216c869253d",
+              "title": "场景与参数补充",
+              "lexical_score": 0.285714,
+              "vector_score": 0.692985,
+              "fused_score": 0.489349,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "ce1bfd95118f05ace6a1a2e19c950907f5f283d30517712d5d8474767c261fcd",
+              "title": "要求核对清单",
+              "lexical_score": 0.190476,
+              "vector_score": 0.658127,
+              "fused_score": 0.424301,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "5ebd59f1d1edba3c0496f27de1994ddf8800fccc8e0211bed181824d0359bf3c",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.142857,
+              "vector_score": 0.37106,
+              "fused_score": 0.256958,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.047619,
+              "vector_score": 0.336588,
+              "fused_score": 0.192104,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "胡桃木实木台面",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 60,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 42,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 48,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 150,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 112,
+              "total_requirement_tokens": 154,
+              "ratio": 0.727273
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.790573,
+                "fused_score": 0.895286,
+                "estimated_tokens": 60,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.756766,
+                "fused_score": 0.878383,
+                "estimated_tokens": 42,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.0,
+                "vector_score": 0.342663,
+                "fused_score": 0.171331,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.317855,
+                "fused_score": 0.158927,
+                "estimated_tokens": 31,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 167,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 117,
+              "total_requirement_tokens": 154,
+              "ratio": 0.75974
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "b4eeb1b9209b8401336b355a3afcf0fd7a490a81dfdf40fa845e1216c869253d",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.800115,
+              "fused_score": 0.900057,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "ce1bfd95118f05ace6a1a2e19c950907f5f283d30517712d5d8474767c261fcd",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.790573,
+              "fused_score": 0.895286,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "e8bd5dc91b3b0382e5d0ad8d45862d3d089740cbdcc82af18e3c1763096596c8",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.756766,
+              "fused_score": 0.878383,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.0,
+              "vector_score": 0.342663,
+              "fused_score": 0.171331,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "5ebd59f1d1edba3c0496f27de1994ddf8800fccc8e0211bed181824d0359bf3c",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.317855,
+              "fused_score": 0.158927,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-08",
+      "domain": "空气炸锅",
+      "title": "空气炸锅详情页与素材整理",
+      "specification": "任务要求：重点呈现热风循环炸篮，画面场景为家庭晚餐厨房，并保留可拆洗不粘内胆与可视窗。所有图片与文案需核对，最后必须说明容量和清洁方式。",
+      "shared_requirements": "共享要求：热风循环炸篮清晰可见，家庭晚餐厨房氛围一致，容量和清洁方式不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "8751d51d43964c70d79f83345fa7fd2018da958d46f77111b318072f303cf14d",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "07b5cf3f2e48bbad4c1a31dcad191c5d8a5b465ecf55b987b4c1be64526e0ef7",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "f094a6126cac39c46ac75a5477ccb100e161f1b0a4cba4c658ba9ef11456e649",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "a48c6caacbefbfa6140aa9be6af042958eba878fccec7104a8e060313395fdd0",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "少油烹饪家庭餐点的厨房电器",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.32,
+                "vector_score": null,
+                "fused_score": 0.32,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.28,
+                "vector_score": null,
+                "fused_score": 0.28,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.08,
+                "vector_score": null,
+                "fused_score": 0.08,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.04,
+                "vector_score": null,
+                "fused_score": 0.04,
+                "estimated_tokens": 31,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 171,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 126,
+              "total_requirement_tokens": 161,
+              "ratio": 0.782609
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.32,
+                "vector_score": 0.52062,
+                "fused_score": 0.42031,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.28,
+                "vector_score": 0.558861,
+                "fused_score": 0.419431,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.08,
+                "vector_score": 0.327908,
+                "fused_score": 0.203954,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.04,
+                "vector_score": 0.426421,
+                "fused_score": 0.23321,
+                "estimated_tokens": 31,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 171,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 126,
+              "total_requirement_tokens": 161,
+              "ratio": 0.782609
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "f094a6126cac39c46ac75a5477ccb100e161f1b0a4cba4c658ba9ef11456e649",
+              "title": "场景与参数补充",
+              "lexical_score": 0.32,
+              "vector_score": 0.557706,
+              "fused_score": 0.438853,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "a48c6caacbefbfa6140aa9be6af042958eba878fccec7104a8e060313395fdd0",
+              "title": "要求核对清单",
+              "lexical_score": 0.32,
+              "vector_score": 0.52062,
+              "fused_score": 0.42031,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "07b5cf3f2e48bbad4c1a31dcad191c5d8a5b465ecf55b987b4c1be64526e0ef7",
+              "title": "已确认产品说明",
+              "lexical_score": 0.28,
+              "vector_score": 0.558861,
+              "fused_score": 0.419431,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "8751d51d43964c70d79f83345fa7fd2018da958d46f77111b318072f303cf14d",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.04,
+              "vector_score": 0.426421,
+              "fused_score": 0.23321,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.08,
+              "vector_score": 0.327908,
+              "fused_score": 0.203954,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "热风循环炸篮",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 50,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 156,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 122,
+              "total_requirement_tokens": 161,
+              "ratio": 0.757764
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "requirement-tail",
+              "evidence-1",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.773441,
+                "fused_score": 0.886721,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.764214,
+                "fused_score": 0.882107,
+                "estimated_tokens": 44,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.0,
+                "vector_score": 0.355279,
+                "fused_score": 0.17764,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.416366,
+                "fused_score": 0.208183,
+                "estimated_tokens": 31,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 171,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 126,
+              "total_requirement_tokens": 161,
+              "ratio": 0.782609
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "f094a6126cac39c46ac75a5477ccb100e161f1b0a4cba4c658ba9ef11456e649",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.785857,
+              "fused_score": 0.892929,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "a48c6caacbefbfa6140aa9be6af042958eba878fccec7104a8e060313395fdd0",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.773441,
+              "fused_score": 0.886721,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "07b5cf3f2e48bbad4c1a31dcad191c5d8a5b465ecf55b987b4c1be64526e0ef7",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.764214,
+              "fused_score": 0.882107,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "8751d51d43964c70d79f83345fa7fd2018da958d46f77111b318072f303cf14d",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.416366,
+              "fused_score": 0.208183,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.0,
+              "vector_score": 0.355279,
+              "fused_score": 0.17764,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-09",
+      "domain": "儿童保温水杯",
+      "title": "儿童保温水杯详情页与素材整理",
+      "specification": "任务要求：重点呈现食品级不锈钢内胆，画面场景为上学与公园出行，并保留防呛吸管杯盖与防滑杯套。所有图片与文案需核对，最后必须说明保温时长与杯盖清洗。",
+      "shared_requirements": "共享要求：食品级不锈钢内胆清晰可见，上学与公园出行氛围一致，保温时长与杯盖清洗不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "af18212d1b08b6cd45597e5ca4916f9079a929815ed1989fe82a7cc0509fb489",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "5382190b7101c263aa56a22d5aca5c113650e840940c842f8c80dbe929170ed3",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "99b0402c78a24961f1d59d664824f4a20a65d0b8282d66d4791eab564c1ba0bd",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "06e6249cd0f43a9839ca1e8e8776494b415333873406dd42b381f5855ec2d5c4",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "孩子外出喝水用的防漏杯子",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.136364,
+                "vector_score": null,
+                "fused_score": 0.136364,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.227273,
+                "vector_score": null,
+                "fused_score": 0.227273,
+                "estimated_tokens": 51,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.045455,
+                "vector_score": null,
+                "fused_score": 0.045455,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.045455,
+                "vector_score": null,
+                "fused_score": 0.045455,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 184,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 130,
+              "total_requirement_tokens": 166,
+              "ratio": 0.783133
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.136364,
+                "vector_score": 0.621607,
+                "fused_score": 0.378986,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.227273,
+                "vector_score": 0.725849,
+                "fused_score": 0.476561,
+                "estimated_tokens": 51,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.045455,
+                "vector_score": 0.362144,
+                "fused_score": 0.2038,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.045455,
+                "vector_score": 0.441179,
+                "fused_score": 0.243317,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 184,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 130,
+              "total_requirement_tokens": 166,
+              "ratio": 0.783133
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "5382190b7101c263aa56a22d5aca5c113650e840940c842f8c80dbe929170ed3",
+              "title": "已确认产品说明",
+              "lexical_score": 0.227273,
+              "vector_score": 0.725849,
+              "fused_score": 0.476561,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "99b0402c78a24961f1d59d664824f4a20a65d0b8282d66d4791eab564c1ba0bd",
+              "title": "场景与参数补充",
+              "lexical_score": 0.227273,
+              "vector_score": 0.673393,
+              "fused_score": 0.450333,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "06e6249cd0f43a9839ca1e8e8776494b415333873406dd42b381f5855ec2d5c4",
+              "title": "要求核对清单",
+              "lexical_score": 0.136364,
+              "vector_score": 0.621607,
+              "fused_score": 0.378986,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "af18212d1b08b6cd45597e5ca4916f9079a929815ed1989fe82a7cc0509fb489",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.045455,
+              "vector_score": 0.441179,
+              "fused_score": 0.243317,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.045455,
+              "vector_score": 0.362144,
+              "fused_score": 0.2038,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "食品级不锈钢内胆",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 51,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.133333,
+                "vector_score": null,
+                "fused_score": 0.133333,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.066667,
+                "vector_score": null,
+                "fused_score": 0.066667,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 184,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 130,
+              "total_requirement_tokens": 166,
+              "ratio": 0.783133
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-2",
+              "evidence-1",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.63079,
+                "fused_score": 0.815395,
+                "estimated_tokens": 67,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.656898,
+                "fused_score": 0.828449,
+                "estimated_tokens": 51,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.133333,
+                "vector_score": 0.334034,
+                "fused_score": 0.233683,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.066667,
+                "vector_score": 0.390403,
+                "fused_score": 0.228535,
+                "estimated_tokens": 32,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 184,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 130,
+              "total_requirement_tokens": 166,
+              "ratio": 0.783133
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 0.5
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "99b0402c78a24961f1d59d664824f4a20a65d0b8282d66d4791eab564c1ba0bd",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.70792,
+              "fused_score": 0.85396,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "5382190b7101c263aa56a22d5aca5c113650e840940c842f8c80dbe929170ed3",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.656898,
+              "fused_score": 0.828449,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "06e6249cd0f43a9839ca1e8e8776494b415333873406dd42b381f5855ec2d5c4",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.63079,
+              "fused_score": 0.815395,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.133333,
+              "vector_score": 0.334034,
+              "fused_score": 0.233683,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "af18212d1b08b6cd45597e5ca4916f9079a929815ed1989fe82a7cc0509fb489",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.066667,
+              "vector_score": 0.390403,
+              "fused_score": 0.228535,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "dev-10",
+      "domain": "便携咖啡杯",
+      "title": "便携咖啡杯详情页与素材整理",
+      "specification": "任务要求：重点呈现双层真空杯身，画面场景为通勤地铁与办公室，并保留防漏旋盖与防烫杯口。所有图片与文案需核对，最后必须说明容量与杯套材质。",
+      "shared_requirements": "共享要求：双层真空杯身清晰可见，通勤地铁与办公室氛围一致，容量与杯套材质不可遗漏。",
+      "token_budget": 500,
+      "limit": 4,
+      "documents": [
+        {
+          "id": "distractor-1",
+          "kind": "text",
+          "title": "其他产品对比资料",
+          "content_sha256": "098dfb6eacd049b4ddabe9a5ff303befa56d18d2cdd57ba5b63f8b809f0854a8",
+          "asset": null
+        },
+        {
+          "id": "distractor-2",
+          "kind": "text",
+          "title": "拍摄流程便签",
+          "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+          "asset": null
+        },
+        {
+          "id": "evidence-1",
+          "kind": "text",
+          "title": "已确认产品说明",
+          "content_sha256": "84fbe30c25e4a255fb718d02d23184896ab597f4a09ffff46944834983caa844",
+          "asset": null
+        },
+        {
+          "id": "evidence-2",
+          "kind": "text",
+          "title": "场景与参数补充",
+          "content_sha256": "0f404def6a9961db345ec99ae28b41bdbd099d74b0b4f19162f21b36bce66745",
+          "asset": null
+        },
+        {
+          "id": "requirement-tail",
+          "kind": "text",
+          "title": "要求核对清单",
+          "content_sha256": "43fa7d8918daa24ef5af063b2295ad0d22e691eb79896e686082ab16f67db581",
+          "asset": null
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "q-semantic",
+          "query": "上班路上携带热饮的随行杯",
+          "kind": "semantic",
+          "rationale": "语义查询应找到产品事实与场景说明",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.045455,
+                "vector_score": null,
+                "fused_score": 0.045455,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.090909,
+                "vector_score": null,
+                "fused_score": 0.090909,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 0.090909,
+                "vector_score": null,
+                "fused_score": 0.090909,
+                "estimated_tokens": 50,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 157,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 120,
+              "total_requirement_tokens": 160,
+              "ratio": 0.75
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-2",
+              "distractor-1"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 0.045455,
+                "vector_score": 0.625171,
+                "fused_score": 0.335313,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 0.090909,
+                "vector_score": 0.659885,
+                "fused_score": 0.375397,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.0,
+                "vector_score": 0.462683,
+                "fused_score": 0.231342,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.393903,
+                "fused_score": 0.196952,
+                "estimated_tokens": 30,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 171,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 124,
+              "total_requirement_tokens": 160,
+              "ratio": 0.775
+            },
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 0.5,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "84fbe30c25e4a255fb718d02d23184896ab597f4a09ffff46944834983caa844",
+              "title": "已确认产品说明",
+              "lexical_score": 0.090909,
+              "vector_score": 0.659885,
+              "fused_score": 0.375397,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "0f404def6a9961db345ec99ae28b41bdbd099d74b0b4f19162f21b36bce66745",
+              "title": "场景与参数补充",
+              "lexical_score": 0.090909,
+              "vector_score": 0.649904,
+              "fused_score": 0.370407,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "43fa7d8918daa24ef5af063b2295ad0d22e691eb79896e686082ab16f67db581",
+              "title": "要求核对清单",
+              "lexical_score": 0.045455,
+              "vector_score": 0.625171,
+              "fused_score": 0.335313,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.0,
+              "vector_score": 0.462683,
+              "fused_score": 0.231342,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "098dfb6eacd049b4ddabe9a5ff303befa56d18d2cdd57ba5b63f8b809f0854a8",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.393903,
+              "fused_score": 0.196952,
+              "included_in_hybrid": true
+            }
+          ]
+        },
+        {
+          "query_id": "q-exact",
+          "query": "双层真空杯身",
+          "kind": "exact",
+          "rationale": "精确要求词应找到产品说明与要求清单",
+          "lexical": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-2",
+                "kind": "text",
+                "title": "场景与参数补充",
+                "lexical_score": 1.0,
+                "vector_score": null,
+                "fused_score": 1.0,
+                "estimated_tokens": 50,
+                "selection_reason": "relevance",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 157,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 120,
+              "total_requirement_tokens": 160,
+              "ratio": 0.75
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "hybrid": {
+            "raw_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "deduped_ranking": [
+              "evidence-1",
+              "evidence-2",
+              "requirement-tail",
+              "distractor-1",
+              "distractor-2"
+            ],
+            "duplicates_merged": 0,
+            "selected": [
+              {
+                "doc_id": "requirement-tail",
+                "kind": "text",
+                "title": "要求核对清单",
+                "lexical_score": 1.0,
+                "vector_score": 0.758214,
+                "fused_score": 0.879107,
+                "estimated_tokens": 62,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "evidence-1",
+                "kind": "text",
+                "title": "已确认产品说明",
+                "lexical_score": 1.0,
+                "vector_score": 0.780587,
+                "fused_score": 0.890294,
+                "estimated_tokens": 45,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-2",
+                "kind": "text",
+                "title": "拍摄流程便签",
+                "lexical_score": 0.0,
+                "vector_score": 0.368417,
+                "fused_score": 0.184208,
+                "estimated_tokens": 34,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              },
+              {
+                "doc_id": "distractor-1",
+                "kind": "text",
+                "title": "其他产品对比资料",
+                "lexical_score": 0.0,
+                "vector_score": 0.394134,
+                "fused_score": 0.197067,
+                "estimated_tokens": 30,
+                "selection_reason": "requirement_coverage",
+                "merged_ids": [],
+                "duplicate_count": 0
+              }
+            ],
+            "used_tokens": 171,
+            "token_budget": 500,
+            "coverage": {
+              "covered_requirement_tokens": 124,
+              "total_requirement_tokens": 160,
+              "ratio": 0.775
+            },
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "recall_at_limit_raw": 1.0,
+            "recall_at_limit_deduped": 1.0,
+            "selected_recall": 1.0,
+            "mrr_raw": 1.0
+          },
+          "raw_scores": [
+            {
+              "doc_id": "evidence-1",
+              "kind": "text",
+              "content_sha256": "84fbe30c25e4a255fb718d02d23184896ab597f4a09ffff46944834983caa844",
+              "title": "已确认产品说明",
+              "lexical_score": 1.0,
+              "vector_score": 0.780587,
+              "fused_score": 0.890294,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "evidence-2",
+              "kind": "text",
+              "content_sha256": "0f404def6a9961db345ec99ae28b41bdbd099d74b0b4f19162f21b36bce66745",
+              "title": "场景与参数补充",
+              "lexical_score": 1.0,
+              "vector_score": 0.77226,
+              "fused_score": 0.88613,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "requirement-tail",
+              "kind": "text",
+              "content_sha256": "43fa7d8918daa24ef5af063b2295ad0d22e691eb79896e686082ab16f67db581",
+              "title": "要求核对清单",
+              "lexical_score": 1.0,
+              "vector_score": 0.758214,
+              "fused_score": 0.879107,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-1",
+              "kind": "text",
+              "content_sha256": "098dfb6eacd049b4ddabe9a5ff303befa56d18d2cdd57ba5b63f8b809f0854a8",
+              "title": "其他产品对比资料",
+              "lexical_score": 0.0,
+              "vector_score": 0.394134,
+              "fused_score": 0.197067,
+              "included_in_hybrid": true
+            },
+            {
+              "doc_id": "distractor-2",
+              "kind": "text",
+              "content_sha256": "a695d873fdb29a9db9c1d97267252b10d35c7e5d4c7f2c3bed0ad2830891de4d",
+              "title": "拍摄流程便签",
+              "lexical_score": 0.0,
+              "vector_score": 0.368417,
+              "fused_score": 0.184208,
+              "included_in_hybrid": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

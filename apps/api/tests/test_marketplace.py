@@ -63,7 +63,7 @@ def test_snapshot_edit_unpublish_and_anonymous_isolation(client, market):
     client.cookies.clear()
     out = ok(client.get(public))
     assert out['payload']['title'] == 'Public title'
-    assert set(out) == {'id', 'workspace_id', 'kind', 'publisher_name', 'version', 'payload', 'available_quantity', 'published_at'}
+    assert set(out) == {'id', 'workspace_id', 'kind', 'publisher_name', 'version', 'payload', 'available_quantity', 'published_at', 'heat'}
     assert 'market-creator@' not in str(out) and 'storage_key' not in str(out)
     assert client.get(path).status_code == 401
     auth(client, m['ct'])

@@ -1,0 +1,12 @@
+[
+  {"id": "zh-camp", "text": "户外露营的帐篷和营地", "language": "zh", "note": "先导固定查询，事先登记"},
+  {"id": "zh-living", "text": "客厅里的玻璃花瓶和陶瓷杯", "language": "zh", "note": "先导固定查询，事先登记"},
+  {"id": "zh-headphone", "text": "头戴式无线耳机产品图", "language": "zh", "note": "先导固定查询，事先登记"},
+  {"id": "zh-desk", "text": "机械键盘和夜晚创作桌面", "language": "zh", "note": "先导固定查询，事先登记"},
+  {"id": "zh-afternoon", "text": "午后窗边桌上的白瓷杯碟和书", "language": "zh", "note": "先导固定查询，事先登记"},
+  {"id": "en-tent", "text": "tent camping site", "language": "en", "note": "先导固定查询，事先登记"},
+  {"id": "en-headphone", "text": "headphone product", "language": "en", "note": "先导固定查询，事先登记"},
+  {"id": "en-keyboard", "text": "mechanical keyboard desk", "language": "en", "note": "先导固定查询，事先登记"},
+  {"id": "en-home", "text": "ceramic mug home", "language": "en", "note": "先导固定查询，事先登记"},
+  {"id": "en-vase", "text": "glass vase flower", "language": "en", "note": "先导固定查询，事先登记"}
+]

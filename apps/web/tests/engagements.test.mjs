@@ -17,7 +17,7 @@ test('overall projects live within cooperation navigation and never cross into c
   const id='845ea1f2-cf93-4a3b-88f1-bb7c49c58dd6';
   const route=`/app/${space.id}/engagements/${id}`;
   const nav=workspaceNavigation(space);
-  assert.equal(nav.main.length,5);
+  assert.equal(nav.main.length,6);
   assert.equal(activeNavigationGroup(nav,route)?.id,'cooperation');
   assert.equal(loginDestination([space],route),route);
   assert.equal(devRoleDestination(space.id,'member',route),route);

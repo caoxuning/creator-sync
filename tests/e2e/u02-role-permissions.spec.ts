@@ -427,7 +427,7 @@ test('U02 creator viewer removal and creator admin demotion revoke U02 writes, k
     await expect(adminPage.getByRole('navigation', { name: '主要导航', exact: true }).getByRole('link', { name: '工作台', exact: true })).toBeVisible();
     await adminPage.goto(`/app/${cw.id}/members`);
     await expect(adminPage.locator('.workspace-identity')).toContainText('只读成员');
-    const management = adminPage.getByRole('navigation', { name: '工作区管理页面', exact: true });
+    const management = adminPage.getByRole('navigation', { name: '管理页面', exact: true });
     await expect(management.getByRole('link', { name: '预算与收支', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '经营统计', exact: true })).toHaveCount(0);
     await expect(management.getByRole('link', { name: '操作记录', exact: true })).toHaveCount(0);

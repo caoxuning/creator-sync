@@ -92,6 +92,7 @@ class PublicListing(BaseModel):
     payload: MarketPayload
     available_quantity: int | None
     published_at: datetime
+    heat: int = 0
 
 
 class MarketListingOut(BaseModel):
@@ -180,6 +181,29 @@ class ApplicationOut(BaseModel):
     quantity: int
     source_current: bool
     cooperation_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class CreatorInvitationInput(MarketInput):
+    listing_id: UUID
+    listing_version: Revision
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
+
+class CreatorInvitationOut(BaseModel):
+    id: UUID
+    workspace_id: UUID
+    sender_name: str
+    version: int
+    status: Literal['pending', 'accepted', 'declined', 'withdrawn']
+    listing_id: UUID
+    listing_version: int
+    listing_title: str
+    target_workspace_id: UUID
+    target_name: str
+    message: str
+    conversation_id: UUID | None
     created_at: datetime
     updated_at: datetime
 

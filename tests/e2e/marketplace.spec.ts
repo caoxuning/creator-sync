@@ -87,7 +87,7 @@ test('creator work editor uploads real images and explicitly republishes a new p
   try {
     const cw=await call(creator.context,'/workspaces','POST',{name:'作品编辑验收团队',kind:'creator'});
     const mp=`/workspaces/${cw.id}/marketplace`;
-    const page=await creator.context.newPage();await page.goto(`/app/${cw.id}/marketplace`);
+    const page=await creator.context.newPage();await page.goto(`/app/${cw.id}/marketplace?tab=work`);
     await page.getByRole('button',{name:'新建作品',exact:true}).click();
     let editor=page.getByRole('dialog',{name:'新建作品',exact:true});
     await editor.getByLabel('标题',{exact:true}).fill('露营展示图 · 测试公开作品');
@@ -129,7 +129,7 @@ test('brand public summary is prepared separately and only managers can publish 
   try {
     let brief=await call(f.owner.context,`${f.base}/briefs`,'POST',{brand_id:f.brand.id,title:'公开摘要源需求',objective:'内部目的',audience:'保密的受众信息',requirements:'保密的制作细则',channel:'website',content_type:'image',quantity:3,due_date:'2028-01-20',budget_minor:30000});
     brief=await call(f.owner.context,`${f.base}/briefs/${brief.id}`,'PATCH',{version:brief.version,status:'ready'});
-    const page=await f.owner.context.newPage();await page.goto(`/app/${f.ws.id}/marketplace`);
+    const page=await f.owner.context.newPage();await page.goto(`/app/${f.ws.id}/marketplace?tab=demands`);
     await page.getByRole('button',{name:'新建公开需求',exact:true}).click();
     const editor=page.getByRole('dialog',{name:'新建公开需求',exact:true});
     await editor.getByLabel('关联需求简报',{exact:true}).selectOption(brief.id);
@@ -138,6 +138,7 @@ test('brand public summary is prepared separately and only managers can publish 
     await editor.getByRole('button',{name:'核对并保存草稿',exact:true}).click();
     await page.getByRole('alertdialog').getByRole('button',{name:'确认保存草稿',exact:true}).click();
     await expect(editor).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'发布需求 三张商品图公开招募 · 页面验收',exact:true})).toBeVisible();
     const listing=(await call(f.owner.context,`${f.wp}/marketplace/listings?kind=demand`)).items[0];
     await page.getByRole('button',{name:'发布需求 三张商品图公开招募 · 页面验收',exact:true}).click();
     await page.getByRole('alertdialog').getByRole('button',{name:'取消',exact:true}).click();
@@ -162,9 +163,9 @@ test('anonymous discovery is a usable browsing page, not a login wall',async({br
   try {
     const page=await context.newPage();await page.goto('/discover');
     await expect(page.getByRole('heading',{name:'发现作品与服务',exact:true})).toBeVisible();
-    await expect(page.getByRole('tab',{name:'作品',exact:true})).toBeVisible();
-    await expect(page.getByRole('tab',{name:'服务套餐',exact:true})).toBeVisible();
-    await expect(page.getByRole('tab',{name:'公开需求',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'作品',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'服务套餐',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'公开需求',exact:true})).toBeVisible();
     await expect(page.locator('.market-pagination')).toBeVisible();
     for(const img of await page.locator('.market-gallery img').all()) {
       await img.scrollIntoViewIfNeeded();

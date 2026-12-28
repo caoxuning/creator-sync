@@ -5,7 +5,6 @@ import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from '@/lib/api';
 import type { User } from '@/lib/types';
 import { useSession } from './session';
-import { Shell } from './shell';
 import { DateText, Feedback } from './ui';
 
 export function Account() {
@@ -22,7 +21,7 @@ export function Account() {
     catch (reason) { setError(errorMessage(reason)); }
     finally { setBusy(false); }
   }
-  return <Shell><div className="page-heading"><div><span className="eyebrow">个人空间</span><h1>账户设置</h1></div><a className="text-link" href="/complaints">我的投诉</a></div>
+  return <div className="page-shell"><div className="page-heading"><div><span className="eyebrow">个人空间</span><h1>账户设置</h1></div><a className="text-link" href="/complaints">我的投诉</a></div>
     <section className="settings-section"><div className="section-label"><h2>基本信息</h2></div>
       <form onSubmit={save} className="form-stack settings-form"><Feedback error={error} success={success} />
         <div className="field"><label htmlFor="account-name">姓名</label><input id="account-name" name="name" required maxLength={80} defaultValue={user?.name} disabled={busy} /></div>
@@ -31,5 +30,5 @@ export function Account() {
         <div><button className="button primary" type="submit" disabled={busy}><Save size={16} aria-hidden="true" />{busy ? '正在保存...' : '保存更改'}</button></div>
       </form>
     </section>
-  </Shell>;
+  </div>;
 }

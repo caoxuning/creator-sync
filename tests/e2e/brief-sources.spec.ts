@@ -637,7 +637,7 @@ test("manual creation response does not navigate after leaving the brief view", 
     await saved;
     await f.page.goBack();
     await expect(f.page.getByRole("dialog")).toHaveCount(0);
-    await f.page.getByRole("link", { name: "品牌与商品", exact: true }).click();
+    await f.page.getByRole("navigation", { name: "主要导航" }).getByRole("link", { name: "资料", exact: true }).click();
     await expect(f.page).toHaveURL(`${origin}/app/${f.ws.id}/catalog`);
     await f.page.getByTestId('workspace-switch').selectOption(other.id);
     await expect(f.page).toHaveURL(`${origin}/app/${other.id}/catalog`);

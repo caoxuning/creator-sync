@@ -43,12 +43,13 @@ test('login keeps its behaviour and test hooks in the split layout', () => {
   assert.match(src, /示意/, 'sample strip must be labelled as design-only');
 });
 
-test('shell keeps every navigation hook while grouping the rail', () => {
+test('shell keeps every navigation hook while grouping the rail into six modules', () => {
   const src = read('src/components/shell.tsx');
-  for (const hook of ['data-testid="workspace-switch"', 'aria-label="主要导航"', 'id="brand-primary-nav"', 'id="brand-management-nav"', 'aria-label="工作区管理入口"', '收起侧栏', '展开侧栏', '打开导航', '关闭导航', 'section-navigation', '退出登录', 'bcp:rail-collapsed', '跳至主要内容', '当前位置'])
+  for (const hook of ['data-testid="workspace-switch"', 'aria-label="主要导航"', 'id="brand-primary-nav"', '收起侧栏', '展开侧栏', '打开导航', '关闭导航', 'section-navigation', '退出登录', 'bcp:rail-collapsed', '跳至主要内容', '当前位置'])
     assert.ok(src.includes(hook), `shell hook missing: ${hook}`);
+  // 管理 is the sixth module inside the single primary navigation; no separate management rail block remains.
+  assert.ok(!src.includes('id="brand-management-nav"'), 'legacy management rail block must be gone');
   assert.match(src, /rail-caption[^>]*>协作</, 'collaboration group caption missing');
-  assert.match(src, /rail-caption[^>]*>管理</, 'management group caption missing');
 });
 
 test('workspace list becomes rows but keeps creation hooks and empty state', () => {

@@ -1,8 +1,8 @@
 import uuid
 from datetime import UTC, date, datetime
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, String, Text, UniqueConstraint, func, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, REAL, String, Text, UniqueConstraint, func, text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -748,6 +748,32 @@ class CreatorProductionUpload(Identity, Base):
     published_media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("catalog_media.id"), unique=True)
 
 
+class EvidenceEmbedding(Identity, Base):
+    __tablename__ = "evidence_embedding"
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "project_id", "evidence_id", "source_version", "content_sha256", "model_fingerprint", name="uq_evidence_embedding_key"),
+        CheckConstraint(
+            "source_version > 0 AND vector_dimension = 2048 AND cardinality(vector) = 2048 "
+            "AND char_length(content_sha256) = 64 AND char_length(model_fingerprint) = 64 "
+            "AND ((kind = 'text' AND media_id IS NULL AND media_kind IS NULL) OR "
+            "(kind = 'image' AND media_id IS NOT NULL AND media_kind IN ('shared', 'upload')))",
+            name="evidence_embedding_limits",
+        ),
+        Index("ix_evidence_embedding_lookup", "workspace_id", "project_id", "source_version", "model_fingerprint"),
+    )
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("brand_projects.id", ondelete="CASCADE"))
+    evidence_id: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(8))
+    source_version: Mapped[int] = mapped_column(Integer)
+    media_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    media_kind: Mapped[str | None] = mapped_column(String(8))
+    content_sha256: Mapped[str] = mapped_column(String(64))
+    model_fingerprint: Mapped[str] = mapped_column(String(64))
+    vector: Mapped[list[float]] = mapped_column(ARRAY(REAL))
+    vector_dimension: Mapped[int] = mapped_column(Integer, default=2048, server_default="2048")
+
+
 class CreatorProductionSubmission(Identity, Base):
     __tablename__ = "creator_production_submissions"
     __table_args__ = (
@@ -883,6 +909,24 @@ class MarketApplication(Identity, Revision, Base):
     message: Mapped[str] = mapped_column(Text)
     quantity: Mapped[int] = mapped_column(Integer)
     cooperation_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey('cooperations.id'), unique=True)
+
+
+class MarketCreatorInvitation(Identity, Revision, Base):
+    __tablename__ = 'market_creator_invitations'
+    __table_args__ = (
+        UniqueConstraint('workspace_id', 'target_workspace_id', 'listing_id', name='uq_market_creator_invitation'),
+        CheckConstraint("version > 0 AND listing_version > 0 AND status IN ('pending','accepted','declined','withdrawn') AND workspace_id != target_workspace_id AND char_length(target_name) BETWEEN 1 AND 100 AND char_length(btrim(message)) BETWEEN 1 AND 4000", name='market_creator_invitation_limits'),
+        Index('ix_market_creator_invitations_target', 'target_workspace_id', 'created_at', 'id'),
+    )
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('workspaces.id'))
+    target_workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('workspaces.id'))
+    listing_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('market_listings.id'))
+    listing_version: Mapped[int] = mapped_column(Integer)
+    listing_snapshot: Mapped[dict] = mapped_column(JSONB)
+    target_name: Mapped[str] = mapped_column(String(100))
+    status: Mapped[str] = mapped_column(String(16), default='pending', server_default='pending')
+    message: Mapped[str] = mapped_column(Text)
+    conversation_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), unique=True)
 
 
 class ProjectMilestone(Identity, Revision, Base):

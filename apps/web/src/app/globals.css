@@ -478,3 +478,343 @@ textarea { resize: vertical; min-height: 100px; }
 [data-theme="night"] .theme-toggle { color: var(--lime); }
 [data-theme="night"] .theme-toggle .theme-sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
 [data-theme="night"] .theme-toggle .theme-moon { opacity: 1; transform: none; }
+
+/* ── 2026-12-24 壳层重构（docs/design-review/2026-12-24-前端重构审计.md）──
+   F「苔原与潮池」延伸到应用壳层：稳定的顶栏锚点、昼夜页面入场、分格面板与空态框。
+   日间令牌（--sheet/--paper/状态线色）保持逐字节不变，既有像素断言不受影响。 */
+:root {
+  --panel-shadow: 0 1px 0 #1719140A, 0 18px 40px -28px #17191440;
+  --page-wash-a: #EFF3D8A6;
+  --page-wash-b: #E7ECE0A6;
+  --topbar-veil: #FBFBF8D9;
+  --motion-out: cubic-bezier(.22, 1, .36, 1);
+}
+[data-theme="night"] {
+  --panel-shadow: 0 1px 0 #0000004D, 0 22px 48px -30px #000000B3;
+  --page-wash-a: #123B3699;
+  --page-wash-b: #1A2B4A80;
+  --topbar-veil: #0C1420D9;
+}
+/* 画布：日间苔原薄雾、夜间池光，极轻的两团径向渐层；保持 --paper 底色。 */
+.app-frame .main-column {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(72rem 32rem at 104% -8%, var(--page-wash-a), transparent 62%),
+    radial-gradient(52rem 28rem at -10% 110%, var(--page-wash-b), transparent 60%);
+}
+/* 顶栏吸顶：长页面滚动时位置锚点不丢，毛玻璃让内容从下方轻柔滑过。 */
+.app-frame .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--topbar-veil);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  backdrop-filter: blur(14px) saturate(1.12);
+}
+.page-shell { min-width: 0; }
+
+/* 侧栏身份框高度恒定：工作区加载中、个人空间、平台管理都与工作区态同高，导航首项不上下跳。 */
+.brand-frame .workspace-identity { height: 67px; min-height: 67px; overflow: hidden; }
+.brand-frame .workspace-mark.platform { color: var(--lime); background: var(--ink); border-color: var(--ink); }
+.brand-frame .workspace-identity.loading-identity .workspace-mark { animation: rail-wait 1.6s ease-in-out infinite; }
+.brand-frame .workspace-identity.loading-identity strong,
+.brand-frame .workspace-identity.loading-identity span { opacity: .6; }
+@keyframes rail-wait { 0%, 100% { opacity: .4; } 50% { opacity: .85; } }
+/* 侧栏激活项：左侧生长条随切换滑动到位。 */
+.brand-frame .nav-link { transition: background .18s ease, color .18s ease, transform .18s var(--motion-out); }
+.brand-frame .nav-link:active { transform: scale(.985); }
+.brand-frame .nav-link::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 3px;
+  background: var(--lime-ink);
+  transform: translateY(-50%);
+  transition: height .24s var(--motion-out);
+}
+.brand-frame .nav-link.active::before { height: 18px; }
+.brand-frame[data-collapsed="true"] .nav-link::before { display: none; }
+
+/* 分组标签页：激活下划线改由 Motion layoutId 的 .section-active-bar 在标签间滑动；
+   旧静态规则保留选择器（第一轮契约），内容停用以免与滑动条重叠。 */
+.section-navigation .section-link { position: relative; }
+.section-link { position: relative; }
+.section-link::after { content: none; }
+.section-link.active { border-bottom-color: transparent; }
+.section-link.active::after { content: none; }
+.section-active-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--foreground);
+  pointer-events: none;
+}
+
+/* 路由入场（F 物理）：日间 page-rise 如种子破土、雾散聚焦；夜间 page-lumen 如池光点亮。
+   fill-mode 用 backwards：动画结束后不残留 filter/transform，避免影响页内 fixed 元素。 */
+@keyframes page-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes page-lumen {
+  from { opacity: 0; transform: scale(.992); filter: brightness(.86); }
+  to { opacity: 1; transform: none; filter: brightness(1); }
+}
+.brand-page-content { animation: page-rise .5s var(--motion-out) backwards; }
+[data-theme="night"] .brand-page-content { animation: page-lumen .56s ease-out backwards; }
+
+/* 统一分格：列表/队列/表格容器装进「样片台」面板（圆角、细线、浮起阴影）。 */
+.app-frame .main-content :is(.pg-list, .po-queue, .pa-list, .complaints-list, .coop-list) {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+  padding-inline: 16px;
+}
+/* 第二轮补齐：计划表、供需列表、创作者作品列表、合作方名录沿用同一面板。 */
+.app-frame .main-content :is(.plan-table, .market-list, .mc-list, .bw-partner-directory) {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+  padding-inline: 16px;
+}
+/* 空态不再是空白里的一行小字：虚线样片框 + 上下渐隐的纸面。 */
+.brand-page-content :is(.empty, .brand-empty, .cat-empty, .po-empty, .pg-empty, .pa-empty, .complaints-empty, .fin-empty, .LibraryEmpty, .InboxEmpty, .MessagingEmpty, .coop-empty, .market-empty, .creative-empty, .production-empty, .rs-empty, .dp-empty, .pc-empty, .change-empty, .mc-empty, .te-empty) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 200px;
+  padding: 36px 24px;
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--sheet), color-mix(in srgb, var(--sheet) 55%, transparent));
+}
+.brand-page-content :is(.empty, .brand-empty, .cat-empty, .po-empty, .pg-empty, .pa-empty, .complaints-empty, .fin-empty, .LibraryEmpty, .InboxEmpty, .MessagingEmpty, .coop-empty, .market-empty, .creative-empty, .production-empty, .rs-empty, .dp-empty, .pc-empty, .change-empty, .mc-empty, .te-empty) > svg {
+  color: var(--frame-caption);
+}
+.brand-page-content .cat-empty.compact { min-height: 140px; padding: 24px 16px; }
+/* 面板内自带的空态不再套第二层虚框。 */
+.app-frame .main-content :is(.pg-list > .pg-empty, .po-queue + .po-empty, .pa-list > .pa-empty, .complaints-list > .complaints-empty) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 160px;
+}
+
+/* 操作手感：按钮按下下沉、主按钮悬停投影；对话框弹簧入场。 */
+.button {
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--motion-out), box-shadow 180ms ease;
+}
+.button:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+.button.primary:hover:not(:disabled),
+.button.danger:hover:not(:disabled) { box-shadow: 0 10px 20px -12px var(--ink); }
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.modal-overlay { animation: overlay-in .2s ease-out; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.modal { animation: modal-in .3s var(--motion-out); }
+
+/* 平台管理页并入壳层后的标题区与二级导航（平台导航）。 */
+.platform-page { background: transparent; min-height: 0; }
+.platform-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+.platform-eyebrow svg { width: 20px; height: 20px; padding: 3px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); box-sizing: border-box; }
+.platform-meta { margin-top: 8px; color: var(--body); font-size: 13px; }
+.platform-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; border-bottom: 1px solid var(--line); }
+.platform-tab, .platform-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--secondary);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: color .18s ease, border-color .18s ease;
+}
+.platform-tab:hover, .platform-logout:hover:not(:disabled) { color: var(--ink); }
+.platform-tab.current { color: var(--foreground); font-weight: 650; border-bottom-color: var(--foreground); }
+.platform-logout { color: var(--muted); }
+.platform-page > header.page-heading, .complaints > header.page-heading { border: 0; padding-bottom: 0; }
+
+/* ── 2026-12-24 第二轮精修（docs/design-review/2026-12-24-前端重构审计.md §第二轮）──
+   参考 Linear 的 ⌘K 命令层、Motion layoutId 的共享布局滑动、Emil Kowalski 的入出场尺度规则：
+   命令面板叠加在可见导航之上；激活指示滑动而非硬切；页内分块依次入场；剩余平面列表装框；页级标题统一尺度。 */
+
+/* 侧栏激活指示：同一 layoutId 的黄绿「样片」在两个导航组之间滑动（Motion 弹簧，无过冲）。
+   链接自身的激活底色清空，由滑动药丸着色；选择器需压过品牌页的 .brand-frame .nav-link.active。 */
+.brand-frame .nav-link { position: relative; isolation: isolate; }
+.brand-frame .sidebar .nav-link.active,
+.brand-frame .sidebar .nav-link.active:hover { background: transparent; }
+.rail-active-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--lime);
+  pointer-events: none;
+}
+
+/* 页内分块入场：子块依次上升淡入（日间与夜间通用，夜间颜色由令牌切换；reduced-motion 全局压停）。 */
+@keyframes block-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.brand-page-content > * { animation: block-rise .46s var(--motion-out) backwards; }
+.brand-page-content > :nth-child(2) { animation-delay: .05s; }
+.brand-page-content > :nth-child(3) { animation-delay: .1s; }
+.brand-page-content > :nth-child(4) { animation-delay: .15s; }
+.brand-page-content > :nth-child(5) { animation-delay: .2s; }
+/* 单根包裹的页面（工作台、经营统计、平台管理）同样分块入场：根容器不再重复入场，改由内部各区块依次升起。 */
+.brand-page-content > :is(.brand-home, .reporting, .pa) { animation: none; }
+.brand-page-content > :is(.brand-home, .reporting) > *,
+.brand-page-content > .pa > .pa-main > * { animation: block-rise .46s var(--motion-out) backwards; }
+.brand-page-content > :is(.brand-home, .reporting) > :nth-child(2),
+.brand-page-content > .pa > .pa-main > :nth-child(2) { animation-delay: .05s; }
+.brand-page-content > :is(.brand-home, .reporting) > :nth-child(3),
+.brand-page-content > .pa > .pa-main > :nth-child(3) { animation-delay: .1s; }
+.brand-page-content > :is(.brand-home, .reporting) > :nth-child(4),
+.brand-page-content > .pa > .pa-main > :nth-child(4) { animation-delay: .15s; }
+.brand-page-content > :is(.brand-home, .reporting) > :nth-child(5),
+.brand-page-content > .pa > .pa-main > :nth-child(5) { animation-delay: .2s; }
+
+/* 剩余平面列表与数据表装进同一「样片台」面板。 */
+.app-frame .main-content :is(.plan-table, .market-list, .mc-list, .bw-partner-directory) > :last-child { border-bottom: 0; }
+.app-frame .main-content :is(.plan-table-row, .market-list article, .mc-row, .bw-partner-directory > li, .data-table tbody tr) { transition: background-color .16s ease; }
+.app-frame .main-content :is(.plan-table-row, .market-list article, .bw-partner-directory > li):hover { background: color-mix(in srgb, var(--rail) 62%, transparent); }
+.app-frame .main-content .data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+}
+.app-frame .main-content .data-table thead th { background: var(--rail); color: var(--muted); font-weight: 500; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.app-frame .main-content .data-table tbody td { padding: 16px; border-bottom: 1px solid var(--line); }
+.app-frame .main-content .data-table tbody tr:last-child td { border-bottom: 0; }
+.app-frame .main-content .data-table th:first-child, .app-frame .main-content .data-table td:first-child { padding-left: 20px; }
+.app-frame .main-content .data-table th:last-child, .app-frame .main-content .data-table td:last-child { padding-right: 20px; }
+
+/* 页级标题统一到壳层 page-heading 的 38px 衬线尺度（31px 移动端）；详情页内部标题不动。 */
+.brand-page-content :is(.cat-page-heading, .coop-page, .market-page-heading, .reporting, .LibraryRoot, .MessagingRoot, .InboxRoot, .finance-page, .change-heading, .production-page, .creative-heading, .rs-heading, .engagement-heading, .brand-page-heading) h1 {
+  font-size: 38px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+/* 经营统计 / 通知与待办 / 站内会话不再铺独立整页白纸，回到壳层纸面 + 面板体系。 */
+.brand-page-content :is(.reporting, .InboxRoot, .MessagingRoot) { background: transparent; }
+@media (max-width: 700px) {
+  .brand-page-content :is(.cat-page-heading, .coop-page, .market-page-heading, .reporting, .LibraryRoot, .MessagingRoot, .InboxRoot, .finance-page, .change-heading, .production-page, .creative-heading, .rs-heading, .engagement-heading, .brand-page-heading) h1 {
+    font-size: 31px;
+  }
+}
+
+/* 快速跳转（⌘K）触发钮与命令面板。 */
+.command-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sheet) 82%, transparent);
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition: border-color .16s ease, color .16s ease, background .16s ease, transform .16s var(--motion-out);
+}
+.command-trigger:hover { border-color: var(--line-strong); color: var(--ink); background: var(--sheet); }
+.command-trigger:active { transform: scale(.97); }
+.command-trigger kbd, .command-footer kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.command-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 24px;
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: overlay-in .18s ease-out;
+}
+[data-theme="night"] .command-overlay { background: color-mix(in srgb, #05090F 62%, transparent); }
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.command-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(68vh, 560px);
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px -24px #17191459, var(--panel-shadow);
+  animation: palette-in .24s var(--motion-out);
+}
+.command-search { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.command-search input { flex: 1; min-width: 0; min-height: 52px; padding: 14px 0; border: 0; background: transparent; color: var(--ink); font-size: 15px; box-shadow: none; }
+.command-search input:hover, .command-search input:focus { border: 0; box-shadow: none; outline: none; }
+.command-search input::placeholder { color: var(--muted); opacity: .8; }
+.command-close { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; min-width: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.command-close:hover { background: var(--surface-hover); color: var(--ink); }
+.command-results { flex: 1; overflow-y: auto; padding: 8px; overscroll-behavior: contain; }
+.command-group + .command-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.command-group-label { display: block; padding: 8px 10px 4px; font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
+.command-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; color: var(--ink-soft); font-size: 14px; cursor: pointer; }
+.command-option.active { background: var(--lime-wash); color: var(--ink); }
+.command-option-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.command-option-here { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+.command-option-hint { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.command-empty { padding: 36px 16px; text-align: center; color: var(--muted); font-size: 13px; }
+.command-footer { display: flex; align-items: center; gap: 16px; padding: 9px 14px; border-top: 1px solid var(--line); background: var(--rail); color: var(--muted); font-size: 12px; }
+.command-footer span { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 760px) {
+  .command-trigger { padding: 6px; min-width: 36px; justify-content: center; }
+  .command-trigger-label, .command-trigger kbd { display: none; }
+  .command-overlay { padding-top: 8vh; }
+  .command-option-hint { display: none; }
+  .command-footer { flex-wrap: wrap; gap: 6px 14px; }
+  .brand-frame .workspace-switch { max-width: none; }
+}
+

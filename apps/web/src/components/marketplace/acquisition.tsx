@@ -65,7 +65,7 @@ function ConsultationRequest({id,revision}:{id:string;revision:number}) {
   if(workspace.kind!=='client')return <p className="market-notice">请切换到品牌工作区发起定制需求。</p>;
   if(workspace.role==='viewer')return <p className="market-notice">只读成员不能创建需求。</p>;
   if(!loaded)return <Loading/>;
-  if(intent)return <section className="market-section"><h1>核对需求创建结果</h1><h2>{intent.title}</h2><p>{intent.requirements}</p><p className="market-muted">截止日期：{intent.due_date} · 已确认服务版本 V{intent.service_version}</p><p className="market-notice">保留原请求，确认结果前不能修改或另建同一份需求。</p><Feedback error={write.error??storageError}/><div className="market-row-actions"><button className="cat-button primary" disabled={write.busy} onClick={()=>submit(intent)}>{write.busy?'正在核对…':'重试原请求'}</button><Link className="cat-button" href={`/app/${workspace.id}/marketplace?tab=consultations`}>查看服务咨询</Link></div></section>;
+  if(intent)return <section className="market-section"><h2>核对需求创建结果</h2><h3>{intent.title}</h3><p>{intent.requirements}</p><p className="market-muted">截止日期：{intent.due_date} · 已确认服务版本 V{intent.service_version}</p><p className="market-notice">保留原请求，确认结果前不能修改或另建同一份需求。</p><Feedback error={write.error??storageError}/><div className="market-row-actions"><button className="cat-button primary" disabled={write.busy} onClick={()=>submit(intent)}>{write.busy?'正在核对…':'重试原请求'}</button><Link className="cat-button" href={`/app/${workspace.id}/marketplace?tab=consultations`}>查看服务咨询</Link></div></section>;
   if(storageError)return <><Feedback error={storageError}/><Link href={`/app/${workspace.id}/marketplace?tab=consultations`}>查看服务咨询</Link></>;
   if(item.loading)return <Loading/>;
   if(item.error)return <><Feedback error={write.error}/><LoadError message={item.error} retry={item.reload}/></>;
@@ -89,7 +89,7 @@ function ConsultationForm({item,seed,onConfirmed}:{item:PublicListing;seed:Consu
   const amount=referenceAmount(item.payload,keys);
   if(workspace.kind!=='client')return <p className="market-notice">请切换到品牌工作区发起定制需求。</p>;
   if(workspace.role==='viewer')return <p className="market-notice">只读成员不能创建需求。</p>;
-  return <><Link className="market-back" href={`/discover/${item.id}`}><ArrowLeft size={16}/>返回服务</Link><div className="market-page-heading"><h1>发起定制需求</h1></div><section className="market-section"><h2>{item.payload.title}</h2><p className="market-muted">{item.publisher_name} · {item.payload.quantity} {contentUnits[item.payload.content_type]}</p></section>
+  return <><Link className="market-back" href={`/discover/${item.id}`}><ArrowLeft size={16} aria-hidden="true"/>返回服务</Link><div className="market-page-heading"><h2>发起定制需求</h2></div><section className="market-section"><h2>{item.payload.title}</h2><p className="market-muted">{item.publisher_name} · {item.payload.quantity} {contentUnits[item.payload.content_type]}</p></section>
     <form className="market-form" onSubmit={e=>{e.preventDefault();write.setError(null);setConfirmation(true);}}>
       <div><label htmlFor={`${formId}-brand`}>所属品牌</label><select id={`${formId}-brand`} value={brand} required onChange={e=>setBrand(e.target.value)}><option value="">选择品牌</option>{brands.data?.items.filter(b=>!b.archived).map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
       {brands.loading&&<Loading label="正在加载品牌"/>}{brands.error&&<LoadError message={brands.error} retry={brands.reload}/>}
@@ -112,7 +112,7 @@ function ApplicationForm({item}:{item:PublicListing}) {
   const write=useCooperationWrite();
   if(workspace.kind!=='creator')return <p className="market-notice">请切换到创作者工作区申请承接。</p>;
   if(!['owner','admin'].includes(workspace.role))return <p className="market-notice">只有创作者负责人可以代表团队正式申请。</p>;
-  return <><Link className="market-back" href={`/discover/${item.id}`}><ArrowLeft size={16}/>返回公开需求</Link><div className="market-page-heading"><h1>申请承接</h1></div><section className="market-section"><h2>{item.payload.title}</h2><p className="market-muted">{item.publisher_name} · 可承接 {item.available_quantity} {contentUnits[item.payload.content_type]}</p></section>
+  return <><Link className="market-back" href={`/discover/${item.id}`}><ArrowLeft size={16} aria-hidden="true"/>返回公开需求</Link><div className="market-page-heading"><h2>申请承接</h2></div><section className="market-section"><h2>{item.payload.title}</h2><p className="market-muted">{item.publisher_name} · 可承接 {item.available_quantity} {contentUnits[item.payload.content_type]}</p></section>
     <form className="market-form" onSubmit={e=>{e.preventDefault();try{setBody(applicationInput(item.id,item.version,quantity,message,item.available_quantity??0));write.setError(null);}catch(reason){write.setError(reason instanceof Error?reason.message:'请核对申请。');}}}>
       <div><label htmlFor={`${formId}-quantity`}>申请数量</label><input id={`${formId}-quantity`} type="number" min={1} max={item.available_quantity??0} step={1} value={quantity} onChange={e=>setQuantity(e.target.value)} required/></div>
       <div><label htmlFor={`${formId}-message`}>申请说明</label><textarea id={`${formId}-message`} rows={5} value={message} onChange={e=>setMessage(e.target.value)} maxLength={4000} required/></div>

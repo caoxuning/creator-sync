@@ -1,0 +1,3166 @@
+{
+  "schema_version": "q2-embedding-pilot-v1",
+  "pilot_id": "q2-embedding-pilot-20261227",
+  "generated_at": "2026-12-27T09:19:44Z",
+  "host": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64",
+    "mac_version": "26.7.3",
+    "cpu_brand": "Apple M5",
+    "memory_bytes": 25769803776,
+    "python": "3.12.16",
+    "venv": ".runtime/q2-embedding-pilot/venv",
+    "device_requested": "auto",
+    "device_used": "mps",
+    "packages": {
+      "torch": "2.8.0",
+      "torchvision": "0.23.0",
+      "transformers": "4.57.1",
+      "qwen-vl-utils": "0.0.14",
+      "numpy": "2.5.5",
+      "pillow": "13.0.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.22.2",
+      "huggingface-hub": "0.36.2"
+    },
+    "run_started_at": "2026-12-27T09:18:45Z",
+    "device_name": "apple_mps",
+    "dtype_requested": "bfloat16",
+    "dtype_actual": "bfloat16"
+  },
+  "model": {
+    "repo": "Qwen/Qwen3-VL-Embedding-2B",
+    "revision": "9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda",
+    "license": "apache-2.0",
+    "weight_bytes": 4255140312,
+    "weight_sha256": "c73fa9caeddeb3ff831d46c085a7a5708343248ca777e90f2d486964464509c1",
+    "official_script_sha256": "8ffa74a1a6bb759610c57865ea416fd4daf9936cb787520e1112a3e1d547f36a",
+    "snapshot_manifest_sha256": "35f092c9cae9e2a36919ba79dbf605e7764dce7069d78ca23d169a57e314c72c",
+    "verified_files": [
+      {
+        "path": ".gitattributes",
+        "bytes": 1570,
+        "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930"
+      },
+      {
+        "path": "1_Pooling/config.json",
+        "bytes": 96,
+        "sha256": "de764e01a063fc5f2e96100099bf745695edaaf904107fb3d24fbf4b106f488b"
+      },
+      {
+        "path": "README.md",
+        "bytes": 24249,
+        "sha256": "0c01437645b55e91c0145f7f3d9d414d0091cefe53c5f17938949f4c4baad0f2"
+      },
+      {
+        "path": "added_tokens.json",
+        "bytes": 707,
+        "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680"
+      },
+      {
+        "path": "chat_template.jinja",
+        "bytes": 5519,
+        "sha256": "a47e6afb389f86f45be7810f17d2686fd42b2bec7ba6e6958abf85845af258c5"
+      },
+      {
+        "path": "config.json",
+        "bytes": 1570,
+        "sha256": "9172f55b0b9cce70b7f67b10c58a408ccf3ec15c587e6efd4d5f41631237fded"
+      },
+      {
+        "path": "config_sentence_transformers.json",
+        "bytes": 238,
+        "sha256": "ab0d95430e4a88750bf613c7bea69cf878818a77c4047150599e1b586a7e8ab0"
+      },
+      {
+        "path": "merges.txt",
+        "bytes": 1671853,
+        "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+      },
+      {
+        "path": "model.safetensors",
+        "bytes": 4255140312,
+        "sha256": "c73fa9caeddeb3ff831d46c085a7a5708343248ca777e90f2d486964464509c1"
+      },
+      {
+        "path": "modules.json",
+        "bytes": 429,
+        "sha256": "fa7d796a215e1b2416773062891923b191fc5a4849bc44e322997433c90f459c"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "bytes": 783,
+        "sha256": "d75c1f9f474add87cb0188d43c4fbf5c232d2af64f156fcefc5311089049100d"
+      },
+      {
+        "path": "scripts/qwen3_vl_embedding.py",
+        "bytes": 13258,
+        "sha256": "8ffa74a1a6bb759610c57865ea416fd4daf9936cb787520e1112a3e1d547f36a"
+      },
+      {
+        "path": "sentence_bert_config.json",
+        "bytes": 770,
+        "sha256": "2c9dac0bf11e4282254502891eb84082debd7a68a775564c75303392f63787f8"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "bytes": 613,
+        "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+      },
+      {
+        "path": "tokenizer.json",
+        "bytes": 11423705,
+        "sha256": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "bytes": 5404,
+        "sha256": "355f2b4e5bad7b01f11ef6cb68ebc176f61b95c3276092ea225b1bea0e01e95c"
+      },
+      {
+        "path": "video_preprocessor_config.json",
+        "bytes": 817,
+        "sha256": "59c5c9eb52182eb14c06ffb10ca9effd29adce5f238a95de23ca14a38dbd2cb1"
+      },
+      {
+        "path": "vocab.json",
+        "bytes": 2776833,
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ]
+  },
+  "preprocessing": {
+    "model_repo": "Qwen/Qwen3-VL-Embedding-2B",
+    "model_revision": "9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda",
+    "official_script_sha256": "8ffa74a1a6bb759610c57865ea416fd4daf9936cb787520e1112a3e1d547f36a",
+    "model_weight_sha256": "c73fa9caeddeb3ff831d46c085a7a5708343248ca777e90f2d486964464509c1",
+    "snapshot_manifest_sha256": "35f092c9cae9e2a36919ba79dbf605e7764dce7069d78ca23d169a57e314c72c",
+    "instruction": "Represent the user's input.",
+    "pooling": "last_token",
+    "dtype": "bfloat16",
+    "max_length": 8192,
+    "min_pixels": 4096,
+    "max_pixels": 1843200,
+    "image_factor": 32,
+    "total_pixels": 7864320,
+    "num_frames": 64,
+    "max_frames": 64,
+    "fps": 1,
+    "normalize": true,
+    "config_fingerprint": "368addcb833b29db7c58aa787c300033dfb5627fcbd972a21941091b8ce255d5"
+  },
+  "assets": [
+    {
+      "name": "demo-camp-kit-scene.jpg",
+      "sha256": "01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+      "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+      "bytes": 288841,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-camp-kit-scene.jpg"
+    },
+    {
+      "name": "demo-cup-saucer-scene.jpg",
+      "sha256": "6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+      "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+      "bytes": 163198,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-cup-saucer-scene.jpg"
+    },
+    {
+      "name": "demo-desktop-kit-scene.jpg",
+      "sha256": "71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+      "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+      "bytes": 227255,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-desktop-kit-scene.jpg"
+    },
+    {
+      "name": "demo-digital-banner.jpg",
+      "sha256": "b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+      "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+      "bytes": 99248,
+      "width": 1344,
+      "height": 768,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-digital-banner.jpg"
+    },
+    {
+      "name": "demo-digital-scene.jpg",
+      "sha256": "b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+      "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+      "bytes": 119908,
+      "width": 1344,
+      "height": 768,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-digital-scene.jpg"
+    },
+    {
+      "name": "demo-headphone-reference.jpg",
+      "sha256": "e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+      "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+      "bytes": 145206,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-headphone-reference.jpg"
+    },
+    {
+      "name": "demo-home-banner.jpg",
+      "sha256": "a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+      "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+      "bytes": 117473,
+      "width": 1344,
+      "height": 768,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-home-banner.jpg"
+    },
+    {
+      "name": "demo-home-scene.jpg",
+      "sha256": "a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+      "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+      "bytes": 254730,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-home-scene.jpg"
+    },
+    {
+      "name": "demo-keyboard-reference.jpg",
+      "sha256": "1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+      "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+      "bytes": 134374,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-keyboard-reference.jpg"
+    },
+    {
+      "name": "demo-mug-daily-reference.jpg",
+      "sha256": "6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+      "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+      "bytes": 92427,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-mug-daily-reference.jpg"
+    },
+    {
+      "name": "demo-outdoor-banner.jpg",
+      "sha256": "bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+      "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+      "bytes": 223375,
+      "width": 1344,
+      "height": 768,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-outdoor-banner.jpg"
+    },
+    {
+      "name": "demo-outdoor-scene.jpg",
+      "sha256": "5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+      "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+      "bytes": 166989,
+      "width": 1344,
+      "height": 768,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-outdoor-scene.jpg"
+    },
+    {
+      "name": "demo-tent-light-reference.jpg",
+      "sha256": "38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+      "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+      "bytes": 132932,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-tent-light-reference.jpg"
+    },
+    {
+      "name": "demo-tent-weekend-reference.jpg",
+      "sha256": "f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+      "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+      "bytes": 166535,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-tent-weekend-reference.jpg"
+    },
+    {
+      "name": "demo-vase-clear-reference.jpg",
+      "sha256": "6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+      "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+      "bytes": 124783,
+      "width": 1024,
+      "height": 1024,
+      "source": "docs/design-review/demo-assets-pack (ComfyUI 0.50.0 + RealVisXL V5.0 fp16, seed=42, synthetic)",
+      "usage_limits": "仅本机 Q2 先导测量；不写业务库、不对外发布、不作为真实交付证据",
+      "path": "docs/design-review/demo-assets-pack/jpg-upload/demo-vase-clear-reference.jpg"
+    }
+  ],
+  "queries": [
+    {
+      "id": "zh-camp",
+      "text": "户外露营的帐篷和营地",
+      "language": "zh",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "zh-living",
+      "text": "客厅里的玻璃花瓶和陶瓷杯",
+      "language": "zh",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "zh-headphone",
+      "text": "头戴式无线耳机产品图",
+      "language": "zh",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "zh-desk",
+      "text": "机械键盘和夜晚创作桌面",
+      "language": "zh",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "zh-afternoon",
+      "text": "午后窗边桌上的白瓷杯碟和书",
+      "language": "zh",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "en-tent",
+      "text": "tent camping site",
+      "language": "en",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "en-headphone",
+      "text": "headphone product",
+      "language": "en",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "en-keyboard",
+      "text": "mechanical keyboard desk",
+      "language": "en",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "en-home",
+      "text": "ceramic mug home",
+      "language": "en",
+      "note": "先导固定查询，事先登记"
+    },
+    {
+      "id": "en-vase",
+      "text": "glass vase flower",
+      "language": "en",
+      "note": "先导固定查询，事先登记"
+    }
+  ],
+  "measurements": [
+    {
+      "stage": "model_load",
+      "status": "ok",
+      "input_count": 0,
+      "device": "mps",
+      "started_at": "2026-12-27T09:18:48Z",
+      "elapsed_seconds": 1.1157,
+      "peak_memory": {
+        "process_max_rss_bytes": 535937024,
+        "mps_current_allocated_bytes": 4255064576,
+        "mps_driver_allocated_bytes": 4974919680,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      }
+    },
+    {
+      "stage": "single_image",
+      "status": "ok",
+      "input_count": 1,
+      "device": "mps",
+      "started_at": "2026-12-27T09:18:49Z",
+      "label": "first inference after load",
+      "asset": "demo-tent-light-reference.jpg",
+      "elapsed_seconds": 2.4682,
+      "peak_memory": {
+        "process_max_rss_bytes": 729366528,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 6172950528,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.000798204,
+      "l2_norm_max_deviation": 0.000798204,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000798204,
+          "vector_sha256": "ce9aa17062e923d4ac1daf17159ca38b573efb9fa7bcb6c91293d6e652e6ad2d",
+          "key": "single:demo-tent-light-reference.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "single_image_warm",
+      "status": "ok",
+      "input_count": 1,
+      "device": "mps",
+      "started_at": "2026-12-27T09:18:52Z",
+      "label": "warm repeat",
+      "asset": "demo-tent-light-reference.jpg",
+      "elapsed_seconds": 2.246,
+      "peak_memory": {
+        "process_max_rss_bytes": 734248960,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 6172950528,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.000798204,
+      "l2_norm_max_deviation": 0.000798204,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000798204,
+          "vector_sha256": "ce9aa17062e923d4ac1daf17159ca38b573efb9fa7bcb6c91293d6e652e6ad2d",
+          "key": "warm:demo-tent-light-reference.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "short_text",
+      "status": "ok",
+      "input_count": 1,
+      "device": "mps",
+      "started_at": "2026-12-27T09:18:54Z",
+      "label": "first short text",
+      "query_id": "zh-camp",
+      "elapsed_seconds": 0.0696,
+      "peak_memory": {
+        "process_max_rss_bytes": 748929024,
+        "mps_current_allocated_bytes": 4255073280,
+        "mps_driver_allocated_bytes": 6172966912,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.002100036,
+      "l2_norm_max_deviation": 0.002100036,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.002100036,
+          "vector_sha256": "f180e1ac626ce52ba422eff3e8ebd93f967c264560ad14e9b83bd7b71f95d078",
+          "key": "query:zh-camp"
+        }
+      ]
+    },
+    {
+      "stage": "short_text_warm",
+      "status": "ok",
+      "input_count": 1,
+      "device": "mps",
+      "started_at": "2026-12-27T09:18:54Z",
+      "label": "warm short text",
+      "query_id": "zh-camp",
+      "elapsed_seconds": 0.0377,
+      "peak_memory": {
+        "process_max_rss_bytes": 749043712,
+        "mps_current_allocated_bytes": 4255073280,
+        "mps_driver_allocated_bytes": 6172966912,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.002100036,
+      "l2_norm_max_deviation": 0.002100036,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.002100036,
+          "vector_sha256": "f180e1ac626ce52ba422eff3e8ebd93f967c264560ad14e9b83bd7b71f95d078",
+          "key": "query_warm:zh-camp"
+        }
+      ]
+    },
+    {
+      "stage": "small_batch",
+      "status": "ok",
+      "input_count": 4,
+      "device": "mps",
+      "started_at": "2026-12-27T09:18:54Z",
+      "assets": [
+        "demo-tent-light-reference.jpg",
+        "demo-mug-daily-reference.jpg",
+        "demo-headphone-reference.jpg",
+        "demo-home-scene.jpg"
+      ],
+      "batch_size": 4,
+      "elapsed_seconds": 11.1923,
+      "peak_memory": {
+        "process_max_rss_bytes": 1229553664,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 6992117760,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.000781349,
+      "l2_norm_max_deviation": 0.001855151,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000798204,
+          "vector_sha256": "ce9aa17062e923d4ac1daf17159ca38b573efb9fa7bcb6c91293d6e652e6ad2d",
+          "key": "small_batch:demo-tent-light-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000635381,
+          "vector_sha256": "3d85e2e8bfe4c6db9fec062967c3e53fb39f8556d4435c8a481a4d2d9cbeeab0",
+          "key": "small_batch:demo-mug-daily-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.001855151,
+          "vector_sha256": "f5537f2d861888853d8710d58db85f09eb6555551f160576c100d0477ed2b6ec",
+          "key": "small_batch:demo-headphone-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.999836658,
+          "vector_sha256": "4912a0477cc1fded961058c6b047b4b19594b972f0ab84b2fae6d2739cd23158",
+          "key": "small_batch:demo-home-scene.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "batch_index",
+      "status": "ok",
+      "input_count": 4,
+      "device": "mps",
+      "started_at": "2026-12-27T09:19:05Z",
+      "batch_index": 1,
+      "batch_size": 4,
+      "assets": [
+        "demo-camp-kit-scene.jpg",
+        "demo-cup-saucer-scene.jpg",
+        "demo-desktop-kit-scene.jpg",
+        "demo-digital-banner.jpg"
+      ],
+      "elapsed_seconds": 9.7877,
+      "peak_memory": {
+        "process_max_rss_bytes": 1277689856,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 7529086976,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.000513251,
+      "l2_norm_max_deviation": 0.001434026,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 0.998851302,
+          "vector_sha256": "9f6abf4c493de5c6a36f4216b436f31fce0ec05315c9919d8261e5bcec805ccc",
+          "key": "asset:demo-camp-kit-scene.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.001434026,
+          "vector_sha256": "eb632ba907725dff9601c0615368a9ec062b4044aa239707e8edbd5854c0a1e7",
+          "key": "asset:demo-cup-saucer-scene.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000819256,
+          "vector_sha256": "794250a36f154fea43cc9d38ff63052fc35457b52b28e0c311665609f525f538",
+          "key": "asset:demo-desktop-kit-scene.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.00094842,
+          "vector_sha256": "cd2923712ecbaca945d5f4127ed0636db9b1a5910dcff662c1d0d01560d56d56",
+          "key": "asset:demo-digital-banner.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "batch_index",
+      "status": "ok",
+      "input_count": 4,
+      "device": "mps",
+      "started_at": "2026-12-27T09:19:15Z",
+      "batch_index": 2,
+      "batch_size": 4,
+      "assets": [
+        "demo-digital-scene.jpg",
+        "demo-headphone-reference.jpg",
+        "demo-home-banner.jpg",
+        "demo-home-scene.jpg"
+      ],
+      "elapsed_seconds": 9.1646,
+      "peak_memory": {
+        "process_max_rss_bytes": 1335902208,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 7910768640,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 0.999749263,
+      "l2_norm_max_deviation": 0.002070207,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 0.999375448,
+          "vector_sha256": "3ce8bca29374b3256823f85823bc681431fc75c4e2d8c5ab42a81661210231d9",
+          "key": "asset:demo-digital-scene.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.001855151,
+          "vector_sha256": "f5537f2d861888853d8710d58db85f09eb6555551f160576c100d0477ed2b6ec",
+          "key": "asset:demo-headphone-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.997929793,
+          "vector_sha256": "e2c18a748aeb0fa3aa093242aea11b094303371d3ec43a6c5abb9de658d7ad09",
+          "key": "asset:demo-home-banner.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.999836658,
+          "vector_sha256": "4912a0477cc1fded961058c6b047b4b19594b972f0ab84b2fae6d2739cd23158",
+          "key": "asset:demo-home-scene.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "batch_index",
+      "status": "ok",
+      "input_count": 4,
+      "device": "mps",
+      "started_at": "2026-12-27T09:19:24Z",
+      "batch_index": 3,
+      "batch_size": 4,
+      "assets": [
+        "demo-keyboard-reference.jpg",
+        "demo-mug-daily-reference.jpg",
+        "demo-outdoor-banner.jpg",
+        "demo-outdoor-scene.jpg"
+      ],
+      "elapsed_seconds": 9.1621,
+      "peak_memory": {
+        "process_max_rss_bytes": 1337245696,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 7529086976,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 0.998533899,
+      "l2_norm_max_deviation": 0.002440768,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 0.998302583,
+          "vector_sha256": "edcec9704a4a9d9bfc23f65243872255a4de869497ef153ac9a5cf8c3f139115",
+          "key": "asset:demo-keyboard-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000635381,
+          "vector_sha256": "3d85e2e8bfe4c6db9fec062967c3e53fb39f8556d4435c8a481a4d2d9cbeeab0",
+          "key": "asset:demo-mug-daily-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.997638399,
+          "vector_sha256": "1ba28a1db17a5344df8fe74840f71ddcfeecd90179d91cdd81a7be1016d1c445",
+          "key": "asset:demo-outdoor-banner.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.997559232,
+          "vector_sha256": "6d1f3afbf5fd85b77802908a6558dd7807057a0219f3d775245f4768b3d45060",
+          "key": "asset:demo-outdoor-scene.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "batch_index",
+      "status": "ok",
+      "input_count": 3,
+      "device": "mps",
+      "started_at": "2026-12-27T09:19:33Z",
+      "batch_index": 4,
+      "batch_size": 4,
+      "assets": [
+        "demo-tent-light-reference.jpg",
+        "demo-tent-weekend-reference.jpg",
+        "demo-vase-clear-reference.jpg"
+      ],
+      "elapsed_seconds": 7.2324,
+      "peak_memory": {
+        "process_max_rss_bytes": 1367900160,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 7492599808,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.000376193,
+      "l2_norm_max_deviation": 0.000798204,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000798204,
+          "vector_sha256": "ce9aa17062e923d4ac1daf17159ca38b573efb9fa7bcb6c91293d6e652e6ad2d",
+          "key": "asset:demo-tent-light-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.00044802,
+          "vector_sha256": "95a55ce536468ebfa86bff072327de71587ed3a77115c3fe361f251e24a41f40",
+          "key": "asset:demo-tent-weekend-reference.jpg"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.999882357,
+          "vector_sha256": "e7c8978ada94075d758e33501af85b7761822a5eedfd1ead4cb16038d15481fe",
+          "key": "asset:demo-vase-clear-reference.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "renamed_image",
+      "status": "ok",
+      "input_count": 1,
+      "device": "mps",
+      "started_at": "2026-12-27T09:19:40Z",
+      "label": "content copied to random filename",
+      "original_name": "demo-tent-light-reference.jpg",
+      "renamed_name": "rand-cae261ccc317.jpg",
+      "elapsed_seconds": 2.2777,
+      "peak_memory": {
+        "process_max_rss_bytes": 1369210880,
+        "mps_current_allocated_bytes": 4255097600,
+        "mps_driver_allocated_bytes": 7492599808,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.000798204,
+      "l2_norm_max_deviation": 0.000798204,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000798204,
+          "vector_sha256": "ce9aa17062e923d4ac1daf17159ca38b573efb9fa7bcb6c91293d6e652e6ad2d",
+          "key": "renamed:rand-cae261ccc317.jpg"
+        }
+      ]
+    },
+    {
+      "stage": "query_batch",
+      "status": "ok",
+      "input_count": 10,
+      "device": "mps",
+      "started_at": "2026-12-27T09:19:43Z",
+      "batch_size": 10,
+      "elapsed_seconds": 1.2365,
+      "peak_memory": {
+        "process_max_rss_bytes": 1388118016,
+        "mps_current_allocated_bytes": 4255130368,
+        "mps_driver_allocated_bytes": 7381483520,
+        "mps_recommended_max_working_set_bytes": 19069665280
+      },
+      "vector_dimension": 2048,
+      "l2_norm": 1.000003149,
+      "l2_norm_max_deviation": 0.002098439,
+      "vector_summaries": [
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000803329,
+          "vector_sha256": "d16be5865bd2301cb3b376ccd80786568f8f10ccbf505a9c025026fbc1d4d1a6",
+          "key": "query:zh-camp"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.000457688,
+          "vector_sha256": "f528a12b5042caf6b1860027c4a30833dd4e607b4f9f9d139d4e635e28c2b634",
+          "key": "query:zh-living"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.999679926,
+          "vector_sha256": "e396f616bbf612872a011f05d175205eb744ca302d220d645c271c70ef5086c4",
+          "key": "query:zh-headphone"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.99845642,
+          "vector_sha256": "7ffddcd30698c28e1da67dc3c8f767ff3bc30a0a2c61bebf2ed0821ecb2e55db",
+          "key": "query:zh-desk"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.001514067,
+          "vector_sha256": "e1f0a92adb1062a940056180ab8bb02f247972de19fbddf10aa0d544a7a13629",
+          "key": "query:zh-afternoon"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.001520479,
+          "vector_sha256": "70e199ef427d630f956134445748780172109ad7fe9d455a0a610f16ae4e7741",
+          "key": "query:en-tent"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.998422969,
+          "vector_sha256": "2523ff48737f5967eedefa3662cdef8980902062231452cffbd550b0dc261824",
+          "key": "query:en-headphone"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.999178016,
+          "vector_sha256": "c0db87203b23ac8cde0e5b8dab04c13d2e2c104b973e38f14b5b8ce32f079bcc",
+          "key": "query:en-keyboard"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 1.002097038,
+          "vector_sha256": "fea982a725898d0a8ebab34053413f06e238dc39aee6d5e5698cb7ad36fcc361",
+          "key": "query:en-home"
+        },
+        {
+          "dimension": 2048,
+          "l2_norm": 0.997901561,
+          "vector_sha256": "12170efc1c3cd06a074a54c8f59bd8361d44b50b3f8e3380bbada2849bf3f8e0",
+          "key": "query:en-vase"
+        }
+      ]
+    }
+  ],
+  "rename_check": {
+    "original_name": "demo-tent-light-reference.jpg",
+    "renamed_name": "rand-cae261ccc317.jpg",
+    "original_content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+    "renamed_content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+    "same_content_key": true,
+    "embedding_cosine": 1.0,
+    "vectors_exact_match": true,
+    "vector_sha256_original": "ce9aa17062e923d4ac1daf17159ca38b573efb9fa7bcb6c91293d6e652e6ad2d",
+    "vector_sha256_renamed": "ce9aa17062e923d4ac1daf17159ca38b573efb9fa7bcb6c91293d6e652e6ad2d",
+    "q1_filename_match_original": 1,
+    "q1_filename_match_renamed": 0
+  },
+  "retrieval": [
+    {
+      "query_id": "zh-camp",
+      "query": "户外露营的帐篷和营地",
+      "language": "zh",
+      "vector_ranking": [
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.513672,
+          "rank": 1
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.506788,
+          "rank": 2
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.496762,
+          "rank": 3
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": 0.400064,
+          "rank": 4
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.358245,
+          "rank": 5
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.153269,
+          "rank": 6
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.145057,
+          "rank": 7
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.143797,
+          "rank": 8
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.128479,
+          "rank": 9
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.118801,
+          "rank": 10
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.082087,
+          "rank": 11
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.074712,
+          "rank": 12
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.063984,
+          "rank": 13
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.04814,
+          "rank": 14
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.02036,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "户外露营的帐篷和营地",
+        "query_tokens": [
+          "和",
+          "和营",
+          "地",
+          "外",
+          "外露",
+          "帐",
+          "帐篷",
+          "户",
+          "户外",
+          "的",
+          "的帐",
+          "篷",
+          "篷和",
+          "营",
+          "营地",
+          "营的",
+          "露",
+          "露营"
+        ],
+        "total": 0,
+        "items": []
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "zh-living",
+      "query": "客厅里的玻璃花瓶和陶瓷杯",
+      "language": "zh",
+      "vector_ranking": [
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.329518,
+          "rank": 1
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.29612,
+          "rank": 2
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.257203,
+          "rank": 3
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.225446,
+          "rank": 4
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.203466,
+          "rank": 5
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.176114,
+          "rank": 6
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.148465,
+          "rank": 7
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.079047,
+          "rank": 8
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.078286,
+          "rank": 9
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.07638,
+          "rank": 10
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.045916,
+          "rank": 11
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.040419,
+          "rank": 12
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.033142,
+          "rank": 13
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.018994,
+          "rank": 14
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": -0.002458,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "客厅里的玻璃花瓶和陶瓷杯",
+        "query_tokens": [
+          "厅",
+          "厅里",
+          "和",
+          "和陶",
+          "客",
+          "客厅",
+          "杯",
+          "玻",
+          "玻璃",
+          "璃",
+          "璃花",
+          "瓶",
+          "瓶和",
+          "瓷",
+          "瓷杯",
+          "的",
+          "的玻",
+          "花",
+          "花瓶",
+          "里",
+          "里的",
+          "陶",
+          "陶瓷"
+        ],
+        "total": 0,
+        "items": []
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "zh-headphone",
+      "query": "头戴式无线耳机产品图",
+      "language": "zh",
+      "vector_ranking": [
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.42191,
+          "rank": 1
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.381349,
+          "rank": 2
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.315968,
+          "rank": 3
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.221422,
+          "rank": 4
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.13039,
+          "rank": 5
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.105156,
+          "rank": 6
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.104111,
+          "rank": 7
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.099376,
+          "rank": 8
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.096417,
+          "rank": 9
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.085626,
+          "rank": 10
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.080612,
+          "rank": 11
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.064449,
+          "rank": 12
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": 0.043181,
+          "rank": 13
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.027638,
+          "rank": 14
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": -0.015155,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "头戴式无线耳机产品图",
+        "query_tokens": [
+          "产",
+          "产品",
+          "品",
+          "品图",
+          "图",
+          "头",
+          "头戴",
+          "式",
+          "式无",
+          "戴",
+          "戴式",
+          "无",
+          "无线",
+          "机",
+          "机产",
+          "线",
+          "线耳",
+          "耳",
+          "耳机"
+        ],
+        "total": 0,
+        "items": []
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "zh-desk",
+      "query": "机械键盘和夜晚创作桌面",
+      "language": "zh",
+      "vector_ranking": [
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.467528,
+          "rank": 1
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.381055,
+          "rank": 2
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.307489,
+          "rank": 3
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.168771,
+          "rank": 4
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.157798,
+          "rank": 5
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.157101,
+          "rank": 6
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.146907,
+          "rank": 7
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.115494,
+          "rank": 8
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.106423,
+          "rank": 9
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.10331,
+          "rank": 10
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.069113,
+          "rank": 11
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.052486,
+          "rank": 12
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.047338,
+          "rank": 13
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.008868,
+          "rank": 14
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": -0.013561,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "机械键盘和夜晚创作桌面",
+        "query_tokens": [
+          "作",
+          "作桌",
+          "创",
+          "创作",
+          "和",
+          "和夜",
+          "夜",
+          "夜晚",
+          "晚",
+          "晚创",
+          "机",
+          "机械",
+          "桌",
+          "桌面",
+          "械",
+          "械键",
+          "盘",
+          "盘和",
+          "键",
+          "键盘",
+          "面"
+        ],
+        "total": 0,
+        "items": []
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "zh-afternoon",
+      "query": "午后窗边桌上的白瓷杯碟和书",
+      "language": "zh",
+      "vector_ranking": [
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.422457,
+          "rank": 1
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.352903,
+          "rank": 2
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.293551,
+          "rank": 3
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.247522,
+          "rank": 4
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.247096,
+          "rank": 5
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.205074,
+          "rank": 6
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.129659,
+          "rank": 7
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.126552,
+          "rank": 8
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.117556,
+          "rank": 9
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.113137,
+          "rank": 10
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.101655,
+          "rank": 11
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": 0.018879,
+          "rank": 12
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.009994,
+          "rank": 13
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.006431,
+          "rank": 14
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.0043,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "午后窗边桌上的白瓷杯碟和书",
+        "query_tokens": [
+          "上",
+          "上的",
+          "书",
+          "午",
+          "午后",
+          "后",
+          "后窗",
+          "和",
+          "和书",
+          "杯",
+          "杯碟",
+          "桌",
+          "桌上",
+          "瓷",
+          "瓷杯",
+          "白",
+          "白瓷",
+          "的",
+          "的白",
+          "碟",
+          "碟和",
+          "窗",
+          "窗边",
+          "边",
+          "边桌"
+        ],
+        "total": 0,
+        "items": []
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "en-tent",
+      "query": "tent camping site",
+      "language": "en",
+      "vector_ranking": [
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.521525,
+          "rank": 1
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.516581,
+          "rank": 2
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.467091,
+          "rank": 3
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": 0.431717,
+          "rank": 4
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.367008,
+          "rank": 5
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.162241,
+          "rank": 6
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.156954,
+          "rank": 7
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.144927,
+          "rank": 8
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.122145,
+          "rank": 9
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.115535,
+          "rank": 10
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.086365,
+          "rank": 11
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.055732,
+          "rank": 12
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.05507,
+          "rank": 13
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.047572,
+          "rank": 14
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.045578,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "tent camping site",
+        "query_tokens": [
+          "camping",
+          "site",
+          "tent"
+        ],
+        "total": 2,
+        "items": [
+          {
+            "id": "image.pilot.demo-tent-light-reference.jpg",
+            "text": "demo-tent-light-reference.jpg",
+            "score": 0.333333,
+            "rank": 1
+          },
+          {
+            "id": "image.pilot.demo-tent-weekend-reference.jpg",
+            "text": "demo-tent-weekend-reference.jpg",
+            "score": 0.333333,
+            "rank": 2
+          }
+        ]
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.333333,
+          "q1_would_return": true,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.333333,
+          "q1_would_return": true,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "en-headphone",
+      "query": "headphone product",
+      "language": "en",
+      "vector_ranking": [
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.438636,
+          "rank": 1
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.355987,
+          "rank": 2
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.306614,
+          "rank": 3
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.22537,
+          "rank": 4
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.133494,
+          "rank": 5
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.127415,
+          "rank": 6
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.112127,
+          "rank": 7
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.101243,
+          "rank": 8
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.097572,
+          "rank": 9
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.094137,
+          "rank": 10
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.084716,
+          "rank": 11
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.080003,
+          "rank": 12
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": 0.025553,
+          "rank": 13
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.022214,
+          "rank": 14
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.004829,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "headphone product",
+        "query_tokens": [
+          "headphone",
+          "product"
+        ],
+        "total": 1,
+        "items": [
+          {
+            "id": "image.pilot.demo-headphone-reference.jpg",
+            "text": "demo-headphone-reference.jpg",
+            "score": 0.5,
+            "rank": 1
+          }
+        ]
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.5,
+          "q1_would_return": true,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "en-keyboard",
+      "query": "mechanical keyboard desk",
+      "language": "en",
+      "vector_ranking": [
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.435456,
+          "rank": 1
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.405488,
+          "rank": 2
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.307827,
+          "rank": 3
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.149721,
+          "rank": 4
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.13709,
+          "rank": 5
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.111036,
+          "rank": 6
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.092258,
+          "rank": 7
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.089947,
+          "rank": 8
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.08077,
+          "rank": 9
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.065851,
+          "rank": 10
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": 0.065624,
+          "rank": 11
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.063156,
+          "rank": 12
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.058685,
+          "rank": 13
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.056337,
+          "rank": 14
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": 0.03014,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "mechanical keyboard desk",
+        "query_tokens": [
+          "desk",
+          "keyboard",
+          "mechanical"
+        ],
+        "total": 1,
+        "items": [
+          {
+            "id": "image.pilot.demo-keyboard-reference.jpg",
+            "text": "demo-keyboard-reference.jpg",
+            "score": 0.333333,
+            "rank": 1
+          }
+        ]
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.333333,
+          "q1_would_return": true,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "en-home",
+      "query": "ceramic mug home",
+      "language": "en",
+      "vector_ranking": [
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.546729,
+          "rank": 1
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.48812,
+          "rank": 2
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.28032,
+          "rank": 3
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.198625,
+          "rank": 4
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.195326,
+          "rank": 5
+        },
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.192846,
+          "rank": 6
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.106902,
+          "rank": 7
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": 0.106346,
+          "rank": 8
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.085315,
+          "rank": 9
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": 0.076512,
+          "rank": 10
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.068933,
+          "rank": 11
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": 0.064401,
+          "rank": 12
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.051566,
+          "rank": 13
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.050037,
+          "rank": 14
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": -0.007127,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "ceramic mug home",
+        "query_tokens": [
+          "ceramic",
+          "home",
+          "mug"
+        ],
+        "total": 3,
+        "items": [
+          {
+            "id": "image.pilot.demo-home-banner.jpg",
+            "text": "demo-home-banner.jpg",
+            "score": 0.333333,
+            "rank": 1
+          },
+          {
+            "id": "image.pilot.demo-home-scene.jpg",
+            "text": "demo-home-scene.jpg",
+            "score": 0.333333,
+            "rank": 2
+          },
+          {
+            "id": "image.pilot.demo-mug-daily-reference.jpg",
+            "text": "demo-mug-daily-reference.jpg",
+            "score": 0.333333,
+            "rank": 3
+          }
+        ]
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.333333,
+          "q1_would_return": true,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.333333,
+          "q1_would_return": true,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.333333,
+          "q1_would_return": true,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    },
+    {
+      "query_id": "en-vase",
+      "query": "glass vase flower",
+      "language": "en",
+      "vector_ranking": [
+        {
+          "asset": "demo-vase-clear-reference.jpg",
+          "content_key": "sha256:6b1a5a8d849f92d9f028062b2b235119dac7d9766b30e439a9a85bc0fdfb7d90",
+          "score": 0.468906,
+          "rank": 1
+        },
+        {
+          "asset": "demo-home-scene.jpg",
+          "content_key": "sha256:a6b42cd2bbdea2b41b25731d35ba43b24802f1c20ddfbb7b23eeb7985345c3d3",
+          "score": 0.153453,
+          "rank": 2
+        },
+        {
+          "asset": "demo-mug-daily-reference.jpg",
+          "content_key": "sha256:6778d8a80a0b22b0aab65182a58984c364bda8d8d9c36b549a5f2c1445ad71c5",
+          "score": 0.12121,
+          "rank": 3
+        },
+        {
+          "asset": "demo-home-banner.jpg",
+          "content_key": "sha256:a021f139ca85bb7d4aa97dbb11991ec0f38f35965d613a85a94043643cacbf7c",
+          "score": 0.120078,
+          "rank": 4
+        },
+        {
+          "asset": "demo-cup-saucer-scene.jpg",
+          "content_key": "sha256:6b30ce12650bc7a57d2570a88871b20a73ff85bbf533eab3e6646626649ebb1c",
+          "score": 0.07417,
+          "rank": 5
+        },
+        {
+          "asset": "demo-outdoor-banner.jpg",
+          "content_key": "sha256:bbe72a391d8c7e86b6ee94b4b4d79d352fb389c6799460244eb455a6d684463f",
+          "score": 0.068491,
+          "rank": 6
+        },
+        {
+          "asset": "demo-desktop-kit-scene.jpg",
+          "content_key": "sha256:71a85e058b4b4f4d37f410f73c4ac27707885f90df4e660d698756990677d00a",
+          "score": 0.062659,
+          "rank": 7
+        },
+        {
+          "asset": "demo-keyboard-reference.jpg",
+          "content_key": "sha256:1902237fcba3c092326bccc72305097283c1a5db92e90af4493907c1f40e2168",
+          "score": 0.056068,
+          "rank": 8
+        },
+        {
+          "asset": "demo-outdoor-scene.jpg",
+          "content_key": "sha256:5d07e2a15dc7de8722b68b0a09277bb2640e00dd9d4ebba46000431ec2911451",
+          "score": 0.028832,
+          "rank": 9
+        },
+        {
+          "asset": "demo-tent-weekend-reference.jpg",
+          "content_key": "sha256:f2db6e106ad17ff0516fc641d94493a78cfc246b688cc54585b06868cf91799c",
+          "score": 0.027696,
+          "rank": 10
+        },
+        {
+          "asset": "demo-digital-scene.jpg",
+          "content_key": "sha256:b20933278e8f8e0ed117fed82610f400c536f1f485b515c5c03528cf0fca5be6",
+          "score": 0.021308,
+          "rank": 11
+        },
+        {
+          "asset": "demo-camp-kit-scene.jpg",
+          "content_key": "sha256:01ed8f4bd487e1c5385c00fa15706131354e63210186fce0364e27776901d10d",
+          "score": -0.005865,
+          "rank": 12
+        },
+        {
+          "asset": "demo-digital-banner.jpg",
+          "content_key": "sha256:b8755df9906912d4d5c724a1e1861a3a9dc3184e0af8bca96939929f90d7d4b6",
+          "score": -0.010551,
+          "rank": 13
+        },
+        {
+          "asset": "demo-tent-light-reference.jpg",
+          "content_key": "sha256:38490ddb7eac7c7221b49fc0de0c38b96808bbb42f8aa5eed3a521743bcd1e50",
+          "score": -0.028068,
+          "rank": 14
+        },
+        {
+          "asset": "demo-headphone-reference.jpg",
+          "content_key": "sha256:e0b75ec163f532f17b3e01d5391406bee355f1382e5235d57289c3ebed41a597",
+          "score": -0.047183,
+          "rank": 15
+        }
+      ],
+      "q1_lexical_returned": {
+        "query": "glass vase flower",
+        "query_tokens": [
+          "flower",
+          "glass",
+          "vase"
+        ],
+        "total": 1,
+        "items": [
+          {
+            "id": "image.pilot.demo-vase-clear-reference.jpg",
+            "text": "demo-vase-clear-reference.jpg",
+            "score": 0.333333,
+            "rank": 1
+          }
+        ]
+      },
+      "q1_lexical_zero_filled": [
+        {
+          "id": "image.pilot.demo-vase-clear-reference.jpg",
+          "text": "demo-vase-clear-reference.jpg",
+          "score": 0.333333,
+          "q1_would_return": true,
+          "rank": 1
+        },
+        {
+          "id": "image.pilot.demo-camp-kit-scene.jpg",
+          "text": "demo-camp-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 2
+        },
+        {
+          "id": "image.pilot.demo-cup-saucer-scene.jpg",
+          "text": "demo-cup-saucer-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 3
+        },
+        {
+          "id": "image.pilot.demo-desktop-kit-scene.jpg",
+          "text": "demo-desktop-kit-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 4
+        },
+        {
+          "id": "image.pilot.demo-digital-banner.jpg",
+          "text": "demo-digital-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 5
+        },
+        {
+          "id": "image.pilot.demo-digital-scene.jpg",
+          "text": "demo-digital-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 6
+        },
+        {
+          "id": "image.pilot.demo-headphone-reference.jpg",
+          "text": "demo-headphone-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 7
+        },
+        {
+          "id": "image.pilot.demo-home-banner.jpg",
+          "text": "demo-home-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 8
+        },
+        {
+          "id": "image.pilot.demo-home-scene.jpg",
+          "text": "demo-home-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 9
+        },
+        {
+          "id": "image.pilot.demo-keyboard-reference.jpg",
+          "text": "demo-keyboard-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 10
+        },
+        {
+          "id": "image.pilot.demo-mug-daily-reference.jpg",
+          "text": "demo-mug-daily-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 11
+        },
+        {
+          "id": "image.pilot.demo-outdoor-banner.jpg",
+          "text": "demo-outdoor-banner.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 12
+        },
+        {
+          "id": "image.pilot.demo-outdoor-scene.jpg",
+          "text": "demo-outdoor-scene.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 13
+        },
+        {
+          "id": "image.pilot.demo-tent-light-reference.jpg",
+          "text": "demo-tent-light-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 14
+        },
+        {
+          "id": "image.pilot.demo-tent-weekend-reference.jpg",
+          "text": "demo-tent-weekend-reference.jpg",
+          "score": 0.0,
+          "q1_would_return": false,
+          "rank": 15
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Q2 仅离线先导：不接入业务 API/页面，不新增业务表，不产生业务写入或外部 API 调用。",
+    "15 张合成图与 10 条固定查询仅用于先导原始记录；不是正式 10 开发/20 测试任务集，不据此宣称检索效果提升或核定 1680 次生成预算。",
+    "Q1 词项基线对图像候选只能匹配文件名（task_evidence.py 的图像候选只以文件名作为 text）；向量基线使用图像内容，两者口径差异如实保留。",
+    "单机单次实测：MPS/CPU 内存与延迟受系统状态影响；OOM/失败结果按失败记录保留，不自动加预算。"
+  ]
+}

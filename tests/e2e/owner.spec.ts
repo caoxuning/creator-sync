@@ -29,7 +29,7 @@ test('brand owner signs in directly to the management home and retains safe work
     await expect(page.getByRole('heading',{name:'工作台',exact:true})).toBeVisible();
     await expect(page.locator('.brand-kicker')).toContainText('品牌所有者');
     await expect(page.getByRole('link',{name:'团队管理',exact:true})).toBeVisible();
-    await expect(page.getByRole('navigation',{name:'主要导航'})).toContainText('合作管理');
+    await expect(page.getByRole('navigation',{name:'主要导航'})).toContainText('合作');
     const b=await createSpace(context,'所有者品牌乙');
     await page.goto(`/app/${b.id}/members`);
     await expect(page.getByRole('heading',{name:'成员与邀请',exact:true})).toBeVisible();

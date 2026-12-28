@@ -1,6 +1,6 @@
 import type {components} from '@/lib/generated-api';
 
-export type MessagingSourceKind = 'cooperation' | 'consultation';
+export type MessagingSourceKind = 'cooperation' | 'consultation' | 'creator_invitation';
 export type MessagingStatus = 'active' | 'closed';
 export type MessagingSourceOut=components['schemas']['MessagingSourceOut'];
 export type MessagingConversationOut=components['schemas']['MessagingConversationOut'];

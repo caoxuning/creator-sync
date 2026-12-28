@@ -200,7 +200,7 @@ test('U01 unified procurement: plan demand, service consultation, invitation, qu
       version: brandUiBrief.version, status: 'ready',
     });
     const brandMarketPage = await brand.context.newPage();
-    await brandMarketPage.goto(`/app/${bw.id}/marketplace`);
+    await brandMarketPage.goto(`/app/${bw.id}/marketplace?tab=demands`);
     await brandMarketPage.getByRole('button', {name: '新建公开需求', exact: true}).click();
     const demandEditor = brandMarketPage.getByRole('dialog', {name: '新建公开需求', exact: true});
     await demandEditor.getByLabel('关联需求简报', {exact: true}).selectOption(brandUiBrief.id);

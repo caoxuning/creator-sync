@@ -206,7 +206,7 @@ for (const kind of ['brand', 'creator'] as const) {
             await expect(page.getByText('其他成员已修改此资料。请关闭后重新打开，核对最新内容再保存。', {exact: true})).toBeVisible();
           } else if (role === 'member') {
             const listing = await f.json(owner.context, `${p1}/marketplace/listings`, 'POST', {kind: 'work', payload: workPayload});
-            await page.goto(`/app/${ws1.id}/marketplace`);
+            await page.goto(`/app/${ws1.id}/marketplace?tab=work`);
             await page.getByRole('button', {name: `编辑${workPayload.title}`, exact: true}).click();
             await f.json(owner.context, `${p1}/marketplace/listings/${listing.id}`, 'PATCH', {version: listing.version, payload: {...workPayload, description: '并发修改'}});
             await page.getByRole('button', {name: '保存草稿', exact: true}).click();
@@ -296,7 +296,7 @@ for (const kind of ['brand', 'creator'] as const) {
             await ownerPage.getByRole('button', {name: '保存角色', exact: true}).click();
             await expect(ownerPage.getByText('成员角色已更新。', {exact: true})).toBeVisible();
             await page.reload();
-            const management = page.getByRole('navigation', {name: '工作区管理页面', exact: true});
+            const management = page.getByRole('navigation', {name: '管理页面', exact: true});
             await expect(management.getByRole('link', {name: '操作记录', exact: true})).toHaveCount(0);
             await expect(page.getByRole('button', {name: '邀请成员', exact: true})).toHaveCount(0);
             if (kind === 'brand') {

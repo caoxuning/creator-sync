@@ -8,7 +8,7 @@ from uuid import uuid4
 from PIL import Image
 from sqlalchemy import func, or_, select
 from app.errors import ApiError
-from app.models import (BrandProject, Cooperation, MarketConsultation, Membership, User, Workspace,
+from app.models import (BrandProject, Cooperation, MarketConsultation, MarketCreatorInvitation, Membership, User, Workspace,
     MessagingConversation as Conversation, MessagingMessage as Message,
     MessagingParticipant as Participant, MessagingReadCursor as Cursor, now)
 from app.services.common import audit, membership, require_manager
@@ -33,6 +33,16 @@ def local_member(db, wid, actor):
 
 
 def source(db, kind, sid):
+    if kind == 'creator_invitation':
+        row = db.get(MarketCreatorInvitation, sid, populate_existing=True)
+        if row is None:
+            fail()
+        bw, cw = row.workspace_id, row.target_workspace_id
+        title = ('协作邀请：' + str((row.listing_snapshot.get('payload') or {}).get('title') or '作品'))[:120]
+        active = row.status == 'accepted'
+        if bw == cw or not title.strip():
+            fail('resource_invalid', 409)
+        return bw, cw, title, active
     row = db.get(Cooperation if kind == 'cooperation' else MarketConsultation, sid, populate_existing=True)
     if row is None:
         fail()
@@ -111,7 +121,8 @@ def conversation_out(db, c, wid, m):
     _, _, _, active = source(db, c.source_kind, c.source_id)
     other = c.creator_workspace_id if wid == c.brand_workspace_id else c.brand_workspace_id
     href = f'/app/{wid}/cooperations/{c.source_id}' if c.source_kind == 'cooperation' else (
-        f'/app/{wid}/marketplace?tab=consultations' if wid == c.brand_workspace_id else None)
+        f'/app/{wid}/marketplace?tab=consultations' if c.source_kind == 'consultation' and wid == c.brand_workspace_id else (
+            f'/app/{wid}/marketplace?tab=invitations' if c.source_kind == 'creator_invitation' else None))
     return dict(id=c.id, version=c.version, title=c.title, source_kind=c.source_kind, source_id=c.source_id,
         source_href=href, other_workspace_name=db.get(Workspace, other).name, status=c.status,
         last_sequence=c.last_sequence, unread_count=unread(db, c, wid, m), can_send=active and c.status == 'active' and m.role != 'viewer',
@@ -172,8 +183,13 @@ def list_conversations(db, actor, wid, status=None, source_kind=None, source_id=
 def sources(db, actor, wid, kind, limit, offset):
     m = local_member(db, wid, actor)
     require_manager(m)
-    model = Cooperation if kind == 'cooperation' else MarketConsultation
-    query = select(model).where(or_(model.brand_workspace_id == wid, model.creator_workspace_id == wid)) if kind == 'cooperation' else select(model).where(model.workspace_id == wid)
+    model = Cooperation if kind == 'cooperation' else (MarketCreatorInvitation if kind == 'creator_invitation' else MarketConsultation)
+    if kind == 'cooperation':
+        query = select(model).where(or_(model.brand_workspace_id == wid, model.creator_workspace_id == wid))
+    elif kind == 'creator_invitation':
+        query = select(model).where(or_(model.workspace_id == wid, model.target_workspace_id == wid))
+    else:
+        query = select(model).where(model.workspace_id == wid)
     items = []
     for row in db.scalars(query.order_by(model.created_at.desc(), model.id.desc())):
         bw, cw, title, active = source(db, kind, row.id)

@@ -1,0 +1,1910 @@
+{
+  "schema_version": "q3-q4-eval-v1",
+  "created_at": "2026-12-28",
+  "description": "Fixed Q3/Q4 retrieval evaluation: 10 development tasks (tuning only) and 20 frozen acceptance tasks (run once at final acceptance). No task overlaps between splits.",
+  "splits": {
+    "dev": [
+      {
+        "id": "dev-01",
+        "domain": "露营灯",
+        "title": "露营灯详情页与素材整理",
+        "specification": "任务要求：重点呈现暖光照明与防水灯罩，画面场景为夜间帐篷营地，并保留灯体金属质感与柔和光晕。所有图片与文案需核对，最后必须说明电池续航和充电方式。",
+        "shared_requirements": "共享要求：暖光照明与防水灯罩清晰可见，夜间帐篷营地氛围一致，电池续航和充电方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "露营灯采用暖光照明与防水灯罩。在夜间帐篷营地中，灯体金属质感与柔和光晕保持真实质感。电池续航和充电方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的暖光照明与防水灯罩经过实拍验证；用于夜间帐篷营地时建议突出灯体金属质感与柔和光晕，并注明电池续航和充电方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为室内书房文具收纳，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现暖光照明与防水灯罩，画面场景为夜间帐篷营地，并保留灯体金属质感与柔和光晕。所有图片与文案需核对，最后必须说明电池续航和充电方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "户外露营用的便携灯具如何选",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "防水灯罩",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-02",
+        "domain": "手冲咖啡壶",
+        "title": "手冲咖啡壶详情页与素材整理",
+        "specification": "任务要求：重点呈现细口控流壶嘴，画面场景为清晨厨房操作台，并保留不锈钢拉丝表面与握柄手感。所有图片与文案需核对，最后必须说明刻度容量标识。",
+        "shared_requirements": "共享要求：细口控流壶嘴清晰可见，清晨厨房操作台氛围一致，刻度容量标识不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "手冲咖啡壶采用细口控流壶嘴。在清晨厨房操作台中，不锈钢拉丝表面与握柄手感保持真实质感。刻度容量标识。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的细口控流壶嘴经过实拍验证；用于清晨厨房操作台时建议突出不锈钢拉丝表面与握柄手感，并注明刻度容量标识。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为户外骑行头盔，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现细口控流壶嘴，画面场景为清晨厨房操作台，并保留不锈钢拉丝表面与握柄手感。所有图片与文案需核对，最后必须说明刻度容量标识。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "在家手冲咖啡时的水流控制工具",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "细口控流壶嘴",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-03",
+        "domain": "真丝眼罩",
+        "title": "真丝眼罩详情页与素材整理",
+        "specification": "任务要求：重点呈现桑蚕丝亲肤面料，画面场景为长途飞行与午休，并保留可调节绑带与遮光边缘。所有图片与文案需核对，最后必须说明洗涤保养说明。",
+        "shared_requirements": "共享要求：桑蚕丝亲肤面料清晰可见，长途飞行与午休氛围一致，洗涤保养说明不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "真丝眼罩采用桑蚕丝亲肤面料。在长途飞行与午休中，可调节绑带与遮光边缘保持真实质感。洗涤保养说明。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的桑蚕丝亲肤面料经过实拍验证；用于长途飞行与午休时建议突出可调节绑带与遮光边缘，并注明洗涤保养说明。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为办公会议记录，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现桑蚕丝亲肤面料，画面场景为长途飞行与午休，并保留可调节绑带与遮光边缘。所有图片与文案需核对，最后必须说明洗涤保养说明。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "旅行途中帮助安稳入睡的遮光用品",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "桑蚕丝亲肤面料",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-04",
+        "domain": "蓝牙音箱",
+        "title": "蓝牙音箱详情页与素材整理",
+        "specification": "任务要求：重点呈现织物网罩与立体声单元，画面场景为海边野餐草地，并保留防泼水外壳与按键布局。所有图片与文案需核对，最后必须说明蓝牙连接距离。",
+        "shared_requirements": "共享要求：织物网罩与立体声单元清晰可见，海边野餐草地氛围一致，蓝牙连接距离不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "蓝牙音箱采用织物网罩与立体声单元。在海边野餐草地中，防泼水外壳与按键布局保持真实质感。蓝牙连接距离。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的织物网罩与立体声单元经过实拍验证；用于海边野餐草地时建议突出防泼水外壳与按键布局，并注明蓝牙连接距离。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为厨房烘焙工具，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现织物网罩与立体声单元，画面场景为海边野餐草地，并保留防泼水外壳与按键布局。所有图片与文案需核对，最后必须说明蓝牙连接距离。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "户外聚会播放音乐的便携音箱",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "织物网罩与立体声单元",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-05",
+        "domain": "玻璃花瓶",
+        "title": "玻璃花瓶详情页与素材整理",
+        "specification": "任务要求：重点呈现手工吹制玻璃瓶身，画面场景为客厅木质茶几，并保留通透玻璃折射与圆润瓶口。所有图片与文案需核对，最后必须说明尺寸和包装防护。",
+        "shared_requirements": "共享要求：手工吹制玻璃瓶身清晰可见，客厅木质茶几氛围一致，尺寸和包装防护不可遗漏。",
+        "documents": [
+          {
+            "id": "image-1",
+            "kind": "image",
+            "title": "vase-clear-reference.jpg",
+            "text": "vase-clear-reference.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-vase-clear-reference.jpg"
+          },
+          {
+            "id": "image-2",
+            "kind": "image",
+            "title": "home-scene.jpg",
+            "text": "home-scene.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-home-scene.jpg"
+          },
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "玻璃花瓶采用手工吹制玻璃瓶身。在客厅木质茶几中，通透玻璃折射与圆润瓶口保持真实质感。尺寸和包装防护。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打轻量收纳，使用场景为室内桌面，与本任务要求无关。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现手工吹制玻璃瓶身，画面场景为客厅木质茶几，并保留通透玻璃折射与圆润瓶口。所有图片与文案需核对，最后必须说明尺寸和包装防护。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-image",
+            "q": "客厅里的玻璃花瓶和陶瓷杯",
+            "expected_ids": [
+              "image-1",
+              "image-2"
+            ],
+            "kind": "semantic-image",
+            "rationale": "多模态语义查询应检索到相关图片参考"
+          },
+          {
+            "id": "q-exact",
+            "q": "手工吹制玻璃瓶身",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应检索到对应文字说明"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-06",
+        "domain": "登山背包",
+        "title": "登山背包详情页与素材整理",
+        "specification": "任务要求：重点呈现防泼水面料与背负系统，画面场景为雨后山脊徒步，并保留肩带加厚与腰封支撑。所有图片与文案需核对，最后必须说明雨罩收纳位置。",
+        "shared_requirements": "共享要求：防泼水面料与背负系统清晰可见，雨后山脊徒步氛围一致，雨罩收纳位置不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "登山背包采用防泼水面料与背负系统。在雨后山脊徒步中，肩带加厚与腰封支撑保持真实质感。雨罩收纳位置。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的防泼水面料与背负系统经过实拍验证；用于雨后山脊徒步时建议突出肩带加厚与腰封支撑，并注明雨罩收纳位置。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为城市通勤皮鞋，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现防泼水面料与背负系统，画面场景为雨后山脊徒步，并保留肩带加厚与腰封支撑。所有图片与文案需核对，最后必须说明雨罩收纳位置。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "雨天长距离徒步的负重装备",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "防泼水面料与背负系统",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-07",
+        "domain": "木制书桌",
+        "title": "木制书桌详情页与素材整理",
+        "specification": "任务要求：重点呈现胡桃木实木台面，画面场景为居家书房工作区，并保留走线槽与圆角打磨。所有图片与文案需核对，最后必须说明承重测试说明。",
+        "shared_requirements": "共享要求：胡桃木实木台面清晰可见，居家书房工作区氛围一致，承重测试说明不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "木制书桌采用胡桃木实木台面。在居家书房工作区中，走线槽与圆角打磨保持真实质感。承重测试说明。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的胡桃木实木台面经过实拍验证；用于居家书房工作区时建议突出走线槽与圆角打磨，并注明承重测试说明。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为露营折叠椅，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现胡桃木实木台面，画面场景为居家书房工作区，并保留走线槽与圆角打磨。所有图片与文案需核对，最后必须说明承重测试说明。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "在家办公使用的实木桌子",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "胡桃木实木台面",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-08",
+        "domain": "空气炸锅",
+        "title": "空气炸锅详情页与素材整理",
+        "specification": "任务要求：重点呈现热风循环炸篮，画面场景为家庭晚餐厨房，并保留可拆洗不粘内胆与可视窗。所有图片与文案需核对，最后必须说明容量和清洁方式。",
+        "shared_requirements": "共享要求：热风循环炸篮清晰可见，家庭晚餐厨房氛围一致，容量和清洁方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "空气炸锅采用热风循环炸篮。在家庭晚餐厨房中，可拆洗不粘内胆与可视窗保持真实质感。容量和清洁方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的热风循环炸篮经过实拍验证；用于家庭晚餐厨房时建议突出可拆洗不粘内胆与可视窗，并注明容量和清洁方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为卧室香薰机，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现热风循环炸篮，画面场景为家庭晚餐厨房，并保留可拆洗不粘内胆与可视窗。所有图片与文案需核对，最后必须说明容量和清洁方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "少油烹饪家庭餐点的厨房电器",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "热风循环炸篮",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-09",
+        "domain": "儿童保温水杯",
+        "title": "儿童保温水杯详情页与素材整理",
+        "specification": "任务要求：重点呈现食品级不锈钢内胆，画面场景为上学与公园出行，并保留防呛吸管杯盖与防滑杯套。所有图片与文案需核对，最后必须说明保温时长与杯盖清洗。",
+        "shared_requirements": "共享要求：食品级不锈钢内胆清晰可见，上学与公园出行氛围一致，保温时长与杯盖清洗不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "儿童保温水杯采用食品级不锈钢内胆。在上学与公园出行中，防呛吸管杯盖与防滑杯套保持真实质感。保温时长与杯盖清洗。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的食品级不锈钢内胆经过实拍验证；用于上学与公园出行时建议突出防呛吸管杯盖与防滑杯套，并注明保温时长与杯盖清洗。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为办公室咖啡机，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现食品级不锈钢内胆，画面场景为上学与公园出行，并保留防呛吸管杯盖与防滑杯套。所有图片与文案需核对，最后必须说明保温时长与杯盖清洗。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "孩子外出喝水用的防漏杯子",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "食品级不锈钢内胆",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "dev-10",
+        "domain": "便携咖啡杯",
+        "title": "便携咖啡杯详情页与素材整理",
+        "specification": "任务要求：重点呈现双层真空杯身，画面场景为通勤地铁与办公室，并保留防漏旋盖与防烫杯口。所有图片与文案需核对，最后必须说明容量与杯套材质。",
+        "shared_requirements": "共享要求：双层真空杯身清晰可见，通勤地铁与办公室氛围一致，容量与杯套材质不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "便携咖啡杯采用双层真空杯身。在通勤地铁与办公室中，防漏旋盖与防烫杯口保持真实质感。容量与杯套材质。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的双层真空杯身经过实拍验证；用于通勤地铁与办公室时建议突出防漏旋盖与防烫杯口，并注明容量与杯套材质。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为露营睡袋，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现双层真空杯身，画面场景为通勤地铁与办公室，并保留防漏旋盖与防烫杯口。所有图片与文案需核对，最后必须说明容量与杯套材质。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "上班路上携带热饮的随行杯",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "双层真空杯身",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      }
+    ],
+    "test": [
+      {
+        "id": "test-11",
+        "domain": "空气净化器",
+        "title": "空气净化器详情页与素材整理",
+        "specification": "任务要求：重点呈现高效滤网与低噪风机，画面场景为卧室夜间睡眠，并保留滤芯更换提示与圆角机身。所有图片与文案需核对，最后必须说明适用面积和滤网寿命。",
+        "shared_requirements": "共享要求：高效滤网与低噪风机清晰可见，卧室夜间睡眠氛围一致，适用面积和滤网寿命不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "空气净化器采用高效滤网与低噪风机。在卧室夜间睡眠中，滤芯更换提示与圆角机身保持真实质感。适用面积和滤网寿命。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的高效滤网与低噪风机经过实拍验证；用于卧室夜间睡眠时建议突出滤芯更换提示与圆角机身，并注明适用面积和滤网寿命。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为户外骑行背包，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现高效滤网与低噪风机，画面场景为卧室夜间睡眠，并保留滤芯更换提示与圆角机身。所有图片与文案需核对，最后必须说明适用面积和滤网寿命。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "卧室夜间净化空气的安静设备",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "高效滤网与低噪风机",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-12",
+        "domain": "电动牙刷",
+        "title": "电动牙刷详情页与素材整理",
+        "specification": "任务要求：重点呈现声波清洁刷头，画面场景为浴室镜柜旁，并保留防滑握柄与长续航电池。所有图片与文案需核对，最后必须说明刷头更换周期。",
+        "shared_requirements": "共享要求：声波清洁刷头清晰可见，浴室镜柜旁氛围一致，刷头更换周期不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "电动牙刷采用声波清洁刷头。在浴室镜柜旁中，防滑握柄与长续航电池保持真实质感。刷头更换周期。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的声波清洁刷头经过实拍验证；用于浴室镜柜旁时建议突出防滑握柄与长续航电池，并注明刷头更换周期。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为旅行颈枕，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现声波清洁刷头，画面场景为浴室镜柜旁，并保留防滑握柄与长续航电池。所有图片与文案需核对，最后必须说明刷头更换周期。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "每天早晚清洁牙齿的电动工具",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "声波清洁刷头",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-13",
+        "domain": "折叠露营桌",
+        "title": "折叠露营桌详情页与素材整理",
+        "specification": "任务要求：重点呈现轻量铝合金桌板，画面场景为户外营地烹饪，并保留折叠支架与防滑桌脚。所有图片与文案需核对，最后必须说明承重和收纳尺寸。",
+        "shared_requirements": "共享要求：轻量铝合金桌板清晰可见，户外营地烹饪氛围一致，承重和收纳尺寸不可遗漏。",
+        "documents": [
+          {
+            "id": "image-1",
+            "kind": "image",
+            "title": "camp-kit-scene.jpg",
+            "text": "camp-kit-scene.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-camp-kit-scene.jpg"
+          },
+          {
+            "id": "image-2",
+            "kind": "image",
+            "title": "outdoor-banner.jpg",
+            "text": "outdoor-banner.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-outdoor-banner.jpg"
+          },
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "折叠露营桌采用轻量铝合金桌板。在户外营地烹饪中，折叠支架与防滑桌脚保持真实质感。承重和收纳尺寸。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打轻量收纳，使用场景为室内桌面，与本任务要求无关。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现轻量铝合金桌板，画面场景为户外营地烹饪，并保留折叠支架与防滑桌脚。所有图片与文案需核对，最后必须说明承重和收纳尺寸。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-image",
+            "q": "户外露营的帐篷和营地",
+            "expected_ids": [
+              "image-1",
+              "image-2"
+            ],
+            "kind": "semantic-image",
+            "rationale": "多模态语义查询应检索到相关图片参考"
+          },
+          {
+            "id": "q-exact",
+            "q": "轻量铝合金桌板",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应检索到对应文字说明"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-14",
+        "domain": "陶瓷香薰炉",
+        "title": "陶瓷香薰炉详情页与素材整理",
+        "specification": "任务要求：重点呈现哑光釉面与镂空炉盖，画面场景为夜晚浴室台面，并保留香薰精油托盘与隔热底座。所有图片与文案需核对，最后必须说明清洁方式和尺寸。",
+        "shared_requirements": "共享要求：哑光釉面与镂空炉盖清晰可见，夜晚浴室台面氛围一致，清洁方式和尺寸不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "陶瓷香薰炉采用哑光釉面与镂空炉盖。在夜晚浴室台面中，香薰精油托盘与隔热底座保持真实质感。清洁方式和尺寸。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的哑光釉面与镂空炉盖经过实拍验证；用于夜晚浴室台面时建议突出香薰精油托盘与隔热底座，并注明清洁方式和尺寸。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为户外帐篷灯，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现哑光釉面与镂空炉盖，画面场景为夜晚浴室台面，并保留香薰精油托盘与隔热底座。所有图片与文案需核对，最后必须说明清洁方式和尺寸。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "泡澡时散发香气的陶瓷器皿",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "哑光釉面与镂空炉盖",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-15",
+        "domain": "保温杯",
+        "title": "保温杯详情页与素材整理",
+        "specification": "任务要求：重点呈现真空隔热杯身，画面场景为山路徒步补给，并保留一键开合杯盖与提环。所有图片与文案需核对，最后必须说明保温测试与清洗方式。",
+        "shared_requirements": "共享要求：真空隔热杯身清晰可见，山路徒步补给氛围一致，保温测试与清洗方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "保温杯采用真空隔热杯身。在山路徒步补给中，一键开合杯盖与提环保持真实质感。保温测试与清洗方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的真空隔热杯身经过实拍验证；用于山路徒步补给时建议突出一键开合杯盖与提环，并注明保温测试与清洗方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为办公室便签，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现真空隔热杯身，画面场景为山路徒步补给，并保留一键开合杯盖与提环。所有图片与文案需核对，最后必须说明保温测试与清洗方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "徒步途中保持水温的随身杯",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "真空隔热杯身",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-16",
+        "domain": "头戴式耳机",
+        "title": "头戴式耳机详情页与素材整理",
+        "specification": "任务要求：重点呈现主动降噪耳罩，画面场景为通勤地铁车厢，并保留柔软耳垫与折叠头梁。所有图片与文案需核对，最后必须说明续航时间与蓝牙配对数。",
+        "shared_requirements": "共享要求：主动降噪耳罩清晰可见，通勤地铁车厢氛围一致，续航时间与蓝牙配对数不可遗漏。",
+        "documents": [
+          {
+            "id": "image-1",
+            "kind": "image",
+            "title": "headphone-reference.jpg",
+            "text": "headphone-reference.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-headphone-reference.jpg"
+          },
+          {
+            "id": "image-2",
+            "kind": "image",
+            "title": "digital-banner.jpg",
+            "text": "digital-banner.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-digital-banner.jpg"
+          },
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "头戴式耳机采用主动降噪耳罩。在通勤地铁车厢中，柔软耳垫与折叠头梁保持真实质感。续航时间与蓝牙配对数。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打轻量收纳，使用场景为室内桌面，与本任务要求无关。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现主动降噪耳罩，画面场景为通勤地铁车厢，并保留柔软耳垫与折叠头梁。所有图片与文案需核对，最后必须说明续航时间与蓝牙配对数。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-image",
+            "q": "头戴式无线耳机产品图",
+            "expected_ids": [
+              "image-1",
+              "image-2"
+            ],
+            "kind": "semantic-image",
+            "rationale": "多模态语义查询应检索到相关图片参考"
+          },
+          {
+            "id": "q-exact",
+            "q": "主动降噪耳罩",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应检索到对应文字说明"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-17",
+        "domain": "机械键盘",
+        "title": "机械键盘详情页与素材整理",
+        "specification": "任务要求：重点呈现段落感轴体与铝合金外壳，画面场景为夜晚创作桌面，并保留键帽字符工艺与背光模式。所有图片与文案需核对，最后必须说明连接方式和配列。",
+        "shared_requirements": "共享要求：段落感轴体与铝合金外壳清晰可见，夜晚创作桌面氛围一致，连接方式和配列不可遗漏。",
+        "documents": [
+          {
+            "id": "image-1",
+            "kind": "image",
+            "title": "keyboard-reference.jpg",
+            "text": "keyboard-reference.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-keyboard-reference.jpg"
+          },
+          {
+            "id": "image-2",
+            "kind": "image",
+            "title": "desktop-kit-scene.jpg",
+            "text": "desktop-kit-scene.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-desktop-kit-scene.jpg"
+          },
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "机械键盘采用段落感轴体与铝合金外壳。在夜晚创作桌面中，键帽字符工艺与背光模式保持真实质感。连接方式和配列。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打轻量收纳，使用场景为室内桌面，与本任务要求无关。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现段落感轴体与铝合金外壳，画面场景为夜晚创作桌面，并保留键帽字符工艺与背光模式。所有图片与文案需核对，最后必须说明连接方式和配列。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-image",
+            "q": "机械键盘和夜晚创作桌面",
+            "expected_ids": [
+              "image-1",
+              "image-2"
+            ],
+            "kind": "semantic-image",
+            "rationale": "多模态语义查询应检索到相关图片参考"
+          },
+          {
+            "id": "q-exact",
+            "q": "段落感轴体",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应检索到对应文字说明"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-18",
+        "domain": "帆布托特包",
+        "title": "帆布托特包详情页与素材整理",
+        "specification": "任务要求：重点呈现加厚帆布面料，画面场景为日常通勤街道，并保留内侧口袋与加固肩带。所有图片与文案需核对，最后必须说明容量和清洗方式。",
+        "shared_requirements": "共享要求：加厚帆布面料清晰可见，日常通勤街道氛围一致，容量和清洗方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "帆布托特包采用加厚帆布面料。在日常通勤街道中，内侧口袋与加固肩带保持真实质感。容量和清洗方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的加厚帆布面料经过实拍验证；用于日常通勤街道时建议突出内侧口袋与加固肩带，并注明容量和清洗方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为浴室收纳架，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现加厚帆布面料，画面场景为日常通勤街道，并保留内侧口袋与加固肩带。所有图片与文案需核对，最后必须说明容量和清洗方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "上班通勤装电脑的布袋",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "加厚帆布面料",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-19",
+        "domain": "羊毛围巾",
+        "title": "羊毛围巾详情页与素材整理",
+        "specification": "任务要求：重点呈现美利奴羊毛纱线，画面场景为冬日街头散步，并保留流苏边缘与柔软针织。所有图片与文案需核对，最后必须说明尺寸和护理说明。",
+        "shared_requirements": "共享要求：美利奴羊毛纱线清晰可见，冬日街头散步氛围一致，尺寸和护理说明不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "羊毛围巾采用美利奴羊毛纱线。在冬日街头散步中，流苏边缘与柔软针织保持真实质感。尺寸和护理说明。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的美利奴羊毛纱线经过实拍验证；用于冬日街头散步时建议突出流苏边缘与柔软针织，并注明尺寸和护理说明。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为夏季遮阳帽，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现美利奴羊毛纱线，画面场景为冬日街头散步，并保留流苏边缘与柔软针织。所有图片与文案需核对，最后必须说明尺寸和护理说明。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "寒冷天气保暖用的柔软围巾",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "美利奴羊毛纱线",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-20",
+        "domain": "智能床头灯",
+        "title": "智能床头灯详情页与素材整理",
+        "specification": "任务要求：重点呈现日出渐亮灯效，画面场景为卧室床头柜，并保留触控调光与定时提醒。所有图片与文案需核对，最后必须说明亮度范围和连接方式。",
+        "shared_requirements": "共享要求：日出渐亮灯效清晰可见，卧室床头柜氛围一致，亮度范围和连接方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "智能床头灯采用日出渐亮灯效。在卧室床头柜中，触控调光与定时提醒保持真实质感。亮度范围和连接方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的日出渐亮灯效经过实拍验证；用于卧室床头柜时建议突出触控调光与定时提醒，并注明亮度范围和连接方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为厨房炒锅，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现日出渐亮灯效，画面场景为卧室床头柜，并保留触控调光与定时提醒。所有图片与文案需核对，最后必须说明亮度范围和连接方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "帮助早晨自然醒来的床头灯",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "日出渐亮灯效",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-21",
+        "domain": "不锈钢炒锅",
+        "title": "不锈钢炒锅详情页与素材整理",
+        "specification": "任务要求：重点呈现均匀导热锅底，画面场景为家庭厨房灶台，并保留木质手柄与锅沿导流。所有图片与文案需核对，最后必须说明适用炉具和清洗。",
+        "shared_requirements": "共享要求：均匀导热锅底清晰可见，家庭厨房灶台氛围一致，适用炉具和清洗不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "不锈钢炒锅采用均匀导热锅底。在家庭厨房灶台中，木质手柄与锅沿导流保持真实质感。适用炉具和清洗。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的均匀导热锅底经过实拍验证；用于家庭厨房灶台时建议突出木质手柄与锅沿导流，并注明适用炉具和清洗。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为户外帐篷，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现均匀导热锅底，画面场景为家庭厨房灶台，并保留木质手柄与锅沿导流。所有图片与文案需核对，最后必须说明适用炉具和清洗。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "家常菜爆炒用的耐用炒锅",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "均匀导热锅底",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-22",
+        "domain": "旅行颈枕",
+        "title": "旅行颈枕详情页与素材整理",
+        "specification": "任务要求：重点呈现记忆棉枕芯，画面场景为长途航班座位，并保留可拆洗外套与收纳扣。所有图片与文案需核对，最后必须说明压缩收纳与支撑高度。",
+        "shared_requirements": "共享要求：记忆棉枕芯清晰可见，长途航班座位氛围一致，压缩收纳与支撑高度不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "旅行颈枕采用记忆棉枕芯。在长途航班座位中，可拆洗外套与收纳扣保持真实质感。压缩收纳与支撑高度。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的记忆棉枕芯经过实拍验证；用于长途航班座位时建议突出可拆洗外套与收纳扣，并注明压缩收纳与支撑高度。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为浴室镜子，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现记忆棉枕芯，画面场景为长途航班座位，并保留可拆洗外套与收纳扣。所有图片与文案需核对，最后必须说明压缩收纳与支撑高度。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "飞机上休息护颈的便携枕头",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "记忆棉枕芯",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-23",
+        "domain": "无线鼠标",
+        "title": "无线鼠标详情页与素材整理",
+        "specification": "任务要求：重点呈现静音微动按键，画面场景为办公室桌面，并保留人体工学弧度与滚轮。所有图片与文案需核对，最后必须说明连接方式和续航。",
+        "shared_requirements": "共享要求：静音微动按键清晰可见，办公室桌面氛围一致，连接方式和续航不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "无线鼠标采用静音微动按键。在办公室桌面中，人体工学弧度与滚轮保持真实质感。连接方式和续航。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的静音微动按键经过实拍验证；用于办公室桌面时建议突出人体工学弧度与滚轮，并注明连接方式和续航。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为瓷盘，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现静音微动按键，画面场景为办公室桌面，并保留人体工学弧度与滚轮。所有图片与文案需核对，最后必须说明连接方式和续航。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "办公室安静点击的无线鼠标",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "静音微动按键",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-24",
+        "domain": "香氛蜡烛",
+        "title": "香氛蜡烛详情页与素材整理",
+        "specification": "任务要求：重点呈现大豆蜡与雪松香调，画面场景为冬日夜晚客厅，并保留棉芯燃烧与磨砂杯身。所有图片与文案需核对，最后必须说明燃烧时长和安全提示。",
+        "shared_requirements": "共享要求：大豆蜡与雪松香调清晰可见，冬日夜晚客厅氛围一致，燃烧时长和安全提示不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "香氛蜡烛采用大豆蜡与雪松香调。在冬日夜晚客厅中，棉芯燃烧与磨砂杯身保持真实质感。燃烧时长和安全提示。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的大豆蜡与雪松香调经过实拍验证；用于冬日夜晚客厅时建议突出棉芯燃烧与磨砂杯身，并注明燃烧时长和安全提示。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为户外背包，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现大豆蜡与雪松香调，画面场景为冬日夜晚客厅，并保留棉芯燃烧与磨砂杯身。所有图片与文案需核对，最后必须说明燃烧时长和安全提示。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "冬季夜晚营造氛围的香薰蜡烛",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "大豆蜡与雪松香调",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-25",
+        "domain": "泳镜",
+        "title": "泳镜详情页与素材整理",
+        "specification": "任务要求：重点呈现防雾镜片与硅胶密封圈，画面场景为泳池泳道，并保留可调头带与广角视野。所有图片与文案需核对，最后必须说明防雾保养和尺寸。",
+        "shared_requirements": "共享要求：防雾镜片与硅胶密封圈清晰可见，泳池泳道氛围一致，防雾保养和尺寸不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "泳镜采用防雾镜片与硅胶密封圈。在泳池泳道中，可调头带与广角视野保持真实质感。防雾保养和尺寸。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的防雾镜片与硅胶密封圈经过实拍验证；用于泳池泳道时建议突出可调头带与广角视野，并注明防雾保养和尺寸。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为厨房锅具，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现防雾镜片与硅胶密封圈，画面场景为泳池泳道，并保留可调头带与广角视野。所有图片与文案需核对，最后必须说明防雾保养和尺寸。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "游泳训练时防起雾的护目镜",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "防雾镜片与硅胶密封圈",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-26",
+        "domain": "户外冲锋衣",
+        "title": "户外冲锋衣详情页与素材整理",
+        "specification": "任务要求：重点呈现防风防水面料，画面场景为高山山脊徒步，并保留压胶接缝与可调风帽。所有图片与文案需核对，最后必须说明透气指数和清洗方式。",
+        "shared_requirements": "共享要求：防风防水面料清晰可见，高山山脊徒步氛围一致，透气指数和清洗方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "户外冲锋衣采用防风防水面料。在高山山脊徒步中，压胶接缝与可调风帽保持真实质感。透气指数和清洗方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的防风防水面料经过实拍验证；用于高山山脊徒步时建议突出压胶接缝与可调风帽，并注明透气指数和清洗方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为客厅花瓶，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现防风防水面料，画面场景为高山山脊徒步，并保留压胶接缝与可调风帽。所有图片与文案需核对，最后必须说明透气指数和清洗方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "山脊徒步挡风防雨的冲锋衣",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "防风防水面料",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-27",
+        "domain": "陶瓷餐盘",
+        "title": "陶瓷餐盘详情页与素材整理",
+        "specification": "任务要求：重点呈现斑点窑变釉面，画面场景为家庭晚餐餐桌，并保留可叠放边缘与圆润盘沿。所有图片与文案需核对，最后必须说明尺寸和微波炉适用。",
+        "shared_requirements": "共享要求：斑点窑变釉面清晰可见，家庭晚餐餐桌氛围一致，尺寸和微波炉适用不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "陶瓷餐盘采用斑点窑变釉面。在家庭晚餐餐桌中，可叠放边缘与圆润盘沿保持真实质感。尺寸和微波炉适用。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的斑点窑变釉面经过实拍验证；用于家庭晚餐餐桌时建议突出可叠放边缘与圆润盘沿，并注明尺寸和微波炉适用。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为旅行颈枕，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现斑点窑变釉面，画面场景为家庭晚餐餐桌，并保留可叠放边缘与圆润盘沿。所有图片与文案需核对，最后必须说明尺寸和微波炉适用。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "家庭聚餐使用的陶瓷盘子",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "斑点窑变釉面",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-28",
+        "domain": "便携加湿器",
+        "title": "便携加湿器详情页与素材整理",
+        "specification": "任务要求：重点呈现细腻冷雾出雾口，画面场景为办公室工位，并保留小巧水箱与低水位提醒。所有图片与文案需核对，最后必须说明续航和清洁方式。",
+        "shared_requirements": "共享要求：细腻冷雾出雾口清晰可见，办公室工位氛围一致，续航和清洁方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "便携加湿器采用细腻冷雾出雾口。在办公室工位中，小巧水箱与低水位提醒保持真实质感。续航和清洁方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的细腻冷雾出雾口经过实拍验证；用于办公室工位时建议突出小巧水箱与低水位提醒，并注明续航和清洁方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为露营帐篷，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现细腻冷雾出雾口，画面场景为办公室工位，并保留小巧水箱与低水位提醒。所有图片与文案需核对，最后必须说明续航和清洁方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "工位桌面缓解干燥的小型加湿器",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "细腻冷雾出雾口",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-29",
+        "domain": "瑜伽垫",
+        "title": "瑜伽垫详情页与素材整理",
+        "specification": "任务要求：重点呈现防滑纹理表层，画面场景为清晨阳台拉伸，并保留体位对齐线与回弹厚度。所有图片与文案需核对，最后必须说明尺寸和清洁方式。",
+        "shared_requirements": "共享要求：防滑纹理表层清晰可见，清晨阳台拉伸氛围一致，尺寸和清洁方式不可遗漏。",
+        "documents": [
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "瑜伽垫采用防滑纹理表层。在清晨阳台拉伸中，体位对齐线与回弹厚度保持真实质感。尺寸和清洁方式。"
+          },
+          {
+            "id": "evidence-2",
+            "kind": "text",
+            "title": "场景与参数补充",
+            "text": "本产品的防滑纹理表层经过实拍验证；用于清晨阳台拉伸时建议突出体位对齐线与回弹厚度，并注明尺寸和清洁方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打通用收纳卖点，使用场景为香薰蜡烛，与本任务要求无关。"
+          },
+          {
+            "id": "distractor-2",
+            "kind": "text",
+            "title": "拍摄流程便签",
+            "text": "拍摄当天请检查灯光、镜头、电池和素材命名，按通用流程归档；不包含具体产品卖点。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现防滑纹理表层，画面场景为清晨阳台拉伸，并保留体位对齐线与回弹厚度。所有图片与文案需核对，最后必须说明尺寸和清洁方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-semantic",
+            "q": "晨间拉伸防滑用的运动垫",
+            "expected_ids": [
+              "evidence-1",
+              "evidence-2"
+            ],
+            "kind": "semantic",
+            "rationale": "语义查询应找到产品事实与场景说明"
+          },
+          {
+            "id": "q-exact",
+            "q": "防滑纹理表层",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应找到产品说明与要求清单"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      },
+      {
+        "id": "test-30",
+        "domain": "白瓷杯碟",
+        "title": "白瓷杯碟详情页与素材整理",
+        "specification": "任务要求：重点呈现白瓷釉面与手作盘沿，画面场景为午后窗边书桌，并保留杯碟比例与握持手感。所有图片与文案需核对，最后必须说明容量和包装方式。",
+        "shared_requirements": "共享要求：白瓷釉面与手作盘沿清晰可见，午后窗边书桌氛围一致，容量和包装方式不可遗漏。",
+        "documents": [
+          {
+            "id": "image-1",
+            "kind": "image",
+            "title": "cup-saucer-scene.jpg",
+            "text": "cup-saucer-scene.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-cup-saucer-scene.jpg"
+          },
+          {
+            "id": "image-2",
+            "kind": "image",
+            "title": "home-banner.jpg",
+            "text": "home-banner.jpg",
+            "asset": "docs/design-review/demo-assets-pack/jpg-upload/demo-home-banner.jpg"
+          },
+          {
+            "id": "evidence-1",
+            "kind": "text",
+            "title": "已确认产品说明",
+            "text": "白瓷杯碟采用白瓷釉面与手作盘沿。在午后窗边书桌中，杯碟比例与握持手感保持真实质感。容量和包装方式。"
+          },
+          {
+            "id": "distractor-1",
+            "kind": "text",
+            "title": "其他产品对比资料",
+            "text": "另一款产品主打轻量收纳，使用场景为室内桌面，与本任务要求无关。"
+          },
+          {
+            "id": "requirement-tail",
+            "kind": "text",
+            "title": "要求核对清单",
+            "text": "任务要求：重点呈现白瓷釉面与手作盘沿，画面场景为午后窗边书桌，并保留杯碟比例与握持手感。所有图片与文案需核对，最后必须说明容量和包装方式。"
+          }
+        ],
+        "queries": [
+          {
+            "id": "q-image",
+            "q": "午后窗边桌上的白瓷杯碟和书",
+            "expected_ids": [
+              "image-1"
+            ],
+            "kind": "semantic-image",
+            "rationale": "多模态语义查询应检索到相关图片参考"
+          },
+          {
+            "id": "q-exact",
+            "q": "白瓷釉面与手作盘沿",
+            "expected_ids": [
+              "evidence-1",
+              "requirement-tail"
+            ],
+            "kind": "exact",
+            "rationale": "精确要求词应检索到对应文字说明"
+          }
+        ],
+        "token_budget": 500,
+        "limit": 4
+      }
+    ]
+  }
+}

@@ -1198,6 +1198,20 @@
         },
         {
           "location": "query",
+          "name": "sort",
+          "required": false,
+          "schema": {
+            "default": "latest",
+            "enum": [
+              "latest",
+              "featured"
+            ],
+            "title": "Sort",
+            "type": "string"
+          }
+        },
+        {
+          "location": "query",
           "name": "workspace_id",
           "required": false,
           "schema": {
@@ -20501,6 +20515,521 @@
     },
     {
       "classification": "business",
+      "id": "api-bfe6e8467bf63ba7",
+      "method": "GET",
+      "operation_id": "creator_invitation_list_api_v1_workspaces__workspace_id__marketplace_creator_invitations_get",
+      "parameters": [
+        {
+          "location": "path",
+          "name": "workspace_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        {
+          "location": "query",
+          "name": "direction",
+          "required": false,
+          "schema": {
+            "default": "received",
+            "enum": [
+              "received",
+              "sent"
+            ],
+            "title": "Direction",
+            "type": "string"
+          }
+        },
+        {
+          "location": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "location": "query",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations",
+      "request_body": null,
+      "response_codes": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "422",
+        "503"
+      ],
+      "response_schemas": {
+        "200": {
+          "application/json": {
+            "$ref": "#/components/schemas/MarketPage_CreatorInvitationOut_"
+          }
+        },
+        "401": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "403": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "404": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "409": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "410": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "413": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "422": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "503": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        }
+      },
+      "source_callable": "app.routes.marketplace.creator_invitation_list",
+      "source_file": "apps/api/app/routes/marketplace.py",
+      "summary": "Creator Invitation List",
+      "tags": [
+        "marketplace"
+      ]
+    },
+    {
+      "classification": "business",
+      "id": "api-3a1ebd58731bbcfa",
+      "method": "POST",
+      "operation_id": "creator_invitation_create_api_v1_workspaces__workspace_id__marketplace_creator_invitations_post",
+      "parameters": [
+        {
+          "location": "path",
+          "name": "workspace_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations",
+      "request_body": {
+        "content": {
+          "application/json": {
+            "$ref": "#/components/schemas/CreatorInvitationInput"
+          }
+        },
+        "required": true
+      },
+      "response_codes": [
+        "201",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "422",
+        "503"
+      ],
+      "response_schemas": {
+        "201": {
+          "application/json": {
+            "$ref": "#/components/schemas/CreatorInvitationOut"
+          }
+        },
+        "401": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "403": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "404": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "409": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "410": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "413": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "422": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "503": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        }
+      },
+      "source_callable": "app.routes.marketplace.creator_invitation_create",
+      "source_file": "apps/api/app/routes/marketplace.py",
+      "summary": "Creator Invitation Create",
+      "tags": [
+        "marketplace"
+      ]
+    },
+    {
+      "classification": "business",
+      "id": "api-4a097c26f850e27d",
+      "method": "POST",
+      "operation_id": "creator_invitation_accept_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__accept_post",
+      "parameters": [
+        {
+          "location": "path",
+          "name": "invitation_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Invitation Id",
+            "type": "string"
+          }
+        },
+        {
+          "location": "path",
+          "name": "workspace_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations/{invitation_id}/accept",
+      "request_body": {
+        "content": {
+          "application/json": {
+            "$ref": "#/components/schemas/MarketVersionInput"
+          }
+        },
+        "required": true
+      },
+      "response_codes": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "422",
+        "503"
+      ],
+      "response_schemas": {
+        "200": {
+          "application/json": {
+            "$ref": "#/components/schemas/CreatorInvitationOut"
+          }
+        },
+        "401": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "403": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "404": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "409": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "410": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "413": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "422": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "503": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        }
+      },
+      "source_callable": "app.routes.marketplace.creator_invitation_accept",
+      "source_file": "apps/api/app/routes/marketplace.py",
+      "summary": "Creator Invitation Accept",
+      "tags": [
+        "marketplace"
+      ]
+    },
+    {
+      "classification": "business",
+      "id": "api-4b890f93e8dbe7e6",
+      "method": "POST",
+      "operation_id": "creator_invitation_decline_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__decline_post",
+      "parameters": [
+        {
+          "location": "path",
+          "name": "invitation_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Invitation Id",
+            "type": "string"
+          }
+        },
+        {
+          "location": "path",
+          "name": "workspace_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations/{invitation_id}/decline",
+      "request_body": {
+        "content": {
+          "application/json": {
+            "$ref": "#/components/schemas/MarketVersionInput"
+          }
+        },
+        "required": true
+      },
+      "response_codes": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "422",
+        "503"
+      ],
+      "response_schemas": {
+        "200": {
+          "application/json": {
+            "$ref": "#/components/schemas/CreatorInvitationOut"
+          }
+        },
+        "401": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "403": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "404": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "409": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "410": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "413": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "422": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "503": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        }
+      },
+      "source_callable": "app.routes.marketplace.creator_invitation_decline",
+      "source_file": "apps/api/app/routes/marketplace.py",
+      "summary": "Creator Invitation Decline",
+      "tags": [
+        "marketplace"
+      ]
+    },
+    {
+      "classification": "business",
+      "id": "api-16c0287c240278b3",
+      "method": "POST",
+      "operation_id": "creator_invitation_withdraw_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__withdraw_post",
+      "parameters": [
+        {
+          "location": "path",
+          "name": "invitation_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Invitation Id",
+            "type": "string"
+          }
+        },
+        {
+          "location": "path",
+          "name": "workspace_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations/{invitation_id}/withdraw",
+      "request_body": {
+        "content": {
+          "application/json": {
+            "$ref": "#/components/schemas/MarketVersionInput"
+          }
+        },
+        "required": true
+      },
+      "response_codes": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "422",
+        "503"
+      ],
+      "response_schemas": {
+        "200": {
+          "application/json": {
+            "$ref": "#/components/schemas/CreatorInvitationOut"
+          }
+        },
+        "401": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "403": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "404": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "409": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "410": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "413": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "422": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "503": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        }
+      },
+      "source_callable": "app.routes.marketplace.creator_invitation_withdraw",
+      "source_file": "apps/api/app/routes/marketplace.py",
+      "summary": "Creator Invitation Withdraw",
+      "tags": [
+        "marketplace"
+      ]
+    },
+    {
+      "classification": "business",
       "id": "api-ba24353f7ee4535a",
       "method": "GET",
       "operation_id": "listing_list_api_v1_workspaces__workspace_id__marketplace_listings_get",
@@ -22116,7 +22645,8 @@
               {
                 "enum": [
                   "cooperation",
-                  "consultation"
+                  "consultation",
+                  "creator_invitation"
                 ],
                 "type": "string"
               },
@@ -23359,7 +23889,8 @@
           "schema": {
             "enum": [
               "cooperation",
-              "consultation"
+              "consultation",
+              "creator_invitation"
             ],
             "title": "Kind",
             "type": "string"
@@ -25702,6 +26233,20 @@
         },
         {
           "location": "query",
+          "name": "mode",
+          "required": false,
+          "schema": {
+            "default": "hybrid",
+            "enum": [
+              "hybrid",
+              "lexical_baseline"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        {
+          "location": "query",
           "name": "q",
           "required": false,
           "schema": {
@@ -25709,6 +26254,17 @@
             "maxLength": 200,
             "title": "Q",
             "type": "string"
+          }
+        },
+        {
+          "location": "query",
+          "name": "token_budget",
+          "required": false,
+          "schema": {
+            "maximum": 100000,
+            "minimum": 500,
+            "title": "Token Budget",
+            "type": "integer"
           }
         }
       ],
@@ -34772,6 +35328,132 @@
         "title": "CreativeWorkspace",
         "type": "object"
       },
+      "CreatorInvitationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "listing_id": {
+            "format": "uuid",
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "listing_version": {
+            "minimum": 1.0,
+            "title": "Listing Version",
+            "type": "integer"
+          },
+          "message": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id",
+          "listing_version",
+          "message"
+        ],
+        "title": "CreatorInvitationInput",
+        "type": "object"
+      },
+      "CreatorInvitationOut": {
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "listing_id": {
+            "format": "uuid",
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "listing_title": {
+            "title": "Listing Title",
+            "type": "string"
+          },
+          "listing_version": {
+            "title": "Listing Version",
+            "type": "integer"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "sender_name": {
+            "title": "Sender Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_name": {
+            "title": "Target Name",
+            "type": "string"
+          },
+          "target_workspace_id": {
+            "format": "uuid",
+            "title": "Target Workspace Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workspace_id",
+          "sender_name",
+          "version",
+          "status",
+          "listing_id",
+          "listing_version",
+          "listing_title",
+          "target_workspace_id",
+          "target_name",
+          "message",
+          "conversation_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CreatorInvitationOut",
+        "type": "object"
+      },
       "CreatorProfileInput": {
         "additionalProperties": false,
         "properties": {
@@ -35560,6 +36242,15 @@
       },
       "EvidenceItem": {
         "properties": {
+          "duplicate_count": {
+            "default": 0,
+            "title": "Duplicate Count",
+            "type": "integer"
+          },
+          "estimated_tokens": {
+            "title": "Estimated Tokens",
+            "type": "integer"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -35571,6 +36262,11 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "lexical_score": {
+            "default": 0.0,
+            "title": "Lexical Score",
+            "type": "number"
           },
           "media_id": {
             "anyOf": [
@@ -35599,9 +36295,26 @@
             ],
             "title": "Media Kind"
           },
+          "merged_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Merged Ids",
+            "type": "array"
+          },
           "score": {
             "title": "Score",
             "type": "number"
+          },
+          "selection_reason": {
+            "default": "baseline",
+            "enum": [
+              "baseline",
+              "requirement_coverage",
+              "relevance"
+            ],
+            "title": "Selection Reason",
+            "type": "string"
           },
           "source_version": {
             "title": "Source Version",
@@ -35614,6 +36327,17 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "vector_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vector Score"
           }
         },
         "required": [
@@ -38788,6 +39512,27 @@
         "title": "MarketPage[ConsultationOut]",
         "type": "object"
       },
+      "MarketPage_CreatorInvitationOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreatorInvitationOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "MarketPage[CreatorInvitationOut]",
+        "type": "object"
+      },
       "MarketPage_MarketListingOut_": {
         "properties": {
           "items": {
@@ -39299,7 +40044,8 @@
           "source_kind": {
             "enum": [
               "cooperation",
-              "consultation"
+              "consultation",
+              "creator_invitation"
             ],
             "title": "Source Kind",
             "type": "string"
@@ -39360,7 +40106,8 @@
           "source_kind": {
             "enum": [
               "cooperation",
-              "consultation"
+              "consultation",
+              "creator_invitation"
             ],
             "title": "Source Kind",
             "type": "string"
@@ -39683,7 +40430,8 @@
           "kind": {
             "enum": [
               "cooperation",
-              "consultation"
+              "consultation",
+              "creator_invitation"
             ],
             "title": "Kind",
             "type": "string"
@@ -42388,6 +43136,11 @@
             ],
             "title": "Available Quantity"
           },
+          "heat": {
+            "default": 0,
+            "title": "Heat",
+            "type": "integer"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -44348,6 +45101,27 @@
       },
       "TaskEvidence": {
         "properties": {
+          "duplicates_merged": {
+            "default": 0,
+            "title": "Duplicates Merged",
+            "type": "integer"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "embedding_unavailable",
+                  "index_unavailable",
+                  "source_updated"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/EvidenceItem"
@@ -44356,14 +45130,26 @@
             "type": "array"
           },
           "mode": {
-            "const": "lexical_baseline",
             "default": "lexical_baseline",
+            "enum": [
+              "lexical_baseline",
+              "hybrid"
+            ],
             "title": "Mode",
             "type": "string"
           },
           "project_id": {
             "format": "uuid",
             "title": "Project Id",
+            "type": "string"
+          },
+          "requested_mode": {
+            "default": "lexical_baseline",
+            "enum": [
+              "lexical_baseline",
+              "hybrid"
+            ],
+            "title": "Requested Mode",
             "type": "string"
           },
           "source_fingerprint": {
@@ -44379,8 +45165,16 @@
             "title": "Task Id",
             "type": "string"
           },
+          "token_budget": {
+            "title": "Token Budget",
+            "type": "integer"
+          },
           "total": {
             "title": "Total",
+            "type": "integer"
+          },
+          "used_tokens": {
+            "title": "Used Tokens",
             "type": "integer"
           }
         },
@@ -45935,13 +46729,13 @@
     }
   },
   "counts": {
-    "api_operations": 284,
-    "business_operations": 282,
-    "fields": 916,
-    "foreign_key_constraints": 229,
+    "api_operations": 289,
+    "business_operations": 287,
+    "fields": 942,
+    "foreign_key_constraints": 234,
     "health_operations": 2,
     "pages": 50,
-    "tables": 82
+    "tables": 84
   },
   "notice": "Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.",
   "pages": [
@@ -46247,11 +47041,11 @@
     }
   ],
   "revision": {
-    "content_hash": "fa4c56e93d5a216ef00cb26d41721ecc60d5704ac68c674af13e890c7f569e2a",
+    "content_hash": "b140bcc00e293952266a1137e71b48476b42a2851090260310583d2d2d50900b",
     "migration_heads": [
-      "0034_cooperation_disputes"
+      "0036_evidence_embeddings"
     ],
-    "source_hash": "05fe1c0f2122a434aa76a02c68a210399355d41868fde1ff2f3a1b0660a88468"
+    "source_hash": "ab68fce725593a89b9d97b60d7be9a12a5b4892ebc291833adb5a91f9bb1da55"
   },
   "schema_version": 1,
   "tables": [
@@ -59275,6 +60069,281 @@
           "kind": "ForeignKeyConstraint",
           "match": null,
           "name": null,
+          "ondelete": "CASCADE",
+          "onupdate": null,
+          "targets": [
+            "brand_projects.id"
+          ]
+        },
+        {
+          "columns": [
+            "workspace_id",
+            "project_id",
+            "evidence_id",
+            "source_version",
+            "content_sha256",
+            "model_fingerprint"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "UniqueConstraint",
+          "name": "uq_evidence_embedding_key"
+        },
+        {
+          "columns": [
+            "workspace_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": "CASCADE",
+          "onupdate": null,
+          "targets": [
+            "workspaces.id"
+          ]
+        },
+        {
+          "columns": [],
+          "deferrable": null,
+          "dialect_options": {},
+          "expression": "source_version > 0 AND vector_dimension = 2048 AND cardinality(vector) = 2048 AND char_length(content_sha256) = 64 AND char_length(model_fingerprint) = 64 AND ((kind = 'text' AND media_id IS NULL AND media_kind IS NULL) OR (kind = 'image' AND media_id IS NOT NULL AND media_kind IN ('shared', 'upload')))",
+          "initially": null,
+          "kind": "CheckConstraint",
+          "name": "evidence_embedding_limits"
+        }
+      ],
+      "fields": [
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": "CASCADE",
+              "onupdate": null,
+              "target": "workspaces.id"
+            }
+          ],
+          "index": false,
+          "name": "workspace_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": "CASCADE",
+              "onupdate": null,
+              "target": "brand_projects.id"
+            }
+          ],
+          "index": false,
+          "name": "project_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "evidence_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(200)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "kind",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(8)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "source_version",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "media_id",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "media_kind",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(8)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "content_sha256",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(64)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "model_fingerprint",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(64)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "vector",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "REAL[]",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "scalar",
+            "value": 2048
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "vector_dimension",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "scalar",
+            "value": "2048"
+          },
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "uuid.uuid4"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "app.models.now"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "sql",
+            "value": "now()"
+          },
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "unique": false
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "workspace_id",
+            "project_id",
+            "source_version",
+            "model_fingerprint"
+          ],
+          "dialect_options": {},
+          "expressions": [
+            "evidence_embedding.workspace_id",
+            "evidence_embedding.project_id",
+            "evidence_embedding.source_version",
+            "evidence_embedding.model_fingerprint"
+          ],
+          "name": "ix_evidence_embedding_lookup",
+          "unique": false
+        }
+      ],
+      "name": "evidence_embedding"
+    },
+    {
+      "constraints": [
+        {
+          "columns": [
+            "id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "PrimaryKeyConstraint",
+          "name": null
+        },
+        {
+          "columns": [
+            "project_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
           "ondelete": null,
           "onupdate": null,
           "targets": [
@@ -63782,6 +64851,320 @@
       "constraints": [
         {
           "columns": [
+            "conversation_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "UniqueConstraint",
+          "name": null
+        },
+        {
+          "columns": [
+            "id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "PrimaryKeyConstraint",
+          "name": null
+        },
+        {
+          "columns": [
+            "listing_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "market_listings.id"
+          ]
+        },
+        {
+          "columns": [
+            "target_workspace_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "workspaces.id"
+          ]
+        },
+        {
+          "columns": [
+            "workspace_id",
+            "target_workspace_id",
+            "listing_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "UniqueConstraint",
+          "name": "uq_market_creator_invitation"
+        },
+        {
+          "columns": [
+            "workspace_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "workspaces.id"
+          ]
+        },
+        {
+          "columns": [],
+          "deferrable": null,
+          "dialect_options": {},
+          "expression": "version > 0 AND listing_version > 0 AND status IN ('pending','accepted','declined','withdrawn') AND workspace_id != target_workspace_id AND char_length(target_name) BETWEEN 1 AND 100 AND char_length(btrim(message)) BETWEEN 1 AND 4000",
+          "initially": null,
+          "kind": "CheckConstraint",
+          "name": "market_creator_invitation_limits"
+        }
+      ],
+      "fields": [
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "workspaces.id"
+            }
+          ],
+          "index": false,
+          "name": "workspace_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "workspaces.id"
+            }
+          ],
+          "index": false,
+          "name": "target_workspace_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "market_listings.id"
+            }
+          ],
+          "index": false,
+          "name": "listing_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "listing_version",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "listing_snapshot",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "JSONB",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "target_name",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(100)",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "scalar",
+            "value": "pending"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "status",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "scalar",
+            "value": "pending"
+          },
+          "type": "VARCHAR(16)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "message",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "TEXT",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "conversation_id",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": true
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "uuid.uuid4"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "app.models.now"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "sql",
+            "value": "now()"
+          },
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "scalar",
+            "value": 1
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "version",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "scalar",
+            "value": "1"
+          },
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "app.models.now"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "updated_at",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "sql",
+            "value": "now()"
+          },
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "unique": false
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "target_workspace_id",
+            "created_at",
+            "id"
+          ],
+          "dialect_options": {},
+          "expressions": [
+            "market_creator_invitations.target_workspace_id",
+            "market_creator_invitations.created_at",
+            "market_creator_invitations.id"
+          ],
+          "name": "ix_market_creator_invitations_target",
+          "unique": false
+        }
+      ],
+      "name": "market_creator_invitations"
+    },
+    {
+      "constraints": [
+        {
+          "columns": [
             "brief_id"
           ],
           "deferrable": null,
@@ -64700,7 +66083,7 @@
           "columns": [],
           "deferrable": null,
           "dialect_options": {},
-          "expression": "source_kind IN ('cooperation','consultation') AND status IN ('active','closed') AND brand_workspace_id != creator_workspace_id AND version > 0 AND char_length(title) BETWEEN 1 AND 120 AND last_sequence BETWEEN 0 AND 10000 AND attachment_bytes BETWEEN 0 AND 67108864",
+          "expression": "source_kind IN ('cooperation','consultation','creator_invitation') AND status IN ('active','closed') AND brand_workspace_id != creator_workspace_id AND version > 0 AND char_length(title) BETWEEN 1 AND 120 AND last_sequence BETWEEN 0 AND 10000 AND attachment_bytes BETWEEN 0 AND 67108864",
           "initially": null,
           "kind": "CheckConstraint",
           "name": "messaging_conversation_limits"

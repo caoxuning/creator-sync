@@ -2098,6 +2098,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Creator Invitation List */
+        get: operations["creator_invitation_list_api_v1_workspaces__workspace_id__marketplace_creator_invitations_get"];
+        put?: never;
+        /** Creator Invitation Create */
+        post: operations["creator_invitation_create_api_v1_workspaces__workspace_id__marketplace_creator_invitations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations/{invitation_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creator Invitation Accept */
+        post: operations["creator_invitation_accept_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations/{invitation_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creator Invitation Decline */
+        post: operations["creator_invitation_decline_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/marketplace/creator-invitations/{invitation_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creator Invitation Withdraw */
+        post: operations["creator_invitation_withdraw_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/milestones": {
         parameters: {
             query?: never;
@@ -5861,6 +5930,70 @@ export interface components {
             /** Locked */
             locked: boolean;
         };
+        /** CreatorInvitationInput */
+        CreatorInvitationInput: {
+            /**
+             * Listing Id
+             * Format: uuid
+             */
+            listing_id: string;
+            /** Listing Version */
+            listing_version: number;
+            /** Message */
+            message: string;
+        };
+        /** CreatorInvitationOut */
+        CreatorInvitationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /** Sender Name */
+            sender_name: string;
+            /** Version */
+            version: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "declined" | "withdrawn";
+            /**
+             * Listing Id
+             * Format: uuid
+             */
+            listing_id: string;
+            /** Listing Version */
+            listing_version: number;
+            /** Listing Title */
+            listing_title: string;
+            /**
+             * Target Workspace Id
+             * Format: uuid
+             */
+            target_workspace_id: string;
+            /** Target Name */
+            target_name: string;
+            /** Message */
+            message: string;
+            /** Conversation Id */
+            conversation_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** CreatorProfileInput */
         CreatorProfileInput: {
             /** Version */
@@ -6233,6 +6366,31 @@ export interface components {
             media_kind: ("shared" | "upload") | null;
             /** Score */
             score: number;
+            /**
+             * Lexical Score
+             * @default 0
+             */
+            lexical_score: number;
+            /** Vector Score */
+            vector_score?: number | null;
+            /**
+             * Estimated Tokens
+             * @default 0
+             */
+            estimated_tokens: number;
+            /**
+             * Selection Reason
+             * @default baseline
+             * @enum {string}
+             */
+            selection_reason: "baseline" | "requirement_coverage" | "relevance";
+            /** Merged Ids */
+            merged_ids?: string[];
+            /**
+             * Duplicate Count
+             * @default 0
+             */
+            duplicate_count: number;
         };
         /** FavoriteInput */
         FavoriteInput: {
@@ -7510,6 +7668,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** MarketPage[CreatorInvitationOut] */
+        MarketPage_CreatorInvitationOut_: {
+            /** Items */
+            items: components["schemas"]["CreatorInvitationOut"][];
+            /** Total */
+            total: number;
+        };
         /** MarketPage[MarketListingOut] */
         MarketPage_MarketListingOut_: {
             /** Items */
@@ -7690,7 +7855,7 @@ export interface components {
              * Source Kind
              * @enum {string}
              */
-            source_kind: "cooperation" | "consultation";
+            source_kind: "cooperation" | "consultation" | "creator_invitation";
             /**
              * Source Id
              * Format: uuid
@@ -7730,7 +7895,7 @@ export interface components {
              * Source Kind
              * @enum {string}
              */
-            source_kind: "cooperation" | "consultation";
+            source_kind: "cooperation" | "consultation" | "creator_invitation";
             /**
              * Source Id
              * Format: uuid
@@ -7873,7 +8038,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "cooperation" | "consultation";
+            kind: "cooperation" | "consultation" | "creator_invitation";
             /** Title */
             title: string;
             /** Other Workspace Name */
@@ -9019,6 +9184,11 @@ export interface components {
              * Format: date-time
              */
             published_at: string;
+            /**
+             * Heat
+             * @default 0
+             */
+            heat: number;
         };
         /** PublicProfileInput */
         PublicProfileInput: {
@@ -9798,13 +9968,36 @@ export interface components {
             /**
              * Mode
              * @default lexical_baseline
-             * @constant
+             * @enum {string}
              */
-            mode: "lexical_baseline";
+            mode: "lexical_baseline" | "hybrid";
+            /**
+             * Requested Mode
+             * @default lexical_baseline
+             * @enum {string}
+             */
+            requested_mode: "lexical_baseline" | "hybrid";
+            /** Fallback Reason */
+            fallback_reason?: ("embedding_unavailable" | "index_unavailable" | "source_updated") | null;
             /** Items */
             items: components["schemas"]["EvidenceItem"][];
             /** Total */
             total: number;
+            /**
+             * Duplicates Merged
+             * @default 0
+             */
+            duplicates_merged: number;
+            /**
+             * Token Budget
+             * @default 64000
+             */
+            token_budget: number;
+            /**
+             * Used Tokens
+             * @default 0
+             */
+            used_tokens: number;
         };
         /** TaskLink */
         TaskLink: {
@@ -23158,6 +23351,7 @@ export interface operations {
                 offset?: number;
                 category_id?: string | null;
                 workspace_id?: string | null;
+                sort?: "latest" | "featured";
             };
             header?: never;
             path?: never;
@@ -25792,6 +25986,499 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    creator_invitation_list_api_v1_workspaces__workspace_id__marketplace_creator_invitations_get: {
+        parameters: {
+            query?: {
+                direction?: "received" | "sent";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketPage_CreatorInvitationOut_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    creator_invitation_create_api_v1_workspaces__workspace_id__marketplace_creator_invitations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatorInvitationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatorInvitationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    creator_invitation_accept_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                invitation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketVersionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatorInvitationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    creator_invitation_decline_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                invitation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketVersionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatorInvitationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    creator_invitation_withdraw_api_v1_workspaces__workspace_id__marketplace_creator_invitations__invitation_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                invitation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketVersionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatorInvitationOut"];
                 };
             };
             /** @description Unauthorized */
@@ -28542,6 +29229,8 @@ export interface operations {
             query?: {
                 q?: string;
                 limit?: number;
+                mode?: "hybrid" | "lexical_baseline";
+                token_budget?: number;
             };
             header?: never;
             path: {
@@ -33943,7 +34632,7 @@ export interface operations {
     sources_api_v1_workspaces__workspace_id__messaging_sources_get: {
         parameters: {
             query: {
-                kind: "cooperation" | "consultation";
+                kind: "cooperation" | "consultation" | "creator_invitation";
                 limit?: number;
                 offset?: number;
             };
@@ -34042,7 +34731,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: ("active" | "closed") | null;
-                source_kind?: ("cooperation" | "consultation") | null;
+                source_kind?: ("cooperation" | "consultation" | "creator_invitation") | null;
                 source_id?: string | null;
                 limit?: number;
                 offset?: number;

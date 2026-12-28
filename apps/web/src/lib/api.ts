@@ -31,6 +31,8 @@ const codeMessages: Record<string, string> = {
   marketplace_version_conflict: '公开版本或操作记录已变化，请核对当前版本后重新办理。',
   marketplace_application_exists: '本团队已有这条需求的申请，不能用另一份内容覆盖原申请。',
   marketplace_request_conflict: '同一请求编号的内容已变化，请核对已有需求，避免重复创建。',
+  marketplace_invitation_exists: '本团队已向这位创作者发送过这条作品的协作邀请，不能用另一份内容覆盖原邀请。',
+  marketplace_invitation_state: '这条协作邀请已有处理结果，请刷新后核对当前状态。',
   allocation_capacity_exceeded: '报价超出需求剩余可分配数量，请核对其他合作单；不会自动减少对方报价。',
   brief_allocated: '此需求已有已分配数量，不能重写采购基数；请在对应合作单处理变更。',
   plan_item_brief_linked: '内容项已关联需求，不能在计划里改写需求定义；请核对关联需求。',

@@ -3,7 +3,7 @@ from typing import Generic, Literal, TypeVar
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
-MessagingSourceKind = Literal['cooperation', 'consultation']
+MessagingSourceKind = Literal['cooperation', 'consultation', 'creator_invitation']
 MessagingStatus = Literal['active', 'closed']
 T = TypeVar('T')
 

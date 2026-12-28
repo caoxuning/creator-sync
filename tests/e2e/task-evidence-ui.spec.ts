@@ -24,6 +24,45 @@ test('keyboard expansion/search/collapse, safe text, metadata and zero writes at
   expect(requests.length).toBeGreaterThan(0);expect(requests.every(method=>method==='GET')).toBe(true);expect(errors).toEqual([]);
 });
 
+test('fallback notice explains source update and keeps lexical label at 390/1024',async({page})=>{
+  await page.route('**/api/v1/**',route=>route.fulfill({json:{...fixture(),requested_mode:'hybrid',fallback_reason:'source_updated'}}));
+  for(const width of [390,1024]){
+    await page.setViewportSize({width,height:850});await page.goto(harness.origin);
+    await page.getByRole('button',{name:'任务资料检索',exact:true}).click();
+    await expect(page.getByText('文字与文件名检索',{exact:true})).toBeVisible();
+    await expect(page.locator('.te-notice')).toContainText('来源已更新');
+    await expect(page.locator('.te-notice')).toContainText('刷新详情页');
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+  }
+});
+
+test('mode caption appears only from an actual response and top-level merged count stays visible',async({page})=>{
+  let mode='loading';let started:()=>void=()=>{};let release:()=>void=()=>{};
+  await page.route('**/api/v1/**',async route=>{
+    if(mode==='loading'){started();await new Promise<void>(resolve=>release=resolve);await route.fulfill({json:fixture()});return;}
+    if(mode==='denied'){await route.fulfill({status:403,json:{error:{code:'denied'}}});return;}
+    const data={...fixture(),mode:'hybrid',requested_mode:'hybrid',duplicates_merged:1,
+      items:fixture().items.map((item:any)=>({...item,vector_score:0.8,merged_ids:[],duplicate_count:0}))};
+    await route.fulfill({json:data});
+  });
+  await page.goto(harness.origin);
+  const pending=new Promise<void>(resolve=>started=resolve);
+  await page.getByRole('button',{name:'任务资料检索',exact:true}).click();
+  await pending;
+  await expect(page.getByText('正在检索资料…',{exact:true})).toBeVisible();
+  await expect(page.locator('.te-caption')).toHaveCount(0);
+  release();
+  await expect(page.getByText('文字与文件名检索',{exact:true})).toBeVisible();
+  mode='denied';
+  await page.getByRole('button',{name:'搜索资料',exact:true}).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.locator('.te-caption')).toHaveCount(0);
+  mode='hybrid';
+  await page.getByRole('button',{name:'搜索资料',exact:true}).click();
+  await expect(page.getByText('混合检索：文字与图像语义向量',{exact:true})).toBeVisible();
+  await expect(page.locator('.te-status')).toContainText('已合并 1 条近似重复');
+});
+
 test('version mismatch and denied reads clear sources; identity/version and collapsed late reads stay fenced',async({page})=>{
   let status=200,mismatch=false,held=false;let release:()=>void=()=>{};let started:()=>void=()=>{};
   await page.route('**/api/v1/**',async route=>{const data=fixture();if(mismatch)data.source_version=4;if(held){started();await new Promise<void>(resolve=>release=resolve);}await route.fulfill({status,json:status===200?data:{error:{code:'denied'}}}).catch(()=>{});});

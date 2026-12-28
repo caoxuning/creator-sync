@@ -50,11 +50,17 @@ export async function login(context:BrowserContext,email:string) {
   await page.getByRole('button',{name:'登录',exact:true}).click();
   return page;
 }
+export async function fitViewport(page: import('@playwright/test').Page, width:number, height=900) {
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await page.waitForTimeout(60);
+}
 export async function capture(page: import('@playwright/test').Page, name:string) {
   await mkdir('.runtime/roles',{recursive:true});
   for(const [width,height] of [[1920,1080],[1440,900],[1024,768],[390,844]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),`${name} overflow at ${width}`).toBe(0);
     await page.screenshot({path:`.runtime/roles/${name}-${width}.png`,fullPage:true,animations:'disabled'});
   }

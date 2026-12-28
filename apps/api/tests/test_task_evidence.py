@@ -50,14 +50,16 @@ def test_fixed_contract_no_draft_metadata_only_and_zero_writes(client, page, dat
     finally:
         event.remove(database.engine, 'before_cursor_execute', record)
     assert all(sql.lstrip().upper().startswith(('SELECT', 'SET', 'SHOW', 'BEGIN')) for sql in statements)
-    assert set(row) == {'project_id', 'task_id', 'source_version', 'source_fingerprint', 'mode', 'items', 'total'}
+    assert set(row) == {'project_id', 'task_id', 'source_version', 'source_fingerprint', 'mode', 'requested_mode', 'fallback_reason', 'items', 'total', 'duplicates_merged', 'token_budget', 'used_tokens'}
     assert row['project_id'] == c['p'].split('/')[-1] and row['task_id'] == c['tid']
-    assert row['mode'] == 'lexical_baseline' and row['source_version'] == 1
+    assert row['mode'] == 'lexical_baseline' and row['requested_mode'] == 'hybrid'
+    assert row['fallback_reason'] is None and row['source_version'] == 1
+    assert row['token_budget'] == 64000 and row['duplicates_merged'] == 0
     assert len(row['source_fingerprint']) == 64 and len(row['items']) <= 12
     images = [i for i in ok(evidence(client, c, limit=30))['items'] if i['kind'] == 'image']
     assert {(i['media_kind'], i['media_id']) for i in images} == {('shared', c['images'][0]['id']), ('upload', upload['id'])}
     for item in row['items']:
-        assert set(item) == {'id', 'kind', 'title', 'text', 'source_version', 'media_id', 'media_kind', 'score'}
+        assert set(item) == {'id', 'kind', 'title', 'text', 'source_version', 'media_id', 'media_kind', 'score', 'lexical_score', 'vector_score', 'estimated_tokens', 'selection_reason', 'merged_ids', 'duplicate_count'}
         assert item['source_version'] == row['source_version'] and isinstance(item['score'], float)
         assert len(item['text']) <= 2000 and len(item['title']) <= 120
         if item['kind'] == 'text':

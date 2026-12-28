@@ -7,7 +7,7 @@ from kombu import Queue
 
 from app.config import Settings
 from app.db import Database
-from app.services import worker_cleanup
+from app.services import evidence_index, worker_cleanup
 from app.services.worker_runtime import SafeWorkerFormatter
 
 
@@ -37,7 +37,8 @@ def create_worker(settings=None):
         task_default_queue='bcp.maintenance',
         task_queues=(Queue('bcp.maintenance'),),
         task_create_missing_queues=False,
-        task_routes={'bcp.media.cleanup': {'queue': 'bcp.maintenance'}},
+        task_routes={'bcp.media.cleanup': {'queue': 'bcp.maintenance'},
+                     'bcp.evidence.index': {'queue': 'bcp.maintenance'}},
         task_serializer='json', result_serializer='json',
         accept_content=['json'], result_accept_content=['json'],
         task_acks_late=True, task_reject_on_worker_lost=True,
@@ -69,6 +70,21 @@ def create_worker(settings=None):
         except Exception as error:
             code = str(error) if isinstance(error, RuntimeError) and str(error) in {'cleanup_pending', 'cleanup_unavailable'} else 'cleanup_unavailable'
         # Retry outside the except block so raw errors cannot appear as context.
+        raise self.retry(exc=RuntimeError(code), countdown=5) from None
+
+    @worker.task(bind=True, shared=False, name='bcp.evidence.index', soft_time_limit=300, time_limit=330, max_retries=3)
+    def index_evidence(self, workspace_id, project_id, task_id):
+        ids = evidence_index.validate_job(workspace_id, project_id, task_id)
+        try:
+            database = Database(settings.database_url)
+            try:
+                return evidence_index.run_index_build(database, settings, *ids)
+            finally:
+                database.engine.dispose()
+        except Exception as error:
+            code = str(error) if isinstance(error, RuntimeError) and str(error) in {
+                'evidence_index_not_found', 'evidence_index_unavailable'} else 'evidence_index_unavailable'
+        # Retry outside the except block so raw errors/results cannot leak.
         raise self.retry(exc=RuntimeError(code), countdown=5) from None
 
     return worker

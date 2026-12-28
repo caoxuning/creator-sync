@@ -6,9 +6,9 @@ import {origin,headers} from './roles';
 
 type PlatformServer={port:number;schema:string;email:string;user_id:string};
 
-export async function platformFixture(browser:Browser){
+export async function platformFixture(browser:Browser,options?:{evidenceEmbeddingUrl?:string;evidenceEmbeddingFingerprint?:string}){
   const python=process.platform==='win32'?resolve('.venv/Scripts/python.exe'):resolve('.venv/bin/python');
-  const password=randomUUID()+'!Aa123',child:ChildProcess=spawn(python,['scripts/isolated-platform-api.py'],{cwd:process.cwd(),windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,PYTHONPATH:'apps/api',PLATFORM_BROWSER_PASSWORD:password,PLATFORM_BROWSER_ORIGIN:origin}});
+  const password=randomUUID()+'!Aa123',child:ChildProcess=spawn(python,['scripts/isolated-platform-api.py'],{cwd:process.cwd(),windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,PYTHONPATH:'apps/api',PLATFORM_BROWSER_PASSWORD:password,PLATFORM_BROWSER_ORIGIN:origin,PLATFORM_BROWSER_EVIDENCE_URL:options?.evidenceEmbeddingUrl??'',PLATFORM_BROWSER_EVIDENCE_FINGERPRINT:options?.evidenceEmbeddingFingerprint??''}});
   let exited=false;const stopped=new Promise<number|null>(done=>child.once('exit',code=>{exited=true;done(code);}));
   let closing=false;
   async function stop(){if(closing)return stopped;closing=true;child.stdin?.write('stop\n');child.stdin?.end();const timer=setTimeout(()=>{if(!exited)child.kill();},25000);try{return await stopped;}finally{clearTimeout(timer);}}
@@ -41,6 +41,7 @@ export async function platformFixture(browser:Browser){
   return {admin,adminId:ready.user_id,adminEmail:ready.email,password,apiBase,schema:ready.schema,context,json,
     async revokeAdmin(){await new Promise<void>((done,fail)=>{let output='';const timer=setTimeout(()=>{child.stdout?.off('data',read);fail(Error('Isolated grant revocation timed out'));},10000);const read=(chunk:Buffer)=>{output+=String(chunk);if(output.includes(`"revoked_test_admin": "${ready.user_id}"`)){clearTimeout(timer);child.stdout?.off('data',read);done();}};child.stdout?.on('data',read);child.stdin?.write('revoke-test-admin\n');});},
     async expireInvitation(id:string){await new Promise<void>((done,fail)=>{let output='';const timer=setTimeout(()=>{child.stdout?.off('data',read);fail(Error('Isolated invitation expiry timed out'));},10000);const read=(chunk:Buffer)=>{output+=String(chunk);if(output.includes(`"expired_invitation": "${id}"`)){clearTimeout(timer);child.stdout?.off('data',read);done();}};child.stdout?.on('data',read);child.stdin?.write(`expire-invitation ${id}\n`);});},
+    async buildEvidenceIndex(workspaceId:string,projectId:string,taskId:string){return await new Promise<Record<string,unknown>>((done,fail)=>{let output='';const timer=setTimeout(()=>{child.stdout?.off('data',read);fail(Error('Isolated evidence indexing timed out'));},120000);const read=(chunk:Buffer)=>{output+=String(chunk);for(;;){const split=output.indexOf('\n');if(split<0)break;const line=output.slice(0,split);output=output.slice(split+1);if(!line.startsWith('{'))continue;try{const value=JSON.parse(line);if(value.built_evidence_index){clearTimeout(timer);child.stdout?.off('data',read);done(value.built_evidence_index);return;}if(value.error){clearTimeout(timer);child.stdout?.off('data',read);fail(Error('Isolated evidence indexing failed'));return;}}catch{/* Ignore non-ready lines. */}}};child.stdout?.on('data',read);child.stdin?.write(`build-evidence-index ${workspaceId} ${projectId} ${taskId}\n`);});},
     async account(name:string){const ctx=await context(),email=`platform-user-${randomUUID()}@example.com`,user=await json(ctx,'/auth/register','POST',{email,password,name});return {context:ctx,email,user};},
     async close(){for(const ctx of contexts){await ctx.unrouteAll({behavior:'ignoreErrors'});await ctx.close();}expect(await stop()).toBe(0);},
   };

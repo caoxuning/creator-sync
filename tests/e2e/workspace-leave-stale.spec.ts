@@ -12,7 +12,7 @@ test('a delayed successful leave response does not redirect a later workspace', 
     const other = await (await member.context.request.post('/api/v1/workspaces',{headers,data:{name:'后进入的团队',kind:'client'}})).json();
     const page = await member.context.newPage();
     await page.goto(`/app/${workspace.id}/overview`);
-    await page.getByRole('link',{name:'工作区管理',exact:true}).click();
+    await page.getByRole('link',{name:'管理',exact:true}).click();
     await page.getByRole('button',{name:'退出工作区',exact:true}).click();
     const endpoint = `/api/v1/workspaces/${workspace.id}/leave`;
     const gate = new Promise<void>(r=>{release=r;});
