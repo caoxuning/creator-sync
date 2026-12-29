@@ -57,6 +57,11 @@ def test_empty(client, administrator):
         'listings': {'total': 0, 'draft': 0, 'published': 0, 'work': 0, 'service': 0, 'demand': 0},
         'files': {'records': 0, 'bytes': 0, 'sources': [
             {'source': source, 'records': 0, 'bytes': 0} for source in SOURCES]},
+        'ai': {
+            'embedding': {'runs': 0, 'succeeded': 0, 'failed': 0, 'total_latency_ms': 0},
+            'generation': {'requests': 0, 'succeeded': 0, 'failed': 0, 'pending': 0,
+                           'total_latency_ms': 0, 'prompt_tokens': 0, 'completion_tokens': 0},
+        },
     }
 
 
@@ -210,12 +215,16 @@ def test_openapi_explicit_safe_schemas(client):
     assert params['offset']['default'] == 0 and params['offset']['minimum'] == 0
     for name, keys in {
         'PlatformCleanupPage': {'items', 'total', 'pending', 'failed'},
-        'PlatformUsage': {'captured_at', 'users', 'workspaces', 'listings', 'files'},
+        'PlatformUsage': {'captured_at', 'users', 'workspaces', 'listings', 'files', 'ai'},
         'PlatformUsageUsers': {'total', 'suspended'},
         'PlatformUsageWorkspaces': {'total', 'client', 'creator'},
         'PlatformUsageListings': {'total', 'draft', 'published', 'work', 'service', 'demand'},
         'PlatformUsageFiles': {'records', 'bytes', 'sources'},
         'PlatformUsageSource': {'source', 'records', 'bytes'},
+        'PlatformUsageAi': {'embedding', 'generation'},
+        'PlatformUsageAiEmbedding': {'runs', 'succeeded', 'failed', 'total_latency_ms'},
+        'PlatformUsageAiGeneration': {'requests', 'succeeded', 'failed', 'pending',
+                                      'total_latency_ms', 'prompt_tokens', 'completion_tokens'},
     }.items():
         assert set(schemas[name]['properties']) == keys
         assert set(schemas[name]['required']) == keys

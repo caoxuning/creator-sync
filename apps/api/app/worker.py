@@ -7,7 +7,7 @@ from kombu import Queue
 
 from app.config import Settings
 from app.db import Database
-from app.services import evidence_index, worker_cleanup
+from app.services import evidence_cleanup, evidence_index, worker_cleanup
 from app.services.worker_runtime import SafeWorkerFormatter
 
 
@@ -38,7 +38,8 @@ def create_worker(settings=None):
         task_queues=(Queue('bcp.maintenance'),),
         task_create_missing_queues=False,
         task_routes={'bcp.media.cleanup': {'queue': 'bcp.maintenance'},
-                     'bcp.evidence.index': {'queue': 'bcp.maintenance'}},
+                     'bcp.evidence.index': {'queue': 'bcp.maintenance'},
+                     'bcp.evidence.cleanup': {'queue': 'bcp.maintenance'}},
         task_serializer='json', result_serializer='json',
         accept_content=['json'], result_accept_content=['json'],
         task_acks_late=True, task_reject_on_worker_lost=True,
@@ -47,12 +48,13 @@ def create_worker(settings=None):
         result_expires=604800, task_remote_tracebacks=False,
         broker_connection_timeout=2, broker_connection_max_retries=None,
         broker_connection_retry=True, broker_connection_retry_on_startup=True,
-        broker_transport_options={'visibility_timeout': 90, 'socket_connect_timeout': 2, 'socket_timeout': 2, 'max_retries': 0},
-        result_backend_transport_options={'visibility_timeout': 90, 'retry_policy': {'timeout': 2, 'max_retries': 0}},
-        visibility_timeout=90, redis_socket_connect_timeout=2, redis_socket_timeout=2,
+        broker_transport_options={'visibility_timeout': 600, 'socket_connect_timeout': 2, 'socket_timeout': 2, 'max_retries': 0},
+        result_backend_transport_options={'visibility_timeout': 600, 'retry_policy': {'timeout': 2, 'max_retries': 0}},
+        visibility_timeout=600, redis_socket_connect_timeout=2, redis_socket_timeout=2,
         redis_retry_on_timeout=False, result_backend_always_retry=False,
         task_publish_retry=False,
-        beat_schedule={'media-cleanup': {'task': 'bcp.media.cleanup', 'schedule': settings.cleanup_interval, 'kwargs': {'limit': 100}, 'options': {'queue': 'bcp.maintenance', 'expires': settings.cleanup_interval}}},
+        beat_schedule={'media-cleanup': {'task': 'bcp.media.cleanup', 'schedule': settings.cleanup_interval, 'kwargs': {'limit': 100}, 'options': {'queue': 'bcp.maintenance', 'expires': settings.cleanup_interval}},
+                       'evidence-cleanup': {'task': 'bcp.evidence.cleanup', 'schedule': settings.cleanup_interval, 'kwargs': {'limit': 100}, 'options': {'queue': 'bcp.maintenance', 'expires': settings.cleanup_interval}}},
     )
     if settings.redis_url.startswith('rediss:'):
         worker.conf.broker_use_ssl = {'ssl_cert_reqs': ssl.CERT_REQUIRED}
@@ -70,6 +72,20 @@ def create_worker(settings=None):
         except Exception as error:
             code = str(error) if isinstance(error, RuntimeError) and str(error) in {'cleanup_pending', 'cleanup_unavailable'} else 'cleanup_unavailable'
         # Retry outside the except block so raw errors cannot appear as context.
+        raise self.retry(exc=RuntimeError(code), countdown=5) from None
+
+    @worker.task(bind=True, shared=False, name='bcp.evidence.cleanup', soft_time_limit=40, time_limit=45, max_retries=3)
+    def cleanup_evidence(self, limit=100):
+        evidence_cleanup.validate_limit(limit)
+        try:
+            database = Database(settings.database_url)
+            try:
+                return evidence_cleanup.run_cleanup(database, limit)
+            finally:
+                database.engine.dispose()
+        except Exception as error:
+            code = str(error) if isinstance(error, RuntimeError) and str(error) == 'evidence_cleanup_unavailable' else 'evidence_cleanup_unavailable'
+        # Retry outside the except block so raw errors cannot leak.
         raise self.retry(exc=RuntimeError(code), countdown=5) from None
 
     @worker.task(bind=True, shared=False, name='bcp.evidence.index', soft_time_limit=300, time_limit=330, max_retries=3)

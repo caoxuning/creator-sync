@@ -67,9 +67,9 @@ def test_private_workspace_lifecycle_manifest_and_offline_exports(client, page, 
     before = ok(client.get(c['p']))
     row = view(client, c)
     assert set(row) == {'project_id', 'task_id', 'cooperation_id', 'version', 'task_version', 'project_version',
-                        'source_version', 'draft_source_version', 'draft', 'versions', 'can_edit', 'can_snapshot', 'can_submit', 'locked'}
+                        'source_version', 'draft_source_version', 'draft', 'versions', 'can_edit', 'can_snapshot', 'can_submit', 'locked', 'evidence_closed'}
     assert row['version'] == 0 and row['draft'] is None and row['versions'] == []
-    assert row['can_edit'] and row['can_snapshot'] and not row['locked']
+    assert row['can_edit'] and row['can_snapshot'] and not row['locked'] and not row['evidence_closed']
     value = content(c)
     upload = ok(picture(client, c), 201)
     value['blocks'].extend([{**value['blocks'][2], 'id': str(uuid4()), 'kind': 'upload', 'media_id': upload['id']},

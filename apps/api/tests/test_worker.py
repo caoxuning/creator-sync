@@ -58,7 +58,11 @@ def test_worker_contract():
     assert worker.conf.result_expires == 604800
     assert task.soft_time_limit == 40 and task.time_limit == 45
     assert task.max_retries == 3
-    assert worker.conf.broker_transport_options['visibility_timeout'] == 90
+    longest = max(worker.tasks[name].time_limit for name in ('bcp.media.cleanup', 'bcp.evidence.index', 'bcp.evidence.cleanup'))
+    assert worker.conf.broker_transport_options['visibility_timeout'] == 600
+    assert worker.conf.result_backend_transport_options['visibility_timeout'] == 600
+    assert worker.conf.visibility_timeout == 600
+    assert 600 > longest
     assert worker.conf.beat_schedule['media-cleanup']['task'] == task.name
     import inspect
     assert list(inspect.signature(task.run).parameters) == ['limit']

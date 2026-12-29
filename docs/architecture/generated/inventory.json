@@ -1173,6 +1173,7 @@
           "required": false,
           "schema": {
             "default": 0,
+            "maximum": 100000,
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
@@ -1515,6 +1516,7 @@
           "required": false,
           "schema": {
             "default": 0,
+            "maximum": 100000,
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
@@ -19653,6 +19655,7 @@
           "required": false,
           "schema": {
             "default": 0,
+            "maximum": 100000,
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
@@ -20154,6 +20157,7 @@
           "required": false,
           "schema": {
             "default": 0,
+            "maximum": 100000,
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
@@ -20561,6 +20565,7 @@
           "required": false,
           "schema": {
             "default": 0,
+            "maximum": 100000,
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
@@ -21083,6 +21088,7 @@
           "required": false,
           "schema": {
             "default": 0,
+            "maximum": 100000,
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
@@ -21486,6 +21492,7 @@
           "required": false,
           "schema": {
             "default": 0,
+            "maximum": 100000,
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
@@ -26068,6 +26075,129 @@
       "source_callable": "app.routes.detail_pages.workspace",
       "source_file": "apps/api/app/routes/detail_pages.py",
       "summary": "Workspace",
+      "tags": [
+        "detail-pages"
+      ]
+    },
+    {
+      "classification": "business",
+      "id": "api-44f19ed701aeca0b",
+      "method": "POST",
+      "operation_id": "generate_block_api_v1_workspaces__workspace_id__production_projects__project_id__tasks__task_id__page_blocks__block_id__generate_post",
+      "parameters": [
+        {
+          "location": "path",
+          "name": "block_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Block Id",
+            "type": "string"
+          }
+        },
+        {
+          "location": "path",
+          "name": "project_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        {
+          "location": "path",
+          "name": "task_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        {
+          "location": "path",
+          "name": "workspace_id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/blocks/{block_id}/generate",
+      "request_body": {
+        "content": {
+          "application/json": {
+            "$ref": "#/components/schemas/BlockGenerationInput"
+          }
+        },
+        "required": true
+      },
+      "response_codes": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "422",
+        "429",
+        "503"
+      ],
+      "response_schemas": {
+        "200": {
+          "application/json": {
+            "$ref": "#/components/schemas/BlockGenerationOut"
+          }
+        },
+        "401": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "403": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "404": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "409": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "410": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "413": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "422": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "429": {},
+        "503": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        }
+      },
+      "source_callable": "app.routes.detail_pages.generate_block",
+      "source_file": "apps/api/app/routes/detail_pages.py",
+      "summary": "Generate Block",
       "tags": [
         "detail-pages"
       ]
@@ -30981,6 +31111,121 @@
           "locked"
         ],
         "title": "BilateralChangePage",
+        "type": "object"
+      },
+      "BlockGenerationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "discriminator": {
+              "mapping": {
+                "heading": "#/components/schemas/HeadingBlock",
+                "image": "#/components/schemas/ImageBlock",
+                "parameters": "#/components/schemas/ParametersBlock",
+                "text": "#/components/schemas/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HeadingBlock"
+              },
+              {
+                "$ref": "#/components/schemas/TextBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ImageBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ParametersBlock"
+              }
+            ],
+            "title": "Block"
+          },
+          "instruction": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Instruction",
+            "type": "string"
+          },
+          "project_version": {
+            "minimum": 1.0,
+            "title": "Project Version",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "source_version": {
+            "minimum": 1.0,
+            "title": "Source Version",
+            "type": "integer"
+          },
+          "task_version": {
+            "minimum": 1.0,
+            "title": "Task Version",
+            "type": "integer"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "task_version",
+          "project_version",
+          "source_version",
+          "request_id",
+          "instruction",
+          "block"
+        ],
+        "title": "BlockGenerationInput",
+        "type": "object"
+      },
+      "BlockGenerationOut": {
+        "properties": {
+          "block": {
+            "discriminator": {
+              "mapping": {
+                "heading": "#/components/schemas/HeadingBlock",
+                "image": "#/components/schemas/ImageBlock",
+                "parameters": "#/components/schemas/ParametersBlock",
+                "text": "#/components/schemas/TextBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HeadingBlock"
+              },
+              {
+                "$ref": "#/components/schemas/TextBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ImageBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ParametersBlock"
+              }
+            ],
+            "title": "Block"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "block"
+        ],
+        "title": "BlockGenerationOut",
         "type": "object"
       },
       "BlockTarget": {
@@ -41266,6 +41511,10 @@
             ],
             "title": "Draft Source Version"
           },
+          "evidence_closed": {
+            "title": "Evidence Closed",
+            "type": "boolean"
+          },
           "locked": {
             "title": "Locked",
             "type": "boolean"
@@ -41318,7 +41567,8 @@
           "can_edit",
           "can_snapshot",
           "can_submit",
-          "locked"
+          "locked",
+          "evidence_closed"
         ],
         "title": "PageWorkspace",
         "type": "object"
@@ -41930,6 +42180,9 @@
       },
       "PlatformUsage": {
         "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/PlatformUsageAi"
+          },
           "captured_at": {
             "format": "date-time",
             "title": "Captured At",
@@ -41953,9 +42206,97 @@
           "users",
           "workspaces",
           "listings",
-          "files"
+          "files",
+          "ai"
         ],
         "title": "PlatformUsage",
+        "type": "object"
+      },
+      "PlatformUsageAi": {
+        "properties": {
+          "embedding": {
+            "$ref": "#/components/schemas/PlatformUsageAiEmbedding"
+          },
+          "generation": {
+            "$ref": "#/components/schemas/PlatformUsageAiGeneration"
+          }
+        },
+        "required": [
+          "embedding",
+          "generation"
+        ],
+        "title": "PlatformUsageAi",
+        "type": "object"
+      },
+      "PlatformUsageAiEmbedding": {
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "succeeded": {
+            "title": "Succeeded",
+            "type": "integer"
+          },
+          "total_latency_ms": {
+            "title": "Total Latency Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runs",
+          "succeeded",
+          "failed",
+          "total_latency_ms"
+        ],
+        "title": "PlatformUsageAiEmbedding",
+        "type": "object"
+      },
+      "PlatformUsageAiGeneration": {
+        "properties": {
+          "completion_tokens": {
+            "title": "Completion Tokens",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "prompt_tokens": {
+            "title": "Prompt Tokens",
+            "type": "integer"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "succeeded": {
+            "title": "Succeeded",
+            "type": "integer"
+          },
+          "total_latency_ms": {
+            "title": "Total Latency Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requests",
+          "succeeded",
+          "failed",
+          "pending",
+          "total_latency_ms",
+          "prompt_tokens",
+          "completion_tokens"
+        ],
+        "title": "PlatformUsageAiGeneration",
         "type": "object"
       },
       "PlatformUsageFiles": {
@@ -46729,13 +47070,13 @@
     }
   },
   "counts": {
-    "api_operations": 289,
-    "business_operations": 287,
-    "fields": 942,
-    "foreign_key_constraints": 234,
+    "api_operations": 290,
+    "business_operations": 288,
+    "fields": 970,
+    "foreign_key_constraints": 242,
     "health_operations": 2,
     "pages": 50,
-    "tables": 84
+    "tables": 86
   },
   "notice": "Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.",
   "pages": [
@@ -47041,11 +47382,11 @@
     }
   ],
   "revision": {
-    "content_hash": "b140bcc00e293952266a1137e71b48476b42a2851090260310583d2d2d50900b",
+    "content_hash": "319d2a7a7b1da12b60a85fed08ab601b3863f52231628dc293aad38332651924",
     "migration_heads": [
-      "0036_evidence_embeddings"
+      "0038_evidence_index_runs"
     ],
-    "source_hash": "ab68fce725593a89b9d97b60d7be9a12a5b4892ebc291833adb5a91f9bb1da55"
+    "source_hash": "521616c3245dc147b5a616e288b89be63bf8b51aa730a9841a6b88ae8704ecff"
   },
   "schema_version": 1,
   "tables": [
@@ -60344,6 +60685,234 @@
           "kind": "ForeignKeyConstraint",
           "match": null,
           "name": null,
+          "ondelete": "CASCADE",
+          "onupdate": null,
+          "targets": [
+            "brand_projects.id"
+          ]
+        },
+        {
+          "columns": [
+            "task_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": "CASCADE",
+          "onupdate": null,
+          "targets": [
+            "creator_production_tasks.id"
+          ]
+        },
+        {
+          "columns": [
+            "workspace_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": "CASCADE",
+          "onupdate": null,
+          "targets": [
+            "workspaces.id"
+          ]
+        },
+        {
+          "columns": [],
+          "deferrable": null,
+          "dialect_options": {},
+          "expression": "status IN ('succeeded','failed') AND latency_ms >= 0 AND candidates >= 0 AND ((status = 'failed') = (failure_code IS NOT NULL)) AND (failure_code IS NULL OR failure_code IN ('evidence_index_not_found','evidence_index_unavailable'))",
+          "initially": null,
+          "kind": "CheckConstraint",
+          "name": "evidence_index_run_state"
+        }
+      ],
+      "fields": [
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": "CASCADE",
+              "onupdate": null,
+              "target": "workspaces.id"
+            }
+          ],
+          "index": false,
+          "name": "workspace_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": "CASCADE",
+              "onupdate": null,
+              "target": "brand_projects.id"
+            }
+          ],
+          "index": false,
+          "name": "project_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": "CASCADE",
+              "onupdate": null,
+              "target": "creator_production_tasks.id"
+            }
+          ],
+          "index": false,
+          "name": "task_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "status",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(12)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "failure_code",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(64)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "latency_ms",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "scalar",
+            "value": 0
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "candidates",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "scalar",
+            "value": "0"
+          },
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "uuid.uuid4"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "app.models.now"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "sql",
+            "value": "now()"
+          },
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "unique": false
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "status"
+          ],
+          "dialect_options": {},
+          "expressions": [
+            "evidence_index_runs.status"
+          ],
+          "name": "ix_evidence_index_runs_status",
+          "unique": false
+        }
+      ],
+      "name": "evidence_index_runs"
+    },
+    {
+      "constraints": [
+        {
+          "columns": [
+            "id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "PrimaryKeyConstraint",
+          "name": null
+        },
+        {
+          "columns": [
+            "project_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
           "ondelete": null,
           "onupdate": null,
           "targets": [
@@ -67641,6 +68210,432 @@
       ],
       "indexes": [],
       "name": "page_artifacts"
+    },
+    {
+      "constraints": [
+        {
+          "columns": [
+            "actor_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "users.id"
+          ]
+        },
+        {
+          "columns": [
+            "creator_workspace_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "workspaces.id"
+          ]
+        },
+        {
+          "columns": [
+            "id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "PrimaryKeyConstraint",
+          "name": null
+        },
+        {
+          "columns": [
+            "project_id",
+            "task_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "creator_production_tasks.project_id",
+            "creator_production_tasks.id"
+          ]
+        },
+        {
+          "columns": [
+            "project_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "brand_projects.id"
+          ]
+        },
+        {
+          "columns": [
+            "task_id",
+            "request_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "UniqueConstraint",
+          "name": "uq_page_generation_request"
+        },
+        {
+          "columns": [
+            "task_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": null,
+          "onupdate": null,
+          "targets": [
+            "creator_production_tasks.id"
+          ]
+        },
+        {
+          "columns": [],
+          "deferrable": null,
+          "dialect_options": {},
+          "expression": "block_type IN ('heading','text','image','parameters') AND status IN ('pending','succeeded','failed') AND char_length(payload_sha256) = 64 AND char_length(model_fingerprint) = 64 AND ((status = 'succeeded' AND proposal IS NOT NULL AND jsonb_typeof(proposal) = 'object') OR (status <> 'succeeded' AND proposal IS NULL)) AND ((status = 'failed') = (failure_code IS NOT NULL)) AND (failure_code IS NULL OR char_length(failure_code) <= 64)",
+          "initially": null,
+          "kind": "CheckConstraint",
+          "name": "page_generation_state"
+        },
+        {
+          "columns": [],
+          "deferrable": null,
+          "dialect_options": {},
+          "expression": "jsonb_typeof(evidence_meta) = 'object' AND (latency_ms IS NULL OR latency_ms >= 0) AND (prompt_tokens IS NULL OR prompt_tokens >= 0) AND (completion_tokens IS NULL OR completion_tokens >= 0)",
+          "initially": null,
+          "kind": "CheckConstraint",
+          "name": "page_generation_meta"
+        }
+      ],
+      "fields": [
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "brand_projects.id"
+            },
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "creator_production_tasks.project_id"
+            }
+          ],
+          "index": false,
+          "name": "project_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "creator_production_tasks.id"
+            },
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "creator_production_tasks.id"
+            }
+          ],
+          "index": false,
+          "name": "task_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "workspaces.id"
+            }
+          ],
+          "index": false,
+          "name": "creator_workspace_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": null,
+              "onupdate": null,
+              "target": "users.id"
+            }
+          ],
+          "index": false,
+          "name": "actor_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "request_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "payload_sha256",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(64)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "block_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "block_type",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(16)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "model_fingerprint",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(64)",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "scalar",
+            "value": "pending"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "status",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "scalar",
+            "value": "pending"
+          },
+          "type": "VARCHAR(12)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "proposal",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "JSONB",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "builtins.dict"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "evidence_meta",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "sql",
+            "value": "'{}'::jsonb"
+          },
+          "type": "JSONB",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "failure_code",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "VARCHAR(64)",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "latency_ms",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "prompt_tokens",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": true,
+          "server_default": null,
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "completion_tokens",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": true,
+          "server_default": null,
+          "type": "INTEGER",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "completed_at",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "uuid.uuid4"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "app.models.now"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "sql",
+            "value": "now()"
+          },
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "unique": false
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "task_id",
+            "status"
+          ],
+          "dialect_options": {},
+          "expressions": [
+            "page_block_generations.task_id",
+            "page_block_generations.status"
+          ],
+          "name": "ix_page_generation_task_status",
+          "unique": false
+        }
+      ],
+      "name": "page_block_generations"
     },
     {
       "constraints": [

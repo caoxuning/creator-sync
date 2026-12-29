@@ -50,9 +50,32 @@ class PlatformUsageFiles(BaseModel):
     sources: list[PlatformUsageSource]
 
 
+class PlatformUsageAiEmbedding(BaseModel):
+    runs: int
+    succeeded: int
+    failed: int
+    total_latency_ms: int
+
+
+class PlatformUsageAiGeneration(BaseModel):
+    requests: int
+    succeeded: int
+    failed: int
+    pending: int
+    total_latency_ms: int
+    prompt_tokens: int
+    completion_tokens: int
+
+
+class PlatformUsageAi(BaseModel):
+    embedding: PlatformUsageAiEmbedding
+    generation: PlatformUsageAiGeneration
+
+
 class PlatformUsage(BaseModel):
     captured_at: AwareDatetime
     users: PlatformUsageUsers
     workspaces: PlatformUsageWorkspaces
     listings: PlatformUsageListings
     files: PlatformUsageFiles
+    ai: PlatformUsageAi

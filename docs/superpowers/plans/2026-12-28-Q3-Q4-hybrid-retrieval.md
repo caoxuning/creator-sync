@@ -1,6 +1,6 @@
 # Q3–Q4 向量索引、混合检索、证据选择与近重复控制实施计划（2026-12-28）
 
-状态：**Q3/Q4 已实施并完成本包验收（2026-12-28）**；冻结测试集只在最终验收运行一次，原始结果 `scripts/embedding-pilot/results/q3-q4-eval-test.json`，台账 `docs/acceptance/2026-12-28-Q3-Q4-hybrid-retrieval-ledger.md`。本包独立评审不等同 Q7 全量独立复核；Q5 局部生成适配、Q6 生命周期与 Q7 收口尚未开始，不把 Q 整体标记完成。
+状态：**Q3/Q4 已实施并完成本包验收（2026-12-28）**；冻结测试集只在最终验收运行一次，原始结果 `scripts/embedding-pilot/results/q3-q4-eval-test.json`，台账 `docs/acceptance/2026-12-28-Q3-Q4-hybrid-retrieval-ledger.md`。本包独立评审不等同 Q7 全量独立复核；本条记录时 Q5 局部生成适配、Q6 生命周期与 Q7 收口尚未开始（后续状态见 Q7 台账与 Q 规格），不把 Q 整体标记完成。
 
 设计依据：`docs/superpowers/specs/2026-12-23-Q-rag-implementation-design.md` 的 Q3、Q4 部分，以及 Q1（`docs/superpowers/specs/2026-11-10-task-evidence-design.md`）已确认的授权、双读校验、零写入检索契约。
 

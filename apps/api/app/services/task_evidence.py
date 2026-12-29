@@ -169,8 +169,16 @@ def _finish_lexical(items, query_tokens, *, requirement_texts, token_budget, lim
     return selected, len(deduped), merged, used
 
 
+def _assert_open(db, project):
+    from app.services import cooperation_terminations
+    termination = cooperation_terminations.record(db, project.id)
+    if termination is not None and termination.status == 'terminated':
+        raise ApiError(403, 'cooperation_terminated', 'Cooperation terminated; task evidence is closed')
+
+
 def get(db, actor, wid, pid, tid, q='', limit=12, *, mode='hybrid', token_budget=64000, settings=None):
     project, cooperation, _, task, _ = detail_pages.context(db, actor, wid, pid, tid)
+    _assert_open(db, project)
     version = project.source_version
     source = project.current_source_snapshot
     items = candidates(db, project, cooperation, task)
@@ -189,10 +197,26 @@ def get(db, actor, wid, pid, tid, q='', limit=12, *, mode='hybrid', token_budget
     requested_mode = mode
     raw_query = q.strip()
     query_tokens = tokens(raw_query)
+    def final_fence():
+        # Reauthorize and rebuild the bounded admission set after any work so a
+        # concurrent revocation, termination, shared-media change or approved
+        # source update cannot return stale content through any response path.
+        db.expire_all()
+        project_after, cooperation_after, _, task_after, _ = detail_pages.context(db, actor, wid, pid, tid)
+        _assert_open(db, project_after)
+        if fingerprint(project_after.source_version,
+                       candidates(db, project_after, cooperation_after, task_after)) != digest:
+            raise ApiError(409, 'evidence_source_conflict', 'Task evidence changed; refresh and retry')
+        current = db.execute(select(BrandProject.source_version, BrandProject.current_source_snapshot)
+            .where(BrandProject.id == pid)).one_or_none()
+        if current is None or current.source_version != version or current.current_source_snapshot != source:
+            raise ApiError(409, 'evidence_source_conflict', 'Task evidence changed; refresh and retry')
+
     if not raw_query or not query_tokens:
         matched = items if not raw_query else []
         selected, used = evidence_selection.select_items(matched, requirement_texts=[],
             token_budget=token_budget, limit=limit, tokenize=tokens, empty_query=True)
+        final_fence()
         result = _response(pid, tid, version, digest, requested_mode=requested_mode,
             mode='lexical_baseline', fallback_reason=None, items=selected,
             total=len(matched), duplicates_merged=0, token_budget=token_budget, used_tokens=used)
@@ -203,23 +227,10 @@ def get(db, actor, wid, pid, tid, q='', limit=12, *, mode='hybrid', token_budget
         selected, total, merged, used = _finish_lexical(items, query_tokens,
             requirement_texts=requirements, token_budget=token_budget, limit=limit,
             settings=settings, requested_mode=requested_mode, fallback_reason=None)
+        final_fence()
         return _response(pid, tid, version, digest, requested_mode=requested_mode,
             mode='lexical_baseline', fallback_reason=None, items=selected, total=total,
             duplicates_merged=merged, token_budget=token_budget, used_tokens=used)
-
-    def final_fence():
-        # Reauthorize and rebuild the bounded admission set after the model HTTP
-        # call so a concurrent revocation, shared-media change or approved source
-        # update cannot return stale content through the hybrid or fallback paths.
-        db.expire_all()
-        project_after, cooperation_after, _, task_after, _ = detail_pages.context(db, actor, wid, pid, tid)
-        if fingerprint(project_after.source_version,
-                       candidates(db, project_after, cooperation_after, task_after)) != digest:
-            raise ApiError(409, 'evidence_source_conflict', 'Task evidence changed; refresh and retry')
-        current = db.execute(select(BrandProject.source_version, BrandProject.current_source_snapshot)
-            .where(BrandProject.id == pid)).one_or_none()
-        if current is None or current.source_version != version or current.current_source_snapshot != source:
-            raise ApiError(409, 'evidence_source_conflict', 'Task evidence changed; refresh and retry')
 
     client = EmbeddingClient(settings)
     try:
@@ -232,6 +243,7 @@ def get(db, actor, wid, pid, tid, q='', limit=12, *, mode='hybrid', token_budget
         selected, total, merged, used = _finish_lexical(items, query_tokens,
             requirement_texts=requirements, token_budget=token_budget, limit=limit,
             settings=settings, requested_mode=requested_mode, fallback_reason='embedding_unavailable')
+        final_fence()
         return _response(pid, tid, version, digest, requested_mode=requested_mode,
             mode='lexical_baseline', fallback_reason='embedding_unavailable', items=selected,
             total=total, duplicates_merged=merged, token_budget=token_budget, used_tokens=used)
@@ -249,6 +261,7 @@ def get(db, actor, wid, pid, tid, q='', limit=12, *, mode='hybrid', token_budget
         selected, total, merged, used = _finish_lexical(items, query_tokens,
             requirement_texts=requirements, token_budget=token_budget, limit=limit,
             settings=settings, requested_mode=requested_mode, fallback_reason=reason)
+        final_fence()
         return _response(pid, tid, version, digest, requested_mode=requested_mode,
             mode='lexical_baseline', fallback_reason=reason, items=selected, total=total,
             duplicates_merged=merged, token_budget=token_budget, used_tokens=used)

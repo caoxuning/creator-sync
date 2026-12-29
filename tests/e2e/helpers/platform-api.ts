@@ -6,9 +6,9 @@ import {origin,headers} from './roles';
 
 type PlatformServer={port:number;schema:string;email:string;user_id:string};
 
-export async function platformFixture(browser:Browser,options?:{evidenceEmbeddingUrl?:string;evidenceEmbeddingFingerprint?:string}){
+export async function platformFixture(browser:Browser,options?:{evidenceEmbeddingUrl?:string;evidenceEmbeddingFingerprint?:string;generationUrl?:string;generationFingerprint?:string;generationTimeoutSeconds?:number;generationTaskLimit?:number;generationEvidenceMode?:'hybrid'|'lexical_baseline'}){
   const python=process.platform==='win32'?resolve('.venv/Scripts/python.exe'):resolve('.venv/bin/python');
-  const password=randomUUID()+'!Aa123',child:ChildProcess=spawn(python,['scripts/isolated-platform-api.py'],{cwd:process.cwd(),windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,PYTHONPATH:'apps/api',PLATFORM_BROWSER_PASSWORD:password,PLATFORM_BROWSER_ORIGIN:origin,PLATFORM_BROWSER_EVIDENCE_URL:options?.evidenceEmbeddingUrl??'',PLATFORM_BROWSER_EVIDENCE_FINGERPRINT:options?.evidenceEmbeddingFingerprint??''}});
+  const password=randomUUID()+'!Aa123',child:ChildProcess=spawn(python,['scripts/isolated-platform-api.py'],{cwd:process.cwd(),windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,PYTHONPATH:'apps/api',PLATFORM_BROWSER_PASSWORD:password,PLATFORM_BROWSER_ORIGIN:origin,PLATFORM_BROWSER_EVIDENCE_URL:options?.evidenceEmbeddingUrl??'',PLATFORM_BROWSER_EVIDENCE_FINGERPRINT:options?.evidenceEmbeddingFingerprint??'',PLATFORM_BROWSER_GENERATION_URL:options?.generationUrl??'',PLATFORM_BROWSER_GENERATION_FINGERPRINT:options?.generationFingerprint??'',PLATFORM_BROWSER_GENERATION_TIMEOUT:String(options?.generationTimeoutSeconds??45),PLATFORM_BROWSER_GENERATION_LIMIT:String(options?.generationTaskLimit??20),PLATFORM_BROWSER_GENERATION_EVIDENCE_MODE:options?.generationEvidenceMode??'hybrid'}});
   let exited=false;const stopped=new Promise<number|null>(done=>child.once('exit',code=>{exited=true;done(code);}));
   let closing=false;
   async function stop(){if(closing)return stopped;closing=true;child.stdin?.write('stop\n');child.stdin?.end();const timer=setTimeout(()=>{if(!exited)child.kill();},25000);try{return await stopped;}finally{clearTimeout(timer);}}

@@ -90,6 +90,16 @@ class PageArtifactSubmitInput(PageCommand):
     request_id: UUID
     note: Text = ''
 
+class BlockGenerationInput(PageCommand):
+    request_id: UUID
+    instruction: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000, pattern=NUL_FREE_PATTERN)]
+    block: PageBlock
+
+
+class BlockGenerationOut(BaseModel):
+    request_id: UUID
+    block: PageBlock
+
 
 class PageManifestItem(BaseModel):
     kind: Literal['shared', 'upload']
@@ -141,6 +151,7 @@ class PageWorkspace(BaseModel):
     can_snapshot: bool
     can_submit: bool
     locked: bool
+    evidence_closed: bool
 
 
 class PageImageOut(BaseModel):

@@ -9,7 +9,7 @@ U01—U06 六条链均已按主控范围决策正式关闭（范围限定，独�
 - 最新A结论见 `docs/acceptance/2026-11-11-A-completion.md`；业务链与B–F边界同时参照 `docs/开发顺序与联调放行.md`、`docs/acceptance/2026-11-11-A-F.md`，A文档补齐本身不关闭B–F或剩余K。
 - 测试路径用于定位对应测试来源；实际执行结论须回到 `docs/verification.md`、`.runtime/af-acceptance-review.md` 与对应日志，模块结果不能自动升级成整链/全角色通过。
 - A–F 新用例在 `tests/e2e/acceptance-af.spec.ts`，最终11条浏览器用例的历史52.1s结果见 `.runtime/af-browser-final.log` 及A–F汇总。它是明确子范围，报价等部分路径为真实API写+UI读，不冒称所有表单点击。临时隔离平台身份不等于日常首次授权。
-- planned 步骤目前无实际入口/接口/表，输出为拟定目标。Q模型失败后手工继续是未来智能分支的要求；当前人工编辑独立可用，不虚构已经发生的模型故障测试。
+- planned 步骤目前无实际入口/接口/表，输出为拟定目标。Q5局部生成模型失败、超时、非法输出或版本漂移时保留人工编辑并显示结构化的安全错误，当前人工编辑独立可用；不虚构已经发生的模型故障测试。
 
 ## U01 品牌计划采购
 
@@ -72,13 +72,13 @@ U03 正式整链关闭（范围限定，2026-12-19 独立复核）：策划/任�
 
 U04 正式整链关闭（范围限定，2026-12-19 独立复核）：已有一笔人工双端详情页合作、真实编辑/保存/版本比较恢复/正式提交/双向批注/双页面409/退回/验收/资料检索/版本导出与专项证据；来源冻结、视频独立、图片区域模块证据及全局角色生命周期边界见 `docs/acceptance/2026-12-19-U04-formal-closure-scope-decision.md`。
 
-对应测试源：`tests/e2e/detail-page.spec.ts`、`tests/e2e/page-artifacts.spec.ts`、`tests/e2e/submission-feedback.spec.ts`、`tests/e2e/task-evidence.spec.ts`、`tests/e2e/formal-video.spec.ts`、`tests/e2e/u04-detail-page-revision.spec.ts`、`apps/api/tests/test_detail_pages.py`、`apps/api/tests/test_submission_feedback.py`。实际执行结果以关联验收记录为准。
+对应测试源：`tests/e2e/detail-page.spec.ts`、`tests/e2e/page-artifacts.spec.ts`、`tests/e2e/submission-feedback.spec.ts`、`tests/e2e/task-evidence.spec.ts`、`tests/e2e/task-evidence-ui.spec.ts`、`tests/e2e/block-generation-ui.spec.ts`、`tests/e2e/page-block-generation.spec.ts`、`tests/e2e/formal-video.spec.ts`、`tests/e2e/u04-detail-page-revision.spec.ts`、`apps/api/tests/test_detail_pages.py`、`apps/api/tests/test_submission_feedback.py`、`apps/api/tests/test_page_block_generation.py`、`apps/api/tests/test_q6_lifecycle.py`。实际执行结果以关联验收记录为准。
 
 | 步骤 / 功能 | 参与者 | 状态 / 记录与输出 | 实际结果入口 | 失败 / 异常 | 来源证据 | 剩余状态 |
 | --- | --- | --- | --- | --- | --- | --- |
 | U04-S01 / `D01-06` | 品牌成员、创作者当前有权成员 | 显式冻结与共享商品事实/媒体来源<br>`brand_source_versions`、`brand_source_media`、`brand_projects` | `/app/[workspaceId]/projects/[projectId]` | 源资料变更或授权失效时须重新核对 | `apps/api/app/services/brand_briefs.py`<br>`docs/acceptance/2026-11-11-A-F.md` | D专项已验有效媒体新选过滤与历史保留；整链另核 |
-| U04-S02 / `D05-08` | 创作者成员 | Q1词项查询返回任务允许资料及来源<br>`brand_projects`、`brand_source_versions`、`brand_source_media`、`creator_production_uploads` | `/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | 来源或授权变化返回evidence_source_conflict；品牌/平台身份不能绕过权限 | `apps/api/app/services/task_evidence.py`<br>`apps/api/tests/test_task_evidence.py` | 仅词项检索；图片项按文件名，不理解像素 |
-| U04-S03 / `S00-15` | 拟定品牌创作人员/创作者制作人员 | 可选分支：证据约束生成候选草稿，人工采用<br>尚无实现记录映射 | 尚无实现入口 | 尚未实现；不得伪造执行成功 | `docs/开发顺序与联调放行.md` | planned：无模型接入；当前直接进入手工编辑 |
+| U04-S02 / `D05-08` | 创作者成员 | Q1/Q3/Q4/Q6 任务资料检索返回授权资料与来源、混合模式/降级原因和选择原因；合作终止后拒绝并清空展示<br>`brand_projects`、`brand_source_versions`、`brand_source_media`、`creator_production_uploads`、`evidence_embedding` | `/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | 来源或授权变化返回evidence_source_conflict；品牌/平台身份不能绕过权限；终止返回cooperation_terminated且所有返回分支重新围栏 | `apps/api/app/services/task_evidence.py`<br>`apps/api/app/services/evidence_selection.py`<br>`apps/api/tests/test_task_evidence.py`<br>`apps/api/tests/test_task_evidence_hybrid.py`<br>`apps/api/tests/test_q6_lifecycle.py` | 混合/降级检索与终止关闭已有真实PG和页面证据；不等于完整角色或生产部署验收 |
+| U04-S03 / `S00-15` | 创作者所有者、创作者管理员、创作者成员 | 本机回环生成替换区块建议，仅预览与人工采用，取消/失败不改草稿<br>`page_block_generations`、`evidence_embedding`、`evidence_index_runs` | `/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | 未授权/只读/品牌或平台无入口；模型超时/失败/非法输出/版本漂移/合作终止不改人工稿并给出安全错误 | `apps/api/app/services/page_block_generation.py`<br>`apps/api/app/routes/detail_pages.py`<br>`apps/web/src/components/detail-page/block-generation.ts`<br>`apps/api/tests/test_page_block_generation.py`<br>`tests/e2e/page-block-generation.spec.ts` | Q5已实现并于2026-12-28完成本包验收；仅建议模式、本机模型，不接外部API或自动保存 |
 | U04-S04 / `D05-05` | 创作者成员 | 人工编辑区块，保存/恢复草稿<br>`detail_page_documents` | `/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | 旧草稿版本、跨项目图片和脚本注入拒绝 | `apps/api/app/services/detail_pages.py` | 真实保存；不是正式提交 |
 | U04-S05 / `D05-06` | 创作者成员 | 冻结详情页版本并比较历史<br>`detail_page_documents`、`detail_page_versions` | `/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | 源版本改变或并发草稿冲突拒绝 | `apps/api/app/services/detail_pages.py` | 旧稿不覆盖已冻结版本 |
 | U04-S06 / `D05-07` | 创作者当前有权成员 | 预览并导出HTML/资源包<br>`detail_page_versions`、`page_artifacts` | `/app/[workspaceId]/projects/[projectId]/pages/[taskId]` | 非法导出类型、资源失效、无权取回拒绝 | `apps/api/app/services/detail_page_exporter.py`<br>`apps/api/app/services/page_artifacts.py` | 按当前授权取回图片，不以导出等同提交 |
@@ -87,7 +87,7 @@ U04 正式整链关闭（范围限定，2026-12-19 独立复核）：已有一�
 | U04-S09 / `D04-11` | 品牌负责人、创作者负责人 | 退回→改稿→新正式版本→当前版验收<br>`brand_submissions`、`brand_deliverables`、`creator_production_submissions` | `/app/[workspaceId]/projects/[projectId]` | 旧版审阅及重复状态处理拒绝 | `apps/api/app/services/brand_projects.py`<br>`apps/api/app/services/brand_closure.py` | 旧版冲突和新版本不继承通过须保留验证 |
 | U04-S10 / `D04-16` | 双方有权审阅人 | 独立上传与正式视频关联，鉴权播放/Range，批注绑定具体提交及毫秒时间点，验收量沿用原审阅<br>`formal_video_uploads`、`formal_submission_videos`、`submission_feedback` | `/app/[workspaceId]/projects/[projectId]` | 32MiB/60秒/有限像素H.264 MP4及AAC，真实解码限时20秒；错版/超界/撤权/终态拒绝写；不提供剪辑转码 | `apps/api/app/services/formal_videos.py`<br>`apps/api/app/services/submission_feedback.py`<br>`apps/web/src/components/formal-video/review.tsx`<br>`tests/e2e/formal-video.spec.ts` | K 专项已实现；S10 不计入 U04 主链关闭范围（见范围决策） |
 
-关闭边界：双边项目自身合法来源修订不新增（接受来源冻结边界）；视频时间点保持独立 K 专项；图片区域反馈以模块/专项证据覆盖；U04 专属角色旧页面权限失效与全局九角色缺口另列。Q 图像索引/生成仍为 planned；U04 已于 2026-12-19 按范围决策正式关闭（范围限定），独立复核见 `docs/acceptance/2026-12-19-U04-formal-closure-review.md`。
+关闭边界：双边项目自身合法来源修订不新增（接受来源冻结边界）；视频时间点保持独立 K 专项；图片区域反馈以模块/专项证据覆盖；U04 专属角色旧页面权限失效与全局九角色缺口另列。Q1/Q3/Q4/Q6 混合检索与任务资料生命周期已实现，Q5 本机局部生成建议与人工采用已实现；Q7 全链回归与独立复核见 `docs/acceptance/2026-12-28-Q7-full-chain-review.md`；U04 已于 2026-12-19 按范围决策正式关闭（范围限定），独立复核见 `docs/acceptance/2026-12-19-U04-formal-closure-review.md`。
 
 ## U05 增项与费用核对
 
@@ -129,4 +129,4 @@ U06 正式整链关闭（范围限定，2026-12-19 独立复核）：资产入�
 
 ## 整链放行记录要求
 
-后续验收须按步骤绑定同一隔离业务上下文、双方身份、来源版本、实际输出和异常拒绝；记录执行命令、环境、退出码及结果，不重复汇总重叠用例。本目录不改变业务权限或业务状态；最新A结论见 `docs/acceptance/2026-11-11-A-completion.md`。品牌端0/4、创作者端0/4、平台端0/1不变。
+后续验收须按步骤绑定同一隔离业务上下文、双方身份、来源版本、实际输出和异常拒绝；记录执行命令、环境、退出码及结果，不重复汇总重叠用例。本目录不改变业务权限或业务状态；最新A结论见 `docs/acceptance/2026-11-11-A-completion.md`。当前角色计数为品牌端4/4、创作者端4/4、平台管理端0/1（2026-12-24第三次独立复核放行八团队角色；平台管理员仍为决策阻塞）；不由整链关闭或业务验收推定角色完成。

@@ -26,6 +26,16 @@ class Settings(BaseSettings):
     evidence_near_duplicate_similarity: float = Field(default=0.97, ge=-1, le=1)
     evidence_query_timeout_seconds: float = Field(default=5, gt=0, le=600)
     evidence_index_timeout_seconds: float = Field(default=120, gt=0, le=3600)
+    # Local Q5 generation service. Empty means generation is explicitly disabled;
+    # non-empty values are restricted to loopback by validator below.
+    page_generation_url: str = ""
+    page_generation_fingerprint: str = "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+    page_generation_timeout_seconds: float = Field(default=45, gt=0, le=180)
+    page_generation_task_limit: int = Field(default=20, ge=1, le=200)
+    page_generation_max_new_tokens: int = Field(default=512, ge=1, le=1024)
+    page_generation_evidence_mode: Literal["hybrid", "lexical_baseline"] = "hybrid"
+    page_generation_evidence_limit: int = Field(default=8, ge=1, le=30)
+    page_generation_evidence_token_budget: int = Field(default=8000, ge=500, le=100000)
     # Credential-endpoint throttling (per client IP, fixed window). Single-process
     # limiter; see app/services/rate_limit.py. Raise limits only for controlled
     # load tests, never to silence a real brute-force signal.
@@ -89,6 +99,32 @@ class Settings(BaseSettings):
         import re
         if not re.fullmatch(r"[0-9a-f]{64}", value):
             raise ValueError("EVIDENCE_EMBEDDING_FINGERPRINT must be a 64-character lowercase sha256")
+        return value
+
+    @field_validator("page_generation_url")
+    @classmethod
+    def loopback_generation_service(cls, value: str) -> str:
+        from urllib.parse import urlsplit
+        value = value.strip()
+        if not value:
+            return ""
+        try:
+            parts = urlsplit(value)
+            if (parts.scheme not in {"http", "https"} or parts.hostname not in {"127.0.0.1", "localhost", "::1"}
+                    or parts.port is None or parts.port == 0 or parts.username or parts.password
+                    or parts.path not in {"", "/"} or parts.query or parts.fragment
+                    or any(c.isspace() for c in value)):
+                raise ValueError
+        except ValueError:
+            raise ValueError("PAGE_GENERATION_URL must be an exact loopback service URL") from None
+        return parts.geturl().rstrip("/")
+
+    @field_validator("page_generation_fingerprint")
+    @classmethod
+    def generation_fingerprint(cls, value: str) -> str:
+        import re
+        if not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError("PAGE_GENERATION_FINGERPRINT must be a 64-character lowercase sha256")
         return value
 
     @model_validator(mode="after")

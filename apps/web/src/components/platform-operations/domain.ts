@@ -3,20 +3,26 @@ import type {components} from '../../lib/generated-api';
 export type CleanupPage = components['schemas']['PlatformCleanupPage'];
 export type Usage = components['schemas']['PlatformUsage'];
 type View = 'cleanup' | 'usage';
-type Filter = 'all' | 'pending' | 'failed';
+export type Filter = 'all' | 'pending' | 'failed';
 type State = {phase: 'checking' | 'ready' | 'denied' | 'error'; view: View; filter: Filter; offset: number; loading: boolean; error: string; cleanup: CleanupPage | null; usage: Usage | null};
 const initial = (): State => ({phase: 'checking', view: 'cleanup', filter: 'all', offset: 0, loading: false, error: '', cleanup: null, usage: null});
 const integer = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const date = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v) && Number.isFinite(Date.parse(v));
 function check(ok: unknown): asserts ok {if (!ok) throw Error('响应格式异常，请重试。');}
 function object(v: unknown): Record<string, unknown> {check(!!v && typeof v === 'object' && !Array.isArray(v)); return v as Record<string, unknown>;}
-export function parseCleanup(v: unknown): CleanupPage {
+export function parseCleanup(v: unknown, filter: Filter = 'all'): CleanupPage {
   const o = object(v);
-  check(Array.isArray(o.items) && integer(o.total) && integer(o.pending) && integer(o.failed) && o.items.length <= 24 && o.items.length <= o.total && o.total <= o.pending + o.failed);
+  check(['all', 'pending', 'failed'].includes(filter));
+  const expected = filter === 'pending' ? o.pending : filter === 'failed' ? o.failed : (Number.isSafeInteger(o.pending) && Number.isSafeInteger(o.failed) ? (o.pending as number) + (o.failed as number) : NaN);
+  check(Array.isArray(o.items) && integer(o.total) && integer(o.pending) && integer(o.failed) && o.items.length <= 24 && o.items.length <= o.total && o.total === expected);
   for (const value of o.items) {
     const row = object(value);
     check(typeof row.id === 'string' && /^[0-9a-f-]{36}$/i.test(row.id) && date(row.created_at) && integer(row.attempts) && [null, 'storage_unavailable', 'unclassified'].includes(row.error_code as never));
     check(Object.keys(row).length === 4);
+    const pendingRow = row.attempts === 0 && row.error_code === null;
+    const failedRow = row.error_code === 'storage_unavailable' || row.error_code === 'unclassified';
+    check(pendingRow || failedRow);
+    check(filter === 'all' || (filter === 'pending' ? pendingRow : failedRow));
   }
   return o as CleanupPage;
 }
@@ -35,6 +41,9 @@ export function parseUsage(v: unknown): Usage {
     names.add(row.source); records += row.records; bytes += row.bytes;
   }
   check(records === files.records && bytes === files.bytes);
+  const ai = object(o.ai), embedding = object(ai.embedding), generation = object(ai.generation);
+  check(Object.keys(embedding).length === 4 && integer(embedding.runs) && integer(embedding.succeeded) && integer(embedding.failed) && integer(embedding.total_latency_ms) && embedding.runs === embedding.succeeded + embedding.failed);
+  check(Object.keys(generation).length === 7 && integer(generation.requests) && integer(generation.succeeded) && integer(generation.failed) && integer(generation.pending) && integer(generation.total_latency_ms) && integer(generation.prompt_tokens) && integer(generation.completion_tokens) && generation.requests === generation.succeeded + generation.failed + generation.pending);
   return o as Usage;
 }
 export function formatBytes(bytes: number): string {
@@ -79,7 +88,7 @@ export class OperationsStore {
     try {
       const path = view === 'usage' ? '/platform/operations/usage' : `/platform/operations/cleanup?state=${filter}&limit=24&offset=${offset}`;
       const data = await this.read(path, current); if (!current()) return;
-      this.patch(view === 'usage' ? {usage: parseUsage(data)} : {cleanup: parseCleanup(data)});
+      this.patch(view === 'usage' ? {usage: parseUsage(data)} : {cleanup: parseCleanup(data, filter)});
     } catch {if (current()) this.patch({error: '查询失败或响应格式异常，请重试。'});}
     finally {if (current()) this.patch({loading: false});}
   }

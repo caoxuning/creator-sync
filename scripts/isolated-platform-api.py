@@ -21,6 +21,7 @@ from app.main import create_app
 from app.schemas import RegisterInput
 from app.services import accounts
 from app.evidence_embedding_client import DEFAULT_MODEL_FINGERPRINT
+from app.page_generation_client import DEFAULT_GENERATION_FINGERPRINT
 
 
 def run():
@@ -71,7 +72,12 @@ def run():
         private.mkdir(parents=True)
         settings = Settings(database_url=url, environment='test', app_origins=os.environ.get('PLATFORM_BROWSER_ORIGIN', 'http://127.0.0.1:9001'), cookie_secure=False, catalog_storage_dir=private,
                             evidence_embedding_url=os.environ.get('PLATFORM_BROWSER_EVIDENCE_URL', ''),
-                            evidence_embedding_fingerprint=os.environ.get('PLATFORM_BROWSER_EVIDENCE_FINGERPRINT') or DEFAULT_MODEL_FINGERPRINT)
+                            evidence_embedding_fingerprint=os.environ.get('PLATFORM_BROWSER_EVIDENCE_FINGERPRINT') or DEFAULT_MODEL_FINGERPRINT,
+                            page_generation_url=os.environ.get('PLATFORM_BROWSER_GENERATION_URL', ''),
+                            page_generation_fingerprint=os.environ.get('PLATFORM_BROWSER_GENERATION_FINGERPRINT') or DEFAULT_GENERATION_FINGERPRINT,
+                            page_generation_timeout_seconds=float(os.environ.get('PLATFORM_BROWSER_GENERATION_TIMEOUT', '45')),
+                            page_generation_task_limit=int(os.environ.get('PLATFORM_BROWSER_GENERATION_LIMIT', '20')),
+                            page_generation_evidence_mode=os.environ.get('PLATFORM_BROWSER_GENERATION_EVIDENCE_MODE', 'hybrid'))
         server = uvicorn.Server(uvicorn.Config(create_app(settings=settings, database=database), log_level='critical', access_log=False, timeout_keep_alive=60))
         thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
         thread.start()

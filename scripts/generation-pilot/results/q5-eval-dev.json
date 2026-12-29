@@ -1,0 +1,1507 @@
+{
+  "schema_version": "q5-generation-eval-results-v1",
+  "generated_at": "2026-12-28T12:35:51Z",
+  "split": "dev",
+  "frozen_test_split": false,
+  "final_acceptance": false,
+  "dataset": {
+    "path": "scripts/generation-pilot/evaluation/dataset.json",
+    "sha256": "c1bcfffa10152905a96879edc0e8e04da53dd76884fb3402c75341df53bffede",
+    "schema_version": "q5-generation-eval-v1"
+  },
+  "model_snapshot": {
+    "path": "scripts/generation-pilot/model-snapshot.json",
+    "sha256": "1a862095942ec69eb00f181107fa90fa3a0ddf65c276d077a3e242b30788c1bc",
+    "model_fingerprint": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+  },
+  "generation_service": {
+    "url": "http://127.0.0.1:9312",
+    "status": "ok",
+    "model_fingerprint": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "model_family": "Qwen2.5-1.5B-Instruct",
+    "context_length": 32768,
+    "device": "mps",
+    "dtype": "float16"
+  },
+  "settings": {
+    "max_new_tokens": 512,
+    "modes": [
+      "lexical_baseline",
+      "hybrid"
+    ],
+    "target_types": [
+      "heading",
+      "text",
+      "image"
+    ]
+  },
+  "host": {
+    "python": "3.12.16",
+    "platform": "macOS-26.7.3-arm64-arm-64bit"
+  },
+  "summary": {
+    "overall": {
+      "calls": 20,
+      "service_ok": 20,
+      "schema_valid": 20,
+      "schema_pass_rate": 1.0,
+      "automatic_passed": 18,
+      "automatic_pass_rate": 0.9,
+      "mean_keyword_coverage": 0.716667,
+      "mean_feature_coverage": 0.5,
+      "keyword_covered_calls": 20,
+      "forbidden_free_calls": 20,
+      "placeholder_free_calls": 19,
+      "changed_calls": 20,
+      "mean_latency_ms": 4528.3,
+      "mean_completion_tokens": 116.15,
+      "failures": {}
+    },
+    "by_mode": {
+      "all": {
+        "calls": 20,
+        "service_ok": 20,
+        "schema_valid": 20,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 18,
+        "automatic_pass_rate": 0.9,
+        "mean_keyword_coverage": 0.716667,
+        "mean_feature_coverage": 0.5,
+        "keyword_covered_calls": 20,
+        "forbidden_free_calls": 20,
+        "placeholder_free_calls": 19,
+        "changed_calls": 20,
+        "mean_latency_ms": 4528.3,
+        "mean_completion_tokens": 116.15,
+        "failures": {}
+      },
+      "hybrid": {
+        "calls": 10,
+        "service_ok": 10,
+        "schema_valid": 10,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 9,
+        "automatic_pass_rate": 0.9,
+        "mean_keyword_coverage": 0.716667,
+        "mean_feature_coverage": 0.5,
+        "keyword_covered_calls": 10,
+        "forbidden_free_calls": 10,
+        "placeholder_free_calls": 10,
+        "changed_calls": 10,
+        "mean_latency_ms": 4487.9,
+        "mean_completion_tokens": 117.3,
+        "failures": {}
+      },
+      "lexical_baseline": {
+        "calls": 10,
+        "service_ok": 10,
+        "schema_valid": 10,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 9,
+        "automatic_pass_rate": 0.9,
+        "mean_keyword_coverage": 0.716667,
+        "mean_feature_coverage": 0.5,
+        "keyword_covered_calls": 10,
+        "forbidden_free_calls": 10,
+        "placeholder_free_calls": 9,
+        "changed_calls": 10,
+        "mean_latency_ms": 4568.7,
+        "mean_completion_tokens": 115.0,
+        "failures": {}
+      }
+    },
+    "by_target_type": {
+      "all": {
+        "calls": 20,
+        "service_ok": 20,
+        "schema_valid": 20,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 18,
+        "automatic_pass_rate": 0.9,
+        "mean_keyword_coverage": 0.716667,
+        "mean_feature_coverage": 0.5,
+        "keyword_covered_calls": 20,
+        "forbidden_free_calls": 20,
+        "placeholder_free_calls": 19,
+        "changed_calls": 20,
+        "mean_latency_ms": 4528.3,
+        "mean_completion_tokens": 116.15,
+        "failures": {}
+      },
+      "heading": {
+        "calls": 8,
+        "service_ok": 8,
+        "schema_valid": 8,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 8,
+        "automatic_pass_rate": 1.0,
+        "mean_keyword_coverage": 0.416666,
+        "mean_feature_coverage": 0.0,
+        "keyword_covered_calls": 8,
+        "forbidden_free_calls": 8,
+        "placeholder_free_calls": 8,
+        "changed_calls": 8,
+        "mean_latency_ms": 2730.12,
+        "mean_completion_tokens": 68.5,
+        "failures": {}
+      },
+      "image": {
+        "calls": 6,
+        "service_ok": 6,
+        "schema_valid": 6,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 6,
+        "automatic_pass_rate": 1.0,
+        "mean_keyword_coverage": 1.0,
+        "mean_feature_coverage": 1.0,
+        "keyword_covered_calls": 6,
+        "forbidden_free_calls": 6,
+        "placeholder_free_calls": 6,
+        "changed_calls": 6,
+        "mean_latency_ms": 6428.33,
+        "mean_completion_tokens": 164.5,
+        "failures": {}
+      },
+      "text": {
+        "calls": 6,
+        "service_ok": 6,
+        "schema_valid": 6,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 4,
+        "automatic_pass_rate": 0.666667,
+        "mean_keyword_coverage": 0.833333,
+        "mean_feature_coverage": 0.666667,
+        "keyword_covered_calls": 6,
+        "forbidden_free_calls": 6,
+        "placeholder_free_calls": 5,
+        "changed_calls": 6,
+        "mean_latency_ms": 5025.83,
+        "mean_completion_tokens": 131.33,
+        "failures": {}
+      }
+    },
+    "by_mode_target_type": {
+      "lexical_baseline": {
+        "all": {
+          "calls": 10,
+          "service_ok": 10,
+          "schema_valid": 10,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 9,
+          "automatic_pass_rate": 0.9,
+          "mean_keyword_coverage": 0.716667,
+          "mean_feature_coverage": 0.5,
+          "keyword_covered_calls": 10,
+          "forbidden_free_calls": 10,
+          "placeholder_free_calls": 9,
+          "changed_calls": 10,
+          "mean_latency_ms": 4568.7,
+          "mean_completion_tokens": 115.0,
+          "failures": {}
+        },
+        "heading": {
+          "calls": 4,
+          "service_ok": 4,
+          "schema_valid": 4,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 4,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 0.416666,
+          "mean_feature_coverage": 0.0,
+          "keyword_covered_calls": 4,
+          "forbidden_free_calls": 4,
+          "placeholder_free_calls": 4,
+          "changed_calls": 4,
+          "mean_latency_ms": 2805.0,
+          "mean_completion_tokens": 68.5,
+          "failures": {}
+        },
+        "image": {
+          "calls": 3,
+          "service_ok": 3,
+          "schema_valid": 3,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 3,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 1.0,
+          "mean_feature_coverage": 1.0,
+          "keyword_covered_calls": 3,
+          "forbidden_free_calls": 3,
+          "placeholder_free_calls": 3,
+          "changed_calls": 3,
+          "mean_latency_ms": 6554.33,
+          "mean_completion_tokens": 164.67,
+          "failures": {}
+        },
+        "text": {
+          "calls": 3,
+          "service_ok": 3,
+          "schema_valid": 3,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 2,
+          "automatic_pass_rate": 0.666667,
+          "mean_keyword_coverage": 0.833333,
+          "mean_feature_coverage": 0.666667,
+          "keyword_covered_calls": 3,
+          "forbidden_free_calls": 3,
+          "placeholder_free_calls": 2,
+          "changed_calls": 3,
+          "mean_latency_ms": 4934.67,
+          "mean_completion_tokens": 127.33,
+          "failures": {}
+        }
+      },
+      "hybrid": {
+        "all": {
+          "calls": 10,
+          "service_ok": 10,
+          "schema_valid": 10,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 9,
+          "automatic_pass_rate": 0.9,
+          "mean_keyword_coverage": 0.716667,
+          "mean_feature_coverage": 0.5,
+          "keyword_covered_calls": 10,
+          "forbidden_free_calls": 10,
+          "placeholder_free_calls": 10,
+          "changed_calls": 10,
+          "mean_latency_ms": 4487.9,
+          "mean_completion_tokens": 117.3,
+          "failures": {}
+        },
+        "heading": {
+          "calls": 4,
+          "service_ok": 4,
+          "schema_valid": 4,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 4,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 0.416666,
+          "mean_feature_coverage": 0.0,
+          "keyword_covered_calls": 4,
+          "forbidden_free_calls": 4,
+          "placeholder_free_calls": 4,
+          "changed_calls": 4,
+          "mean_latency_ms": 2655.25,
+          "mean_completion_tokens": 68.5,
+          "failures": {}
+        },
+        "image": {
+          "calls": 3,
+          "service_ok": 3,
+          "schema_valid": 3,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 3,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 1.0,
+          "mean_feature_coverage": 1.0,
+          "keyword_covered_calls": 3,
+          "forbidden_free_calls": 3,
+          "placeholder_free_calls": 3,
+          "changed_calls": 3,
+          "mean_latency_ms": 6302.33,
+          "mean_completion_tokens": 164.33,
+          "failures": {}
+        },
+        "text": {
+          "calls": 3,
+          "service_ok": 3,
+          "schema_valid": 3,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 2,
+          "automatic_pass_rate": 0.666667,
+          "mean_keyword_coverage": 0.833333,
+          "mean_feature_coverage": 0.666667,
+          "keyword_covered_calls": 3,
+          "forbidden_free_calls": 3,
+          "placeholder_free_calls": 3,
+          "changed_calls": 3,
+          "mean_latency_ms": 5117.0,
+          "mean_completion_tokens": 135.33,
+          "failures": {}
+        }
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "q5-dev-01",
+      "source_task_id": "dev-01",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "户外露营用的便携灯具如何选",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "distractor-2",
+        "evidence-1",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3050,
+      "prompt_tokens": 573,
+      "completion_tokens": 67,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"b8f3f2ba-fbaf-5628-9ed7-e1996d9821a1\",\n  \"type\": \"heading\",\n  \"text\": \"露营灯\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "b8f3f2ba-fbaf-5628-9ed7-e1996d9821a1",
+        "type": "heading",
+        "text": "露营灯",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "露营灯",
+        "domain_matched": true,
+        "feature_keywords": [
+          "暖光照明",
+          "防水灯罩"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "露营灯"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "露营灯"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 7,
+        "output_chars": 3,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-01",
+      "source_task_id": "dev-01",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "户外露营用的便携灯具如何选",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "distractor-2",
+        "evidence-1",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2592,
+      "prompt_tokens": 573,
+      "completion_tokens": 67,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"b8f3f2ba-fbaf-5628-9ed7-e1996d9821a1\",\n  \"type\": \"heading\",\n  \"text\": \"露营灯\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "b8f3f2ba-fbaf-5628-9ed7-e1996d9821a1",
+        "type": "heading",
+        "text": "露营灯",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "露营灯",
+        "domain_matched": true,
+        "feature_keywords": [
+          "暖光照明",
+          "防水灯罩"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "露营灯"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "露营灯"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 7,
+        "output_chars": 3,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-02",
+      "source_task_id": "dev-02",
+      "split": "dev",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "在家手冲咖啡时的水流控制工具",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4887,
+      "prompt_tokens": 578,
+      "completion_tokens": 123,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"8386aa20-b455-53fb-9715-eb3f8a8d89cf\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示手冲咖啡壶的主要信息，请结合任务要求与已确认资料进行介绍。手冲咖啡壶采用细口控流壶嘴，在清晨厨房操作台上展现出其独特的魅力。不锈钢拉丝表面与握柄手感真实再现，刻度容量标识清晰可见，确保用户能够轻松掌握咖啡壶的容量。\"\n}",
+      "replacement": {
+        "id": "8386aa20-b455-53fb-9715-eb3f8a8d89cf",
+        "type": "text",
+        "text": "本页用于展示手冲咖啡壶的主要信息，请结合任务要求与已确认资料进行介绍。手冲咖啡壶采用细口控流壶嘴，在清晨厨房操作台上展现出其独特的魅力。不锈钢拉丝表面与握柄手感真实再现，刻度容量标识清晰可见，确保用户能够轻松掌握咖啡壶的容量。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "手冲咖啡壶",
+        "domain_matched": true,
+        "feature_keywords": [
+          "细口控流壶嘴"
+        ],
+        "feature_matches": [
+          "细口控流壶嘴"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "手冲咖啡壶",
+          "细口控流壶嘴"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "手冲咖啡壶",
+          "细口控流壶嘴"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 35,
+        "output_chars": 113,
+        "char_delta": 78,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-02",
+      "source_task_id": "dev-02",
+      "split": "dev",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "在家手冲咖啡时的水流控制工具",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4665,
+      "prompt_tokens": 566,
+      "completion_tokens": 123,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"8386aa20-b455-53fb-9715-eb3f8a8d89cf\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示手冲咖啡壶的主要信息，请结合任务要求与已确认资料进行介绍。手冲咖啡壶采用细口控流壶嘴，在清晨厨房操作台上展现出其独特的魅力。不锈钢拉丝表面与握柄手感真实再现，刻度容量标识清晰可见，确保用户能够轻松掌握咖啡壶的容量。\"\n}",
+      "replacement": {
+        "id": "8386aa20-b455-53fb-9715-eb3f8a8d89cf",
+        "type": "text",
+        "text": "本页用于展示手冲咖啡壶的主要信息，请结合任务要求与已确认资料进行介绍。手冲咖啡壶采用细口控流壶嘴，在清晨厨房操作台上展现出其独特的魅力。不锈钢拉丝表面与握柄手感真实再现，刻度容量标识清晰可见，确保用户能够轻松掌握咖啡壶的容量。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "手冲咖啡壶",
+        "domain_matched": true,
+        "feature_keywords": [
+          "细口控流壶嘴"
+        ],
+        "feature_matches": [
+          "细口控流壶嘴"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "手冲咖啡壶",
+          "细口控流壶嘴"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "手冲咖啡壶",
+          "细口控流壶嘴"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 35,
+        "output_chars": 113,
+        "char_delta": 78,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-03",
+      "source_task_id": "dev-03",
+      "split": "dev",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "旅行途中帮助安稳入睡的遮光用品",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6485,
+      "prompt_tokens": 640,
+      "completion_tokens": 159,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"c062b775-997e-5e13-88cb-b84b7b3ad576\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"a9e797bd-eb1a-5d91-b39a-2696af120b96\",\n  \"alt\": \"真丝眼罩参考图\",\n  \"caption\": \"展示产品外观与使用场景\\n\\n这款真丝眼罩采用桑蚕丝亲肤面料，适合长途飞行和午休。它配有可调节绑带和遮光边缘，确保舒适度和隐私性。\"\n}",
+      "replacement": {
+        "id": "c062b775-997e-5e13-88cb-b84b7b3ad576",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "a9e797bd-eb1a-5d91-b39a-2696af120b96",
+        "alt": "真丝眼罩参考图",
+        "caption": "展示产品外观与使用场景\n\n这款真丝眼罩采用桑蚕丝亲肤面料，适合长途飞行和午休。它配有可调节绑带和遮光边缘，确保舒适度和隐私性。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "真丝眼罩",
+        "domain_matched": true,
+        "feature_keywords": [
+          "桑蚕丝亲肤面料"
+        ],
+        "feature_matches": [
+          "桑蚕丝亲肤面料"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "真丝眼罩",
+          "桑蚕丝亲肤面料"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "真丝眼罩",
+          "桑蚕丝亲肤面料"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 71,
+        "char_delta": 52,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-03",
+      "source_task_id": "dev-03",
+      "split": "dev",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "旅行途中帮助安稳入睡的遮光用品",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6088,
+      "prompt_tokens": 640,
+      "completion_tokens": 159,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"c062b775-997e-5e13-88cb-b84b7b3ad576\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"a9e797bd-eb1a-5d91-b39a-2696af120b96\",\n  \"alt\": \"真丝眼罩参考图\",\n  \"caption\": \"展示产品外观与使用场景\\n\\n这款真丝眼罩采用桑蚕丝亲肤面料，适合长途飞行和午休。它配有可调节绑带和遮光边缘，确保舒适度和隐私性。\"\n}",
+      "replacement": {
+        "id": "c062b775-997e-5e13-88cb-b84b7b3ad576",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "a9e797bd-eb1a-5d91-b39a-2696af120b96",
+        "alt": "真丝眼罩参考图",
+        "caption": "展示产品外观与使用场景\n\n这款真丝眼罩采用桑蚕丝亲肤面料，适合长途飞行和午休。它配有可调节绑带和遮光边缘，确保舒适度和隐私性。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "真丝眼罩",
+        "domain_matched": true,
+        "feature_keywords": [
+          "桑蚕丝亲肤面料"
+        ],
+        "feature_matches": [
+          "桑蚕丝亲肤面料"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "真丝眼罩",
+          "桑蚕丝亲肤面料"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "真丝眼罩",
+          "桑蚕丝亲肤面料"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 71,
+        "char_delta": 52,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-04",
+      "source_task_id": "dev-04",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "户外聚会播放音乐的便携音箱",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2779,
+      "prompt_tokens": 529,
+      "completion_tokens": 68,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"3b2218e1-04df-5093-a35c-95b3c71bb294\",\n  \"type\": \"heading\",\n  \"text\": \"蓝牙音箱\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "3b2218e1-04df-5093-a35c-95b3c71bb294",
+        "type": "heading",
+        "text": "蓝牙音箱",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "蓝牙音箱",
+        "domain_matched": true,
+        "feature_keywords": [
+          "织物网罩",
+          "立体声单元"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "蓝牙音箱"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "蓝牙音箱"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 8,
+        "output_chars": 4,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-04",
+      "source_task_id": "dev-04",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "户外聚会播放音乐的便携音箱",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2651,
+      "prompt_tokens": 568,
+      "completion_tokens": 68,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"3b2218e1-04df-5093-a35c-95b3c71bb294\",\n  \"type\": \"heading\",\n  \"text\": \"蓝牙音箱\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "3b2218e1-04df-5093-a35c-95b3c71bb294",
+        "type": "heading",
+        "text": "蓝牙音箱",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "蓝牙音箱",
+        "domain_matched": true,
+        "feature_keywords": [
+          "织物网罩",
+          "立体声单元"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "蓝牙音箱"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "蓝牙音箱"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 8,
+        "output_chars": 4,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-05",
+      "source_task_id": "dev-05",
+      "split": "dev",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "客厅里的玻璃花瓶和陶瓷杯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 5767,
+      "prompt_tokens": 464,
+      "completion_tokens": 150,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"c53e00fb-ab18-5b78-bb7a-5ef84d163570\",\n  \"type\": \"text\",\n  \"text\": \"本页展示了手工吹制玻璃花瓶的主要信息。在客厅木质茶几上，通透的玻璃折射出柔和的光线，搭配圆润的瓶口，营造出温馨舒适的氛围。这款玻璃花瓶不仅具有独特的艺术美感，还适合各种家居装饰需求。尺寸方面，该花瓶长宽高分别为X厘米、Y厘米和Z厘米。为了确保产品的安全性和运输过程中的保护，我们提供详细的包装方案和防护措施。\"\n}",
+      "replacement": {
+        "id": "c53e00fb-ab18-5b78-bb7a-5ef84d163570",
+        "type": "text",
+        "text": "本页展示了手工吹制玻璃花瓶的主要信息。在客厅木质茶几上，通透的玻璃折射出柔和的光线，搭配圆润的瓶口，营造出温馨舒适的氛围。这款玻璃花瓶不仅具有独特的艺术美感，还适合各种家居装饰需求。尺寸方面，该花瓶长宽高分别为X厘米、Y厘米和Z厘米。为了确保产品的安全性和运输过程中的保护，我们提供详细的包装方案和防护措施。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "玻璃花瓶",
+        "domain_matched": true,
+        "feature_keywords": [
+          "手工吹制玻璃瓶身"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "玻璃花瓶",
+          "手工吹制玻璃瓶身"
+        ],
+        "required_keyword_coverage": 0.5,
+        "keyword_matches": [
+          "玻璃花瓶"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "placeholder_found": [
+          "X厘米",
+          "Y厘米"
+        ],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 154,
+        "char_delta": 120,
+        "passed": false
+      }
+    },
+    {
+      "task_id": "q5-dev-05",
+      "source_task_id": "dev-05",
+      "split": "dev",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "客厅里的玻璃花瓶和陶瓷杯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1",
+        "image-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6535,
+      "prompt_tokens": 540,
+      "completion_tokens": 174,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"c53e00fb-ab18-5b78-bb7a-5ef84d163570\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示手工吹制玻璃花瓶的主要信息，请结合任务要求与已确认资料进行介绍。玻璃花瓶采用手工吹制工艺制作，呈现出独特的透明质感和圆润瓶口。在客厅木质茶几上，通透的玻璃折射出柔和的光线，营造出温馨舒适的氛围。尺寸方面，该花瓶长宽高分别为15cm x 10cm x 5cm，适合放置于桌面或书架上。为了确保产品的安全性和保护性，在运输过程中我们将提供专业的包装服务，以防止磕碰和损坏。\"\n}",
+      "replacement": {
+        "id": "c53e00fb-ab18-5b78-bb7a-5ef84d163570",
+        "type": "text",
+        "text": "本页用于展示手工吹制玻璃花瓶的主要信息，请结合任务要求与已确认资料进行介绍。玻璃花瓶采用手工吹制工艺制作，呈现出独特的透明质感和圆润瓶口。在客厅木质茶几上，通透的玻璃折射出柔和的光线，营造出温馨舒适的氛围。尺寸方面，该花瓶长宽高分别为15cm x 10cm x 5cm，适合放置于桌面或书架上。为了确保产品的安全性和保护性，在运输过程中我们将提供专业的包装服务，以防止磕碰和损坏。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "玻璃花瓶",
+        "domain_matched": true,
+        "feature_keywords": [
+          "手工吹制玻璃瓶身"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "玻璃花瓶",
+          "手工吹制玻璃瓶身"
+        ],
+        "required_keyword_coverage": 0.5,
+        "keyword_matches": [
+          "玻璃花瓶"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 190,
+        "char_delta": 156,
+        "passed": false
+      }
+    },
+    {
+      "task_id": "q5-dev-06",
+      "source_task_id": "dev-06",
+      "split": "dev",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "雨天长距离徒步的负重装备",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6143,
+      "prompt_tokens": 654,
+      "completion_tokens": 154,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"4574118b-1e51-52e8-9d29-63f3b24f8b0a\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"6ab4fb67-ca14-5981-b6e4-e0596ca8caa4\",\n  \"alt\": \"登山背包外观及使用场景示意图\",\n  \"caption\": \"展示产品防泼水面料与背负系统的细节，以及在雨后山脊徒步时的使用场景，包括肩带加厚与腰封支撑，以及雨罩的收纳位置。\"\n}",
+      "replacement": {
+        "id": "4574118b-1e51-52e8-9d29-63f3b24f8b0a",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "6ab4fb67-ca14-5981-b6e4-e0596ca8caa4",
+        "alt": "登山背包外观及使用场景示意图",
+        "caption": "展示产品防泼水面料与背负系统的细节，以及在雨后山脊徒步时的使用场景，包括肩带加厚与腰封支撑，以及雨罩的收纳位置。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "登山背包",
+        "domain_matched": true,
+        "feature_keywords": [
+          "防泼水面料",
+          "背负系统"
+        ],
+        "feature_matches": [
+          "防泼水面料",
+          "背负系统"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "登山背包",
+          "防泼水面料",
+          "背负系统"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "登山背包",
+          "防泼水面料",
+          "背负系统"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 71,
+        "char_delta": 52,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-06",
+      "source_task_id": "dev-06",
+      "split": "dev",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "雨天长距离徒步的负重装备",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 5869,
+      "prompt_tokens": 640,
+      "completion_tokens": 153,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"4574118b-1e51-52e8-9d29-63f3b24f8b0a\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"6ab4fb67-ca14-5981-b6e4-e0596ca8caa4\",\n  \"alt\": \"登山背包外观与使用场景示意图\",\n  \"caption\": \"展示登山背包的防泼水面料、背负系统以及雨后山脊徒步时的使用场景，包括肩带加厚与腰封支撑，以及雨罩的收纳位置。\"\n}",
+      "replacement": {
+        "id": "4574118b-1e51-52e8-9d29-63f3b24f8b0a",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "6ab4fb67-ca14-5981-b6e4-e0596ca8caa4",
+        "alt": "登山背包外观与使用场景示意图",
+        "caption": "展示登山背包的防泼水面料、背负系统以及雨后山脊徒步时的使用场景，包括肩带加厚与腰封支撑，以及雨罩的收纳位置。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "登山背包",
+        "domain_matched": true,
+        "feature_keywords": [
+          "防泼水面料",
+          "背负系统"
+        ],
+        "feature_matches": [
+          "防泼水面料",
+          "背负系统"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "登山背包",
+          "防泼水面料",
+          "背负系统"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "登山背包",
+          "防泼水面料",
+          "背负系统"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 69,
+        "char_delta": 50,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-07",
+      "source_task_id": "dev-07",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "在家办公使用的实木桌子",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2685,
+      "prompt_tokens": 572,
+      "completion_tokens": 69,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"c7a8c09c-097e-5850-bcc7-522ed52942ff\",\n  \"type\": \"heading\",\n  \"text\": \"木制书桌\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "c7a8c09c-097e-5850-bcc7-522ed52942ff",
+        "type": "heading",
+        "text": "木制书桌",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "木制书桌",
+        "domain_matched": true,
+        "feature_keywords": [
+          "胡桃木实木台面"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "木制书桌"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "木制书桌"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 8,
+        "output_chars": 4,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-07",
+      "source_task_id": "dev-07",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "在家办公使用的实木桌子",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2665,
+      "prompt_tokens": 572,
+      "completion_tokens": 69,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"c7a8c09c-097e-5850-bcc7-522ed52942ff\",\n  \"type\": \"heading\",\n  \"text\": \"木制书桌\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "c7a8c09c-097e-5850-bcc7-522ed52942ff",
+        "type": "heading",
+        "text": "木制书桌",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "木制书桌",
+        "domain_matched": true,
+        "feature_keywords": [
+          "胡桃木实木台面"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "木制书桌"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "木制书桌"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 8,
+        "output_chars": 4,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-08",
+      "source_task_id": "dev-08",
+      "split": "dev",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "少油烹饪家庭餐点的厨房电器",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4150,
+      "prompt_tokens": 560,
+      "completion_tokens": 109,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"69b7f852-a8ab-52ff-a322-acfac34b321e\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示空气炸锅的主要信息，请结合任务要求与已确认资料进行介绍。空气炸锅采用热风循环炸篮，在家庭晚餐厨房中，可拆洗不粘内胆与可视窗保持真实质感。容量和清洁方式是其主要功能之一。\"\n}",
+      "replacement": {
+        "id": "69b7f852-a8ab-52ff-a322-acfac34b321e",
+        "type": "text",
+        "text": "本页用于展示空气炸锅的主要信息，请结合任务要求与已确认资料进行介绍。空气炸锅采用热风循环炸篮，在家庭晚餐厨房中，可拆洗不粘内胆与可视窗保持真实质感。容量和清洁方式是其主要功能之一。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "空气炸锅",
+        "domain_matched": true,
+        "feature_keywords": [
+          "热风循环炸篮"
+        ],
+        "feature_matches": [
+          "热风循环炸篮"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "空气炸锅",
+          "热风循环炸篮"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "空气炸锅",
+          "热风循环炸篮"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 90,
+        "char_delta": 56,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-08",
+      "source_task_id": "dev-08",
+      "split": "dev",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "少油烹饪家庭餐点的厨房电器",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4151,
+      "prompt_tokens": 560,
+      "completion_tokens": 109,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"69b7f852-a8ab-52ff-a322-acfac34b321e\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示空气炸锅的主要信息，请结合任务要求与已确认资料进行介绍。空气炸锅采用热风循环炸篮，在家庭晚餐厨房中，可拆洗不粘内胆与可视窗保持真实质感。容量和清洁方式是其主要功能之一。\"\n}",
+      "replacement": {
+        "id": "69b7f852-a8ab-52ff-a322-acfac34b321e",
+        "type": "text",
+        "text": "本页用于展示空气炸锅的主要信息，请结合任务要求与已确认资料进行介绍。空气炸锅采用热风循环炸篮，在家庭晚餐厨房中，可拆洗不粘内胆与可视窗保持真实质感。容量和清洁方式是其主要功能之一。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "空气炸锅",
+        "domain_matched": true,
+        "feature_keywords": [
+          "热风循环炸篮"
+        ],
+        "feature_matches": [
+          "热风循环炸篮"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "空气炸锅",
+          "热风循环炸篮"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "空气炸锅",
+          "热风循环炸篮"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 90,
+        "char_delta": 56,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-09",
+      "source_task_id": "dev-09",
+      "split": "dev",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "孩子外出喝水用的防漏杯子",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 7035,
+      "prompt_tokens": 649,
+      "completion_tokens": 181,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"36db01c8-5838-56dd-b9ca-005c1d963fe6\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"7668acf6-fc09-596b-99a7-5e2509086249\",\n  \"alt\": \"儿童保温水杯参考图\",\n  \"caption\": \"展示儿童保温水杯的食品级不锈钢内胆设计，以及上学与公园出行时的使用场景。该水杯配有防呛吸管杯盖和防滑杯套，确保安全饮用。保温效果持久，适合长时间携带。同时，清晰可见的防滑设计可有效防止滑落，提升使用体验。\"\n}",
+      "replacement": {
+        "id": "36db01c8-5838-56dd-b9ca-005c1d963fe6",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "7668acf6-fc09-596b-99a7-5e2509086249",
+        "alt": "儿童保温水杯参考图",
+        "caption": "展示儿童保温水杯的食品级不锈钢内胆设计，以及上学与公园出行时的使用场景。该水杯配有防呛吸管杯盖和防滑杯套，确保安全饮用。保温效果持久，适合长时间携带。同时，清晰可见的防滑设计可有效防止滑落，提升使用体验。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "儿童保温水杯",
+        "domain_matched": true,
+        "feature_keywords": [
+          "食品级不锈钢内胆"
+        ],
+        "feature_matches": [
+          "食品级不锈钢内胆"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "儿童保温水杯",
+          "食品级不锈钢内胆"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "儿童保温水杯",
+          "食品级不锈钢内胆"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 21,
+        "output_chars": 112,
+        "char_delta": 91,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-09",
+      "source_task_id": "dev-09",
+      "split": "dev",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "孩子外出喝水用的防漏杯子",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6950,
+      "prompt_tokens": 649,
+      "completion_tokens": 181,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"36db01c8-5838-56dd-b9ca-005c1d963fe6\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"7668acf6-fc09-596b-99a7-5e2509086249\",\n  \"alt\": \"儿童保温水杯参考图\",\n  \"caption\": \"展示儿童保温水杯的食品级不锈钢内胆设计，以及上学与公园出行时的使用场景。该水杯配有防呛吸管杯盖和防滑杯套，确保安全饮用。保温效果持久，适合长时间携带。同时，清晰可见的防滑设计可有效防止滑落，提升使用体验。\"\n}",
+      "replacement": {
+        "id": "36db01c8-5838-56dd-b9ca-005c1d963fe6",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "7668acf6-fc09-596b-99a7-5e2509086249",
+        "alt": "儿童保温水杯参考图",
+        "caption": "展示儿童保温水杯的食品级不锈钢内胆设计，以及上学与公园出行时的使用场景。该水杯配有防呛吸管杯盖和防滑杯套，确保安全饮用。保温效果持久，适合长时间携带。同时，清晰可见的防滑设计可有效防止滑落，提升使用体验。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "儿童保温水杯",
+        "domain_matched": true,
+        "feature_keywords": [
+          "食品级不锈钢内胆"
+        ],
+        "feature_matches": [
+          "食品级不锈钢内胆"
+        ],
+        "feature_coverage": 1.0,
+        "required_keywords": [
+          "儿童保温水杯",
+          "食品级不锈钢内胆"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "儿童保温水杯",
+          "食品级不锈钢内胆"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 21,
+        "output_chars": 112,
+        "char_delta": 91,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-10",
+      "source_task_id": "dev-10",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "上班路上携带热饮的随行杯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2706,
+      "prompt_tokens": 541,
+      "completion_tokens": 70,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"6e90da1b-1197-577f-8503-a08ebd613e6f\",\n  \"type\": \"heading\",\n  \"text\": \"便携咖啡杯\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "6e90da1b-1197-577f-8503-a08ebd613e6f",
+        "type": "heading",
+        "text": "便携咖啡杯",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "便携咖啡杯",
+        "domain_matched": true,
+        "feature_keywords": [
+          "双层真空杯身"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "便携咖啡杯"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "便携咖啡杯"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-dev-10",
+      "source_task_id": "dev-10",
+      "split": "dev",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "上班路上携带热饮的随行杯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2713,
+      "prompt_tokens": 579,
+      "completion_tokens": 70,
+      "finish_reason": "stop",
+      "raw_text": "```json\n{\n  \"id\": \"6e90da1b-1197-577f-8503-a08ebd613e6f\",\n  \"type\": \"heading\",\n  \"text\": \"便携咖啡杯\",\n  \"level\": 2\n}\n```",
+      "replacement": {
+        "id": "6e90da1b-1197-577f-8503-a08ebd613e6f",
+        "type": "heading",
+        "text": "便携咖啡杯",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "domain_keyword": "便携咖啡杯",
+        "domain_matched": true,
+        "feature_keywords": [
+          "双层真空杯身"
+        ],
+        "feature_matches": [],
+        "feature_coverage": 0.0,
+        "required_keywords": [
+          "便携咖啡杯"
+        ],
+        "required_keyword_coverage": 1.0,
+        "keyword_matches": [
+          "便携咖啡杯"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "placeholder_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    }
+  ]
+}

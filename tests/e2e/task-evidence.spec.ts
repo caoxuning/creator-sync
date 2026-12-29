@@ -36,7 +36,7 @@ test('real current task evidence is authorized, searchable and does not change t
   await page.getByRole('button',{name:'任务资料检索',exact:true}).click();
   await expect(page.getByText('文字与文件名检索',{exact:true})).toBeVisible();
   // Search labels are part of the new panel contract, not the existing editor.
-  await page.getByRole('textbox',{name:'检索任务资料',exact:true}).fill('暖光');
+  await page.getByRole('searchbox',{name:'检索任务资料',exact:true}).fill('暖光');
   await page.getByRole('button',{name:'搜索资料',exact:true}).click();
   await expect(page.getByText('保留暖光照明的描述',{exact:false})).toBeVisible();
   await mkdir('.runtime/roles',{recursive:true});
@@ -94,7 +94,7 @@ test('real hybrid evidence path indexes through the loopback service and renders
   expect(JSON.stringify(hybrid)).not.toContain('PRIVATE-HYBRID-PRODUCT');
   const page=await creator.context.newPage();await page.goto(`/app/${cw.id}/projects/${coop.project_id}/pages/${task.id}`);
   await page.getByRole('button',{name:'任务资料检索',exact:true}).click();
-  await page.getByRole('textbox',{name:'检索任务资料',exact:true}).fill('暖光');
+  await page.getByRole('searchbox',{name:'检索任务资料',exact:true}).fill('暖光');
   await page.getByRole('button',{name:'搜索资料',exact:true}).click();
   await expect(page.getByText('混合检索：文字与图像语义向量',{exact:true})).toBeVisible();
   await expect(page.getByText('保留暖光照明的描述',{exact:false})).toBeVisible();

@@ -35,14 +35,22 @@ test('project center reads actual catalog, roadmap dependencies and documents', 
 test('project center shows scope-limited closure, boundaries and non-completion instead of stale release wording', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /六链范围限定正式关闭/ })).toBeVisible();
   await expect(page.locator('.pc-status-scoped')).toHaveCount(7);
-  for (const stale of ['未完成双端统一放行', '待统一放行', '待整链放行', '待最终放行', '六条业务链未统一放行']) {
+  for (const stale of ['未完成双端统一放行', '待统一放行', '待整链放行', '待最终放行', '六条业务链未统一放行', '九角色未完成', '角色计数保持 0/4、0/4、0/1', '关键流程范围限定交付（非角色完成）']) {
     await expect(page.getByText(stale, { exact: false })).toHaveCount(0);
   }
-  await expect(page.locator('.pc-focus')).toContainText('九角色关键流程范围限定交付（非角色完成）');
-  await expect(page.locator('.pc-focus')).toContainText('完整容器栈已完成当前源码冷构建复验');
+  await expect(page.locator('.pc-gate')).not.toContainText('联调验收（RAG暂停）');
+  await expect(page.locator('.pc-gate')).toContainText('当前阶段：Q7 全链回归与独立确认复核已完成（第十四轮 clean）');
+  await expect(page.locator('.pc-gate')).toContainText('角色放行 8/9（平台管理端待主控决策）');
+  await expect(page.locator('.pc-gate')).toContainText('品牌端 4/4、创作者端 4/4、平台管理端 0/1');
+  await expect(page.locator('.pc-focus')).toContainText('292 项相关合并后端回归');
+  await expect(page.locator('.pc-focus')).toContainText('平台管理端 0/1 决策阻塞');
+  await expect(page.locator('.pc-focus')).toContainText('Q7 本轮未重跑完整容器栈');
   await expect(page.locator('.pc-focus')).toContainText('GHI H');
-  for (const role of ['品牌端 0/4', '创作者端 0/4', '平台管理端 0/1']) await expect(page.getByLabel(role, { exact: true })).toBeVisible();
-  await expect(page.locator('.pc-roles').getByText('关键流程范围限定交付（非角色完成）')).toHaveCount(3);
+  for (const role of ['品牌端 4/4', '创作者端 4/4', '平台管理端 0/1']) await expect(page.getByLabel(role, { exact: true })).toBeVisible();
+  await expect(page.locator('.pc-roles').getByText('已完成独立复核放行')).toHaveCount(2);
+  await expect(page.locator('.pc-roles').getByText('待主控决策（未完成）')).toHaveCount(1);
+  await page.getByRole('button', { name: '宏观规划', exact: true }).click();
+  await expect(page.getByText('角色计数按完整验收口径记录；当前为 品牌端 4/4、创作者端 4/4、平台管理端 0/1（平台管理端尚未完成）', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '联调验收', exact: true }).click();
   await expect(page.locator('.pc-status-scoped')).toHaveCount(7);
   await expect(page.getByText('范围边界与未宣称', { exact: true })).toHaveCount(6);

@@ -14,8 +14,9 @@ test('keyboard expansion/search/collapse, safe text, metadata and zero writes at
     await page.setViewportSize({width,height:850});await page.goto(harness.origin);
     const toggle=page.getByRole('button',{name:'任务资料检索',exact:true});await toggle.focus();await page.keyboard.press('Enter');
     await expect(page.getByText('文字与文件名检索',{exact:true})).toBeVisible();await expect(page.getByText('<img src=x onerror=alert(1)> literal',{exact:true})).toBeVisible();
+    await expect(page.locator('.te-provenance').first().getByText('入选原因：基线顺序',{exact:true})).toBeVisible();
     await expect(page.getByText('共享参考图',{exact:true})).toBeVisible();await expect(page.locator('.task-evidence img')).toHaveCount(0);
-    const input=page.getByRole('textbox',{name:'检索任务资料'});await input.fill('茶 &?/#=+');await input.press('Enter');
+    const input=page.getByRole('searchbox',{name:'检索任务资料'});await input.fill('茶 &?/#=+');await input.press('Enter');
     await expect(page.getByRole('button',{name:'搜索资料',exact:true})).toBeEnabled();
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
     await page.screenshot({path:`.runtime/task-evidence-${width}.png`,fullPage:true});
@@ -74,4 +75,15 @@ test('version mismatch and denied reads clear sources; identity/version and coll
   held=false;await toggle.click();await expect(page.locator('.te-results li')).toHaveCount(2);
   await page.evaluate(()=>(window as any).fixtureVersion());await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(page.locator('.te-results li')).toHaveCount(0);
   await page.evaluate(()=>(window as any).fixtureIdentity());await expect(toggle).toHaveAttribute('aria-expanded','false');
+});
+
+test('terminated cooperation closure replaces search and clears prior results',async({page})=>{
+  await page.route('**/api/v1/**',route=>route.fulfill({json:fixture()}));
+  await page.goto(harness.origin);
+  const toggle=page.getByRole('button',{name:'任务资料检索',exact:true});await toggle.click();
+  await expect(page.locator('.te-results li')).toHaveCount(2);
+  await page.evaluate(()=>(window as any).fixtureClosed());
+  await expect(page.getByText('合作已终止，相关检索与生成已关闭。',{exact:true})).toBeVisible();
+  await expect(page.locator('.te-results li')).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
 });

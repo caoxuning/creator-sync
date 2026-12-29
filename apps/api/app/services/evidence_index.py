@@ -5,13 +5,14 @@ only after every text/image candidate has been embedded successfully.
 """
 import hashlib
 import logging
+import time
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.evidence_embedding_client import EmbeddingClient, EmbeddingUnavailable, EXPECTED_DIMENSION, MAX_IMAGE_REQUEST_BYTES
-from app.models import BrandDeliverable, BrandProject, Cooperation, CreatorProductionTask, CreatorProductionUpload, EvidenceEmbedding
+from app.models import BrandDeliverable, BrandProject, Cooperation, CreatorProductionTask, CreatorProductionUpload, EvidenceEmbedding, EvidenceIndexRun
 from app.services import catalog_media, detail_pages, task_evidence
 
 TEXT_BATCH = 32
@@ -123,8 +124,37 @@ def _encode(settings, prepared):
         raise RuntimeError('evidence_index_unavailable') from None
 
 
+def _record_run(database, workspace_id, project_id, task_id, status, failure_code, latency_ms, candidates):
+    try:
+        with database.sessions() as db:
+            db.add(EvidenceIndexRun(workspace_id=workspace_id, project_id=project_id, task_id=task_id,
+                status=status, failure_code=failure_code, latency_ms=max(0, int(latency_ms)),
+                candidates=max(0, int(candidates))))
+            db.commit()
+    except Exception:
+        logging.getLogger(__name__).warning('evidence_index_run_record_deferred')
+
+
 def run_index_build(database, settings, workspace_id, project_id, task_id):
     workspace_id, project_id, task_id = validate_job(workspace_id, project_id, task_id)
+    started = time.monotonic()
+    try:
+        result = _run_index_build(database, settings, workspace_id, project_id, task_id)
+    except RuntimeError as error:
+        code = str(error) if str(error) in {'evidence_index_not_found', 'evidence_index_unavailable'} else 'evidence_index_unavailable'
+        _record_run(database, workspace_id, project_id, task_id, 'failed', code,
+                    round((time.monotonic() - started) * 1000), 0)
+        raise RuntimeError(code) from None
+    except Exception:
+        _record_run(database, workspace_id, project_id, task_id, 'failed', 'evidence_index_unavailable',
+                    round((time.monotonic() - started) * 1000), 0)
+        raise RuntimeError('evidence_index_unavailable') from None
+    _record_run(database, workspace_id, project_id, task_id, 'succeeded', None,
+                round((time.monotonic() - started) * 1000), result['candidates'])
+    return result
+
+
+def _run_index_build(database, settings, workspace_id, project_id, task_id):
     version, digest, prepared = _read_candidates(database, settings, workspace_id, project_id, task_id)
     vectors = _encode(settings, prepared)
     if len(vectors) != len(prepared):

@@ -16,7 +16,7 @@ export async function startEvidenceHarness(){
   const css=['src/app/globals.css','src/components/task-evidence/evidence.css'].map(f=>readFileSync(new URL(f,root),'utf8')).join('\n');
   const server=createServer((req,res)=>{
     if(req.url==='/bundle.js'){
-      res.setHeader('Content-Type','text/javascript');res.end(`const h=${bundle},root=h.DOM.createRoot(document.getElementById('root'));let endpoint='/projects/project-1/tasks/task-1/page',sourceVersion=3;const render=()=>root.render(h.React.createElement(h.component.TaskEvidencePanel,{endpoint,sourceVersion}));window.fixtureVersion=()=>{sourceVersion++;render();};window.fixtureIdentity=()=>{endpoint='/projects/project-2/tasks/task-2/page';render();};window.fixtureUnmount=()=>root.render(null);render();`);return;
+      res.setHeader('Content-Type','text/javascript');res.end(`const h=${bundle},root=h.DOM.createRoot(document.getElementById('root'));let endpoint='/projects/project-1/tasks/task-1/page',sourceVersion=3,closed=false;const render=()=>root.render(h.React.createElement(h.component.TaskEvidencePanel,{endpoint,sourceVersion,closed}));window.fixtureVersion=()=>{sourceVersion++;render();};window.fixtureIdentity=()=>{endpoint='/projects/project-2/tasks/task-2/page';render();};window.fixtureClosed=()=>{closed=true;render();};window.fixtureUnmount=()=>root.render(null);render();`);return;
     }
     res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><html lang="zh-CN"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Task evidence synthetic UI</title><style>${css}</style><body><main style="max-width:1100px;margin:auto;padding:24px;min-width:0"><div id="root"></div></main><script src="/bundle.js"></script></body></html>`);
   });await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -35,7 +35,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     assert.equal(parseEvidence(fallback,3).fallback_reason,'source_updated');
     // Empty hybrid queries return the lexical listing baseline without a fallback reason.
     assert.equal(parseEvidence({...value,requested_mode:'hybrid'},3).mode,'lexical_baseline');
-    for(const invalid of [null,{...value,mode:'multimodal'},{...value,fallback_reason:'embedding_unavailable'},{...value,mode:'hybrid',requested_mode:'hybrid',fallback_reason:'embedding_unavailable'},{...value,used_tokens:99},{...value,token_budget:499},{...value,total:-1},{...value,total:129},{...value,duplicates_merged:129},{...value,total:128,duplicates_merged:1},{...value,mode:'hybrid',requested_mode:'lexical_baseline'},{...hybrid,items:[{...hybrid.items[0],vector_score:null},hybrid.items[1]]},{...value,items:[{...value.items[0],kind:'video'}]},{...value,items:[{...value.items[0],score:Infinity}]},{...value,items:[{...value.items[0],merged_ids:['x'],duplicate_count:2}]},{...value,items:[{...value.items[0],selection_reason:'unknown'}]},{...value,items:[{...value.items[0],vector_score:NaN}]}])assert.throws(()=>parseEvidence(invalid,3));
+    for(const invalid of [null,{...value,mode:'multimodal'},{...value,mode:['lexical_baseline']},{...value,requested_mode:['lexical_baseline']},{...value,fallback_reason:'embedding_unavailable'},{...value,mode:'hybrid',requested_mode:'hybrid',fallback_reason:'embedding_unavailable'},{...value,used_tokens:99},{...value,token_budget:499},{...value,total:-1},{...value,total:129},{...value,duplicates_merged:129},{...value,total:128,duplicates_merged:1},{...value,mode:'hybrid',requested_mode:'lexical_baseline'},{...hybrid,items:[{...hybrid.items[0],vector_score:null},hybrid.items[1]]},{...value,items:[{...value.items[0],kind:'video'}]},{...value,items:[{...value.items[0],kind:['text']},value.items[1]]},{...value,items:[value.items[0],{...value.items[1],media_kind:['shared']}]},{...value,items:[{...value.items[0],vector_score:0.5},value.items[1]]},{...value,items:[{...value.items[0],score:Infinity}]},{...value,items:[{...value.items[0],merged_ids:['x'],duplicate_count:2}]},{...value,items:[{...value.items[0],selection_reason:'unknown'}]},{...value,items:[{...value.items[0],vector_score:NaN}]}])assert.throws(()=>parseEvidence(invalid,3));
   });
   test('sourceMismatch rejects both response and individual stale source versions',()=>{
     const {parseEvidence}=load();assert.throws(()=>parseEvidence(evidenceFixture(),4),/刷新/);
@@ -64,6 +64,12 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
       const states=[],r=createEvidenceReader('/page',3,s=>states.push(s)),pending=r.search('');r[action]();const count=states.length;release();await pending;
       assert.equal(expired,0);assert.equal(states.length,count);
     }}finally{globalThis.fetch=previous;globalThis.window=previousWindow;}
+  });
+  test('terminated cooperation evidence closure explains closure and clears prior data',async()=>{
+    const {createEvidenceReader}=load(),previous=globalThis.fetch;let state;const r=createEvidenceReader('/page',3,s=>state=s);
+    try{globalThis.fetch=async()=>new Response(JSON.stringify(evidenceFixture()));await r.search('');assert.equal(state.data.total,2);
+      globalThis.fetch=async()=>new Response(JSON.stringify({error:{code:'cooperation_terminated'}}),{status:403});await r.search('');assert.equal(state.data,null);assert.equal(state.error,'合作已终止，相关检索与生成已关闭。');r.dispose();
+    }finally{globalThis.fetch=previous;}
   });
   test('current denied 401/403/404 and sourceMismatch clear previously displayed sources',async()=>{
     const {createEvidenceReader}=load(),previous=globalThis.fetch;const previousWindow=globalThis.window;

@@ -1,6 +1,6 @@
 # A包：现行架构与功能图
 
-核对基准：2026-11-11；11月16日按B/D/E/F、11月17日按G/H/I实际业务维护。实线表示现行职责或依赖，灰色虚线为尚未实现组件；独立Worker栈与原本机同步兼容模式并存，不能混称同一部署。图示职责不等于业务模块整包放行。完整操作与缺口见[范围追踪](01-scope-trace.md)，字段和外键见[数据字典](generated/04-data-dictionary.md)。
+核对基准：2026-11-11；11月16日按B/D/E/F、11月17日按G/H/I实际业务维护；2026-12-28按Q3/Q4混合检索、Q5局部生成建议与Q6生命周期收口维护Q相关图示。实线表示现行职责或依赖，灰色虚线为尚未实现组件；独立Worker栈与原本机同步兼容模式并存，不能混称同一部署。图示职责不等于业务模块整包放行。完整操作与缺口见[范围追踪](01-scope-trace.md)，字段和外键见[数据字典](generated/04-data-dictionary.md)。
 
 ## 图A1 系统上下文与信任边界
 
@@ -42,10 +42,8 @@ flowchart TB
   ROOT --> D08[D08 预算与费用<br/>预算 / 应收应付 / 部分收付<br/>凭证 / 变更关联 / 汇总]
   SUPPORT[S00 共同支撑<br/>账户工作区与角色 / 消息通知<br/>平台治理 / 审计 / 文件 / 运行保障]
   ROOT --> SUPPORT
-  Q[Q智能辅助 · 当前仅Q1词项基线<br/>真实图像编码 / 向量检索 / 生成待实现]
-  ROOT -.-> Q
-  classDef planned fill:#fafafa,stroke:#9a9a9a,color:#555,stroke-dasharray:5 5
-  class Q planned
+  Q[Q智能辅助 · Q1词项基线＋Q3/Q4混合检索与向量索引<br/>Q5本机局部生成建议 · Q6终止关闭/过期清理/运行观测]
+  ROOT --> Q
 ```
 
 这是职责划分，不是按框数计工作量。每域具体动作、现行表/API/页面、状态及缺口在功能ID清单中逐项登记；无法使用的功能保留为`planned`，部分能力为`partial`。图中域编号采用本包功能清单；跨域链路见U01—U06，原A—S工作包映射见范围说明。
@@ -78,13 +76,13 @@ flowchart LR
   TERM -->|历史只读 / 不自动改账| CLOSE
   EXEC --> MSG
   REVIEW --> MSG
-  Q1[现有Q1授权资料与词项基线]
+  Q1[Q1授权资料与词项基线＋Q3/Q4回环嵌入/混合检索<br/>Q5本机局部生成建议 · Q6生命周期与运行观测]
   EXEC --> Q1
   WORKER[Celery Worker / beat / Redis<br/>独立Linux栈 · B冷运行已验收]
   DATA -->|持久回收义务| WORKER
   subgraph FUTURE[后续组件]
     OBJECT[S3对象存储 · 迁移候选]
-    VECTOR[真实图像编码 / 向量索引 / 生成 · Q]
+    VECTOR[OCR / ANN索引 / 外部生成API · 尚未实现]
   end
   classDef planned fill:#fafafa,stroke:#9a9a9a,color:#555,stroke-dasharray:5 5
   class OBJECT,VECTOR planned
@@ -119,7 +117,7 @@ flowchart TB
   REVIEW -.-> ERR
 ```
 
-图示主干不新增接口；导出是可选操作，不是正式提交的前置条件，也不替代提交。并非所有失败都回到制作，阻塞项应由对应角色进入实际处理入口。11月16日补齐的正式终止是独立双签流程，未完成提交/变更/活动排期先处理，已验收保留；争议仍未实现，见[六链设计](06-user-journeys.md)。总体项目可以组织多笔合作，单笔执行项目不能替代总体项目。
+图示主干不新增接口；导出是可选操作，不是正式提交的前置条件，也不替代提交。并非所有失败都回到制作，阻塞项应由对应角色进入实际处理入口。11月16日补齐的正式终止是独立双签流程，未完成提交/变更/活动排期先处理，已验收保留；争议已由 K 专项实现留痕（D04-15、U05-S10），见[六链设计](06-user-journeys.md)。总体项目可以组织多笔合作，单笔执行项目不能替代总体项目。
 
 ## 图A5 图文资料与多轮修改边界
 
@@ -127,22 +125,20 @@ flowchart TB
 flowchart LR
   CURRENT[当前有效约定与来源版本]
   ACCESS[当前成员 / 合作关系 / 共享授权过滤]
-  EVIDENCE[现有Q1任务资料与词项检索]
+  EVIDENCE[Q1/Q3/Q4授权任务资料混合检索与证据选择<br/>终止关闭 · 显式降级 · 近重复合并]
+  QGEN[Q5本机回环局部生成建议<br/>仅提案预览与人工采用]
   HUMAN[当前人工创作 / 区块编辑]
   SUBMIT[正式提交版本<br/>绑定任务与来源]
   REVIEW[审阅与修改意见]
   UPDATE[确认后的业务变更<br/>生成新来源或约定版本]
   CURRENT --> ACCESS --> EVIDENCE --> HUMAN --> SUBMIT --> REVIEW
+  EVIDENCE -.-> QGEN
+  QGEN -.->|仅建议| HUMAN
   REVIEW -->|约定内退改| HUMAN
   REVIEW -->|涉及新条件| UPDATE --> CURRENT
-  FUTURE[后续Q<br/>图像语义检索 / 覆盖选择<br/>近重复控制 / 显式条件状态 / 生成]
-  ACCESS -.-> FUTURE
-  FUTURE -.-> HUMAN
-  classDef planned fill:#fafafa,stroke:#9a9a9a,color:#555,stroke-dasharray:5 5
-  class FUTURE planned
 ```
 
-本图替代只有图题、没有图的技术流程表达；仅用于当前设计目录，不自动修改开题报告。当前可核查的是授权、来源版本、词项基线与人工版本流程；Q的证据选择和生成仍待实现及对照验证。未来模型输出必须先成为草稿，不能直接验收或改写约定。
+本图替代只有图题、没有图的技术流程表达；仅用于当前设计目录，不自动修改开题报告。当前可核查的是授权、来源版本、Q1词项基线、Q3/Q4混合检索与证据选择及Q5本机局部生成建议；Q5只产生可预览、人工采用的提案，不自动写草稿、保存或提交。外部生成API、ANN/OCR和多轮显式条件状态仍未实现；模型输出必须先成为草稿并经人工确认，不能直接验收或改写约定。
 
 ## 图A6 核心ER：采购与交付外键视图
 

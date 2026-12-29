@@ -774,6 +774,25 @@ class EvidenceEmbedding(Identity, Base):
     vector_dimension: Mapped[int] = mapped_column(Integer, default=2048, server_default="2048")
 
 
+class EvidenceIndexRun(Identity, Base):
+    __tablename__ = 'evidence_index_runs'
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('succeeded','failed') AND latency_ms >= 0 AND candidates >= 0 "
+            "AND ((status = 'failed') = (failure_code IS NOT NULL)) "
+            "AND (failure_code IS NULL OR failure_code IN ('evidence_index_not_found','evidence_index_unavailable'))",
+            name='evidence_index_run_state'),
+        Index('ix_evidence_index_runs_status', 'status'),
+    )
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('workspaces.id', ondelete='CASCADE'))
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('brand_projects.id', ondelete='CASCADE'))
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('creator_production_tasks.id', ondelete='CASCADE'))
+    status: Mapped[str] = mapped_column(String(12))
+    failure_code: Mapped[str | None] = mapped_column(String(64))
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    candidates: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
+
+
 class CreatorProductionSubmission(Identity, Base):
     __tablename__ = "creator_production_submissions"
     __table_args__ = (
@@ -1038,6 +1057,46 @@ class PageArtifact(Identity, Base):
     content_sha256: Mapped[str] = mapped_column(String(64))
     request_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     request_payload: Mapped[dict] = mapped_column(JSONB)
+
+
+class PageBlockGeneration(Identity, Base):
+    __tablename__ = 'page_block_generations'
+    __table_args__ = (
+        ForeignKeyConstraint(['project_id', 'task_id'], ['creator_production_tasks.project_id', 'creator_production_tasks.id']),
+        UniqueConstraint('task_id', 'request_id', name='uq_page_generation_request'),
+        CheckConstraint(
+            "block_type IN ('heading','text','image','parameters') AND status IN ('pending','succeeded','failed') "
+            "AND char_length(payload_sha256) = 64 AND char_length(model_fingerprint) = 64 "
+            "AND ((status = 'succeeded' AND proposal IS NOT NULL AND jsonb_typeof(proposal) = 'object') "
+            "OR (status <> 'succeeded' AND proposal IS NULL)) "
+            "AND ((status = 'failed') = (failure_code IS NOT NULL)) "
+            "AND (failure_code IS NULL OR char_length(failure_code) <= 64)",
+            name='page_generation_state'),
+        CheckConstraint(
+            "jsonb_typeof(evidence_meta) = 'object' "
+            "AND (latency_ms IS NULL OR latency_ms >= 0) "
+            "AND (prompt_tokens IS NULL OR prompt_tokens >= 0) "
+            "AND (completion_tokens IS NULL OR completion_tokens >= 0)",
+            name='page_generation_meta'),
+        Index('ix_page_generation_task_status', 'task_id', 'status'),
+    )
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('brand_projects.id'))
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('creator_production_tasks.id'))
+    creator_workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('workspaces.id'))
+    actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('users.id'))
+    request_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    payload_sha256: Mapped[str] = mapped_column(String(64))
+    block_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    block_type: Mapped[str] = mapped_column(String(16))
+    model_fingerprint: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(12), default='pending', server_default='pending')
+    proposal: Mapped[dict | None] = mapped_column(JSONB)
+    evidence_meta: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
+    failure_code: Mapped[str | None] = mapped_column(String(64))
+    latency_ms: Mapped[int | None] = mapped_column(Integer)
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # Register private finance tables with the shared metadata and migration environment.

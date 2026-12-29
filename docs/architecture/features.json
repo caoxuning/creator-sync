@@ -1543,15 +1543,38 @@
         "创作者管理员"
       ],
       "operation": "记录履约争议及人工处理结果",
-      "records": ["cooperation_disputes", "cooperation_dispute_entries"],
-      "pages": ["/app/[workspaceId]/cooperations/[id]"],
+      "records": [
+        "cooperation_disputes",
+        "cooperation_dispute_entries"
+      ],
+      "pages": [
+        "/app/[workspaceId]/cooperations/[id]"
+      ],
       "apis": [
-        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes"},
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes"},
-        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/entries"},
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/notes"},
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/resolve"},
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/reopen"}
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/entries"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/notes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/resolve"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/cooperations/{cooperation_id}/disputes/{dispute_id}/reopen"
+        }
       ],
       "result": "双方管理者记录讨论与人工处理，历史只追加，未解决争议阻止新归档；不提供自动仲裁",
       "exceptions": [
@@ -1578,16 +1601,43 @@
         "创作者成员"
       ],
       "operation": "对正式视频版本播放并按时间点反馈",
-      "records": ["formal_video_uploads", "formal_submission_videos", "submission_feedback"],
-      "pages": ["/app/[workspaceId]/projects/[projectId]"],
+      "records": [
+        "formal_video_uploads",
+        "formal_submission_videos",
+        "submission_feedback"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]"
+      ],
       "apis": [
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos"},
-        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos"},
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos/submit"},
-        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/videos/{resource_id}"},
-        {"method":"GET","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/videos/{resource_id}"},
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback"},
-        {"method":"POST","path":"/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback"}
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/videos/submit"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/videos/{resource_id}"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/videos/{resource_id}"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/brand/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/submissions/{submission_id}/feedback"
+        }
       ],
       "result": "独立上传与正式视频关联，鉴权播放/Range，批注绑定具体提交及毫秒时间点，验收量沿用原审阅",
       "exceptions": [
@@ -1861,14 +1911,14 @@
     {
       "id": "D05-08",
       "domain": "D05",
-      "name": "按任务检索授权资料（Q1/Q3/Q4混合检索）",
+      "name": "按任务检索授权资料（Q1/Q3/Q4/Q6混合检索）",
       "actors": [
         "创作者所有者",
         "创作者管理员",
         "创作者成员",
         "创作者只读成员"
       ],
-      "operation": "查询任务允许资料的词项或图文混合检索结果，执行预算覆盖选择与近重复合并展示，显示来源版本与降级原因",
+      "operation": "查询任务允许资料的词项或图文混合检索结果，执行预算覆盖选择与近重复合并展示，显示来源版本与降级原因；合作终止后拒绝检索并清空展示",
       "records": [
         "brand_projects",
         "brand_source_versions",
@@ -1887,7 +1937,8 @@
       ],
       "result": "只读词项基线或图文语义混合检索；无生成；模型服务、索引或来源变化时显式降级或拒绝",
       "exceptions": [
-        "来源或授权变化返回evidence_source_conflict；越权/陈旧/失配向量不得返回；品牌/平台身份不能绕过权限"
+        "来源或授权变化返回evidence_source_conflict；越权/陈旧/失配向量不得返回；品牌/平台身份不能绕过权限；合作终止返回cooperation_terminated",
+        "共享资料撤销或终止后不得返回内容"
       ],
       "status": "implemented",
       "gaps": [],
@@ -1897,7 +1948,8 @@
         "apps/api/app/services/evidence_index.py",
         "apps/api/tests/test_task_evidence.py",
         "apps/api/tests/test_task_evidence_hybrid.py",
-        "apps/api/tests/test_evidence_selection.py"
+        "apps/api/tests/test_evidence_selection.py",
+        "apps/api/tests/test_q6_lifecycle.py"
       ]
     },
     {
@@ -3047,13 +3099,14 @@
         "授权资料维护者",
         "运行维护人员"
       ],
-      "operation": "按授权和有效版本解析图文，经真实图像编码构建检索索引",
+      "operation": "按授权和有效版本解析图文，经真实图像编码构建检索索引；Worker周期清理过期来源版本向量并记录脱敏运行观测",
       "records": [
-        "evidence_embedding"
+        "evidence_embedding",
+        "evidence_index_runs"
       ],
       "pages": [],
       "apis": [],
-      "result": "经回环冻结模型服务生成图文向量，按授权资料版本/摘要/模型指纹写入持久索引；读时拒绝陈旧或失配索引",
+      "result": "经回环冻结模型服务生成图文向量，按授权资料版本/摘要/模型指纹写入持久索引；读时拒绝陈旧或失配索引；过期来源版本向量可由Worker有界清理",
       "exceptions": [
         "模型、存储或授权不可用返回安全错误码或显式降级，失败不写半成品索引"
       ],
@@ -3065,10 +3118,13 @@
       "sources": [
         "apps/api/app/worker.py",
         "apps/api/app/services/evidence_index.py",
+        "apps/api/app/services/evidence_cleanup.py",
         "apps/api/app/models.py",
         "apps/api/migrations/versions/0036_evidence_embeddings.py",
+        "apps/api/migrations/versions/0038_evidence_index_runs.py",
         "scripts/embedding-pilot/embedding_server.py",
-        "apps/api/tests/test_task_evidence_hybrid.py"
+        "apps/api/tests/test_task_evidence_hybrid.py",
+        "apps/api/tests/test_q6_lifecycle.py"
       ]
     },
     {
@@ -3076,23 +3132,43 @@
       "domain": "S00",
       "name": "证据约束生成与人工采用",
       "actors": [
-        "品牌创作人员",
-        "创作者制作人员"
+        "创作者所有者",
+        "创作者管理员",
+        "创作者成员"
       ],
-      "operation": "在允许资料和确认条件下生成候选区块并由人工采用",
-      "records": [],
-      "pages": [],
-      "apis": [],
-      "result": "拟提供证据引用、失败可人工继续的生成流程",
+      "operation": "在创作者可编辑详情页中，由服务端组装当前授权检索证据调用本机回环生成模型，返回候选区块建议并由创作者人工预览采用",
+      "records": [
+        "page_block_generations",
+        "evidence_embedding",
+        "evidence_index_runs"
+      ],
+      "pages": [
+        "/app/[workspaceId]/projects/[projectId]/pages/[taskId]"
+      ],
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/blocks/{block_id}/generate"
+        }
+      ],
+      "result": "仅生成替换区块提案；取消不写草稿，采用只改一个本地区块；保存草稿/版本/正式提交仍走既有确认链；模型超时、失败、版本漂移或终止合作保持人工稿可用",
       "exceptions": [
-        "尚未实现；不得伪造执行成功"
+        "未授权/只读/品牌或平台身份无入口或拒绝；模型超时/不可用/非法输出返回安全错误且不改草稿；版本/来源/引用漂移拒绝；合作终止或锁定返回409"
       ],
-      "status": "planned",
-      "gaps": [
-        "planned：Q5生成适配与六配置评估未完成；当前已有Q1词项+Q3/Q4混合检索/选择与Q2先导，仍无模型生成调用"
-      ],
+      "status": "implemented",
+      "gaps": [],
       "sources": [
-        "docs/开发顺序与联调放行.md"
+        "apps/api/app/routes/detail_pages.py",
+        "apps/api/app/services/page_block_generation.py",
+        "apps/api/app/page_schemas.py",
+        "apps/api/migrations/versions/0037_page_block_generations.py",
+        "scripts/generation-pilot/generation_server.py",
+        "apps/web/src/components/detail-page/panel.tsx",
+        "apps/web/src/components/detail-page/block-generation.ts",
+        "apps/api/tests/test_page_block_generation.py",
+        "apps/api/tests/test_q6_lifecycle.py",
+        "tests/e2e/page-block-generation.spec.ts",
+        "docs/acceptance/2026-12-28-Q5-page-block-generation-ledger.md"
       ]
     }
   ]

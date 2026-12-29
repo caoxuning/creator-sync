@@ -1,7 +1,7 @@
 from sqlalchemy import and_, case, func, or_, select, true
 
-from app.models import (CreatorProductionUpload, FinanceReceipt, MarketListing, MarketplaceMedia,
-                        Media, MediaCleanup, MessagingMessage, PlatformAccountStatus, User, Workspace)
+from app.models import (CreatorProductionUpload, EvidenceIndexRun, FinanceReceipt, MarketListing, MarketplaceMedia,
+                        Media, MediaCleanup, MessagingMessage, PageBlockGeneration, PlatformAccountStatus, User, Workspace)
 
 
 def cleanup(db, state='all', limit=24, offset=0):
@@ -39,6 +39,17 @@ def usage(db):
         'listings': select(func.count().label('total'),
             *[func.count().filter(MarketListing.status == status).label(status) for status in ('draft', 'published')],
             *[func.count().filter(MarketListing.kind == kind).label(kind) for kind in ('work', 'service', 'demand')]).select_from(MarketListing),
+        'embedding': select(func.count().label('runs'),
+            func.count().filter(EvidenceIndexRun.status == 'succeeded').label('succeeded'),
+            func.count().filter(EvidenceIndexRun.status == 'failed').label('failed'),
+            func.coalesce(func.sum(EvidenceIndexRun.latency_ms), 0).label('total_latency_ms')).select_from(EvidenceIndexRun),
+        'generation': select(func.count().label('requests'),
+            func.count().filter(PageBlockGeneration.status == 'succeeded').label('succeeded'),
+            func.count().filter(PageBlockGeneration.status == 'failed').label('failed'),
+            func.count().filter(PageBlockGeneration.status == 'pending').label('pending'),
+            func.coalesce(func.sum(PageBlockGeneration.latency_ms), 0).label('total_latency_ms'),
+            func.coalesce(func.sum(PageBlockGeneration.prompt_tokens), 0).label('prompt_tokens'),
+            func.coalesce(func.sum(PageBlockGeneration.completion_tokens), 0).label('completion_tokens')).select_from(PageBlockGeneration),
     }
     sources = [('catalog', Media.size), ('production', CreatorProductionUpload.size),
                ('marketplace', MarketplaceMedia.size), ('finance_receipts', FinanceReceipt.size),
@@ -59,4 +70,5 @@ def usage(db):
     file_sources = [{'source': name, **values[name]} for name, _ in sources]
     return {'captured_at': row['captured_at'], **{name: values[name] for name in ('users', 'workspaces', 'listings')},
         'files': {'records': sum(item['records'] for item in file_sources),
-                  'bytes': sum(item['bytes'] for item in file_sources), 'sources': file_sources}}
+                  'bytes': sum(item['bytes'] for item in file_sources), 'sources': file_sources},
+        'ai': {name: values[name] for name in ('embedding', 'generation')}}

@@ -34,6 +34,7 @@ db.engine.dispose()
     expect(usage.users).toEqual({total:2,suspended:0});expect(usage.workspaces).toEqual({total:1,client:0,creator:1});
     expect(usage.listings).toEqual({total:1,draft:1,published:0,work:0,service:1,demand:0});
     expect(usage.files.records).toBe(1);expect(usage.files.bytes).toBe(seeded.file_bytes);expect(usage.files.sources.find((s:{source:string})=>s.source==='marketplace').bytes).toBe(seeded.file_bytes);
+    expect(usage.ai).toEqual({embedding:{runs:0,succeeded:0,failed:0,total_latency_ms:0},generation:{requests:0,succeeded:0,failed:0,pending:0,total_latency_ms:0,prompt_tokens:0,completion_tokens:0}});
     expect(JSON.stringify(usage)).not.toMatch(/private-usage|私有说明|storage_key|amount_minor|filename/);
     const before=await f.json(f.admin,'/platform/operations/cleanup');
     expect(before.total).toBe(26);expect(before.pending).toBe(24);expect(before.failed).toBe(2);
@@ -60,6 +61,7 @@ db.engine.dispose()
       await page.screenshot({path:`.runtime/roles/operations-cleanup-${width}.png`,fullPage:true});
     }
     await page.getByRole('tab',{name:'平台用量',exact:true}).click();
+    await expect(page.getByRole('region',{name:'AI 运行观测'})).toContainText('资料向量索引');await expect(page.getByRole('region',{name:'AI 运行观测'})).toContainText('局部内容生成');
     await expect(page.getByRole('region',{name:'文件登记用量'})).toContainText(seeded.file_bytes.toLocaleString());
     for(const width of [1440,1024,390]){
       await page.setViewportSize({width,height:900});

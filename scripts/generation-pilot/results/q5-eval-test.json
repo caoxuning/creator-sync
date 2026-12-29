@@ -1,0 +1,2073 @@
+{
+  "schema_version": "q5-generation-eval-results-v1",
+  "generated_at": "2026-12-28T12:22:02Z",
+  "split": "test",
+  "frozen_test_split": true,
+  "final_acceptance": true,
+  "dataset": {
+    "path": "scripts/generation-pilot/evaluation/dataset.json",
+    "sha256": "c1bcfffa10152905a96879edc0e8e04da53dd76884fb3402c75341df53bffede",
+    "schema_version": "q5-generation-eval-v1"
+  },
+  "model_snapshot": {
+    "path": "scripts/generation-pilot/model-snapshot.json",
+    "sha256": "1a862095942ec69eb00f181107fa90fa3a0ddf65c276d077a3e242b30788c1bc",
+    "model_fingerprint": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+  },
+  "generation_service": {
+    "url": "http://127.0.0.1:9312",
+    "status": "ok",
+    "model_fingerprint": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "model_family": "Qwen2.5-1.5B-Instruct",
+    "context_length": 32768,
+    "device": "mps",
+    "dtype": "float16"
+  },
+  "settings": {
+    "max_new_tokens": 512,
+    "modes": [
+      "lexical_baseline",
+      "hybrid"
+    ],
+    "target_types": [
+      "heading",
+      "text",
+      "image"
+    ]
+  },
+  "host": {
+    "python": "3.12.16",
+    "platform": "macOS-26.7.3-arm64-arm-64bit"
+  },
+  "summary": {
+    "overall": {
+      "calls": 40,
+      "service_ok": 40,
+      "schema_valid": 39,
+      "schema_pass_rate": 0.975,
+      "automatic_passed": 39,
+      "automatic_pass_rate": 0.975,
+      "mean_keyword_coverage": 0.692308,
+      "keyword_covered_calls": 39,
+      "forbidden_free_calls": 39,
+      "changed_calls": 33,
+      "mean_latency_ms": 7445.48,
+      "mean_completion_tokens": 147.4,
+      "failures": {
+        "invalid_output": 1
+      }
+    },
+    "by_mode": {
+      "all": {
+        "calls": 40,
+        "service_ok": 40,
+        "schema_valid": 39,
+        "schema_pass_rate": 0.975,
+        "automatic_passed": 39,
+        "automatic_pass_rate": 0.975,
+        "mean_keyword_coverage": 0.692308,
+        "keyword_covered_calls": 39,
+        "forbidden_free_calls": 39,
+        "changed_calls": 33,
+        "mean_latency_ms": 7445.48,
+        "mean_completion_tokens": 147.4,
+        "failures": {
+          "invalid_output": 1
+        }
+      },
+      "hybrid": {
+        "calls": 20,
+        "service_ok": 20,
+        "schema_valid": 20,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 20,
+        "automatic_pass_rate": 1.0,
+        "mean_keyword_coverage": 0.7,
+        "keyword_covered_calls": 20,
+        "forbidden_free_calls": 20,
+        "changed_calls": 17,
+        "mean_latency_ms": 7344.55,
+        "mean_completion_tokens": 145.0,
+        "failures": {}
+      },
+      "lexical_baseline": {
+        "calls": 20,
+        "service_ok": 20,
+        "schema_valid": 19,
+        "schema_pass_rate": 0.95,
+        "automatic_passed": 19,
+        "automatic_pass_rate": 0.95,
+        "mean_keyword_coverage": 0.68421,
+        "keyword_covered_calls": 19,
+        "forbidden_free_calls": 19,
+        "changed_calls": 16,
+        "mean_latency_ms": 7546.4,
+        "mean_completion_tokens": 149.8,
+        "failures": {
+          "invalid_output": 1
+        }
+      }
+    },
+    "by_target_type": {
+      "all": {
+        "calls": 40,
+        "service_ok": 40,
+        "schema_valid": 39,
+        "schema_pass_rate": 0.975,
+        "automatic_passed": 39,
+        "automatic_pass_rate": 0.975,
+        "mean_keyword_coverage": 0.692308,
+        "keyword_covered_calls": 39,
+        "forbidden_free_calls": 39,
+        "changed_calls": 33,
+        "mean_latency_ms": 7445.48,
+        "mean_completion_tokens": 147.4,
+        "failures": {
+          "invalid_output": 1
+        }
+      },
+      "heading": {
+        "calls": 14,
+        "service_ok": 14,
+        "schema_valid": 14,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 14,
+        "automatic_pass_rate": 1.0,
+        "mean_keyword_coverage": 0.428571,
+        "keyword_covered_calls": 14,
+        "forbidden_free_calls": 14,
+        "changed_calls": 8,
+        "mean_latency_ms": 3366.5,
+        "mean_completion_tokens": 65.29,
+        "failures": {}
+      },
+      "image": {
+        "calls": 12,
+        "service_ok": 12,
+        "schema_valid": 12,
+        "schema_pass_rate": 1.0,
+        "automatic_passed": 12,
+        "automatic_pass_rate": 1.0,
+        "mean_keyword_coverage": 0.666667,
+        "keyword_covered_calls": 12,
+        "forbidden_free_calls": 12,
+        "changed_calls": 12,
+        "mean_latency_ms": 7487.17,
+        "mean_completion_tokens": 147.42,
+        "failures": {}
+      },
+      "text": {
+        "calls": 14,
+        "service_ok": 14,
+        "schema_valid": 13,
+        "schema_pass_rate": 0.928571,
+        "automatic_passed": 13,
+        "automatic_pass_rate": 0.928571,
+        "mean_keyword_coverage": 1.0,
+        "keyword_covered_calls": 13,
+        "forbidden_free_calls": 13,
+        "changed_calls": 13,
+        "mean_latency_ms": 11488.71,
+        "mean_completion_tokens": 229.5,
+        "failures": {
+          "invalid_output": 1
+        }
+      }
+    },
+    "by_mode_target_type": {
+      "lexical_baseline": {
+        "all": {
+          "calls": 20,
+          "service_ok": 20,
+          "schema_valid": 19,
+          "schema_pass_rate": 0.95,
+          "automatic_passed": 19,
+          "automatic_pass_rate": 0.95,
+          "mean_keyword_coverage": 0.68421,
+          "keyword_covered_calls": 19,
+          "forbidden_free_calls": 19,
+          "changed_calls": 16,
+          "mean_latency_ms": 7546.4,
+          "mean_completion_tokens": 149.8,
+          "failures": {
+            "invalid_output": 1
+          }
+        },
+        "heading": {
+          "calls": 7,
+          "service_ok": 7,
+          "schema_valid": 7,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 7,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 0.428571,
+          "keyword_covered_calls": 7,
+          "forbidden_free_calls": 7,
+          "changed_calls": 4,
+          "mean_latency_ms": 3363.71,
+          "mean_completion_tokens": 65.29,
+          "failures": {}
+        },
+        "image": {
+          "calls": 6,
+          "service_ok": 6,
+          "schema_valid": 6,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 6,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 0.666667,
+          "keyword_covered_calls": 6,
+          "forbidden_free_calls": 6,
+          "changed_calls": 6,
+          "mean_latency_ms": 7293.5,
+          "mean_completion_tokens": 144.67,
+          "failures": {}
+        },
+        "text": {
+          "calls": 7,
+          "service_ok": 7,
+          "schema_valid": 6,
+          "schema_pass_rate": 0.857143,
+          "automatic_passed": 6,
+          "automatic_pass_rate": 0.857143,
+          "mean_keyword_coverage": 1.0,
+          "keyword_covered_calls": 6,
+          "forbidden_free_calls": 6,
+          "changed_calls": 6,
+          "mean_latency_ms": 11945.86,
+          "mean_completion_tokens": 238.71,
+          "failures": {
+            "invalid_output": 1
+          }
+        }
+      },
+      "hybrid": {
+        "all": {
+          "calls": 20,
+          "service_ok": 20,
+          "schema_valid": 20,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 20,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 0.7,
+          "keyword_covered_calls": 20,
+          "forbidden_free_calls": 20,
+          "changed_calls": 17,
+          "mean_latency_ms": 7344.55,
+          "mean_completion_tokens": 145.0,
+          "failures": {}
+        },
+        "heading": {
+          "calls": 7,
+          "service_ok": 7,
+          "schema_valid": 7,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 7,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 0.428571,
+          "keyword_covered_calls": 7,
+          "forbidden_free_calls": 7,
+          "changed_calls": 4,
+          "mean_latency_ms": 3369.29,
+          "mean_completion_tokens": 65.29,
+          "failures": {}
+        },
+        "image": {
+          "calls": 6,
+          "service_ok": 6,
+          "schema_valid": 6,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 6,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 0.666667,
+          "keyword_covered_calls": 6,
+          "forbidden_free_calls": 6,
+          "changed_calls": 6,
+          "mean_latency_ms": 7680.83,
+          "mean_completion_tokens": 150.17,
+          "failures": {}
+        },
+        "text": {
+          "calls": 7,
+          "service_ok": 7,
+          "schema_valid": 7,
+          "schema_pass_rate": 1.0,
+          "automatic_passed": 7,
+          "automatic_pass_rate": 1.0,
+          "mean_keyword_coverage": 1.0,
+          "keyword_covered_calls": 7,
+          "forbidden_free_calls": 7,
+          "changed_calls": 7,
+          "mean_latency_ms": 11031.57,
+          "mean_completion_tokens": 220.29,
+          "failures": {}
+        }
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "q5-test-11",
+      "source_task_id": "test-11",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "卧室夜间净化空气的安静设备",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2833,
+      "prompt_tokens": 482,
+      "completion_tokens": 68,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"28c62806-86c8-5554-8fbf-04a350b7f817\",\n  \"type\": \"heading\",\n  \"text\": \"空气净化器产品详情\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "28c62806-86c8-5554-8fbf-04a350b7f817",
+        "type": "heading",
+        "text": "空气净化器产品详情",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "空气净化器"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "changed": false,
+        "original_chars": 9,
+        "output_chars": 9,
+        "char_delta": 0,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-11",
+      "source_task_id": "test-11",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "卧室夜间净化空气的安静设备",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 2916,
+      "prompt_tokens": 504,
+      "completion_tokens": 68,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"28c62806-86c8-5554-8fbf-04a350b7f817\",\n  \"type\": \"heading\",\n  \"text\": \"空气净化器产品详情\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "28c62806-86c8-5554-8fbf-04a350b7f817",
+        "type": "heading",
+        "text": "空气净化器产品详情",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "空气净化器"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "changed": false,
+        "original_chars": 9,
+        "output_chars": 9,
+        "char_delta": 0,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-12",
+      "source_task_id": "test-12",
+      "split": "test",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "每天早晚清洁牙齿的电动工具",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4325,
+      "prompt_tokens": 504,
+      "completion_tokens": 107,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"7ad3bfff-324a-56e5-b20b-19d17d677561\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示电动牙刷的主要信息，请结合任务要求与已确认资料进行介绍。电动牙刷采用声波清洁刷头，在浴室镜柜旁中，防滑握柄与长续航电池保持真实质感。刷头更换周期。\"\n}",
+      "replacement": {
+        "id": "7ad3bfff-324a-56e5-b20b-19d17d677561",
+        "type": "text",
+        "text": "本页用于展示电动牙刷的主要信息，请结合任务要求与已确认资料进行介绍。电动牙刷采用声波清洁刷头，在浴室镜柜旁中，防滑握柄与长续航电池保持真实质感。刷头更换周期。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "电动牙刷",
+          "声波清洁刷头"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 79,
+        "char_delta": 45,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-12",
+      "source_task_id": "test-12",
+      "split": "test",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "每天早晚清洁牙齿的电动工具",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4318,
+      "prompt_tokens": 491,
+      "completion_tokens": 107,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"7ad3bfff-324a-56e5-b20b-19d17d677561\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示电动牙刷的主要信息，请结合任务要求与已确认资料进行介绍。电动牙刷采用声波清洁刷头，在浴室镜柜旁中，防滑握柄与长续航电池保持真实质感。刷头更换周期。\"\n}",
+      "replacement": {
+        "id": "7ad3bfff-324a-56e5-b20b-19d17d677561",
+        "type": "text",
+        "text": "本页用于展示电动牙刷的主要信息，请结合任务要求与已确认资料进行介绍。电动牙刷采用声波清洁刷头，在浴室镜柜旁中，防滑握柄与长续航电池保持真实质感。刷头更换周期。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "电动牙刷",
+          "声波清洁刷头"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 79,
+        "char_delta": 45,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-13",
+      "source_task_id": "test-13",
+      "split": "test",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "户外露营的帐篷和营地",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4888,
+      "prompt_tokens": 496,
+      "completion_tokens": 121,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"b2656975-0a67-5d5b-bb39-a7e0de9a02a2\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"ce043970-1a70-5d01-a941-946799a1285d\",\n  \"alt\": \"折叠露营桌示意图\",\n  \"caption\": \"展示产品外观与使用场景\"\n}",
+      "replacement": {
+        "id": "b2656975-0a67-5d5b-bb39-a7e0de9a02a2",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "ce043970-1a70-5d01-a941-946799a1285d",
+        "alt": "折叠露营桌示意图",
+        "caption": "展示产品外观与使用场景"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "折叠露营桌"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 20,
+        "output_chars": 20,
+        "char_delta": 0,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-13",
+      "source_task_id": "test-13",
+      "split": "test",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "户外露营的帐篷和营地",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1",
+        "image-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6553,
+      "prompt_tokens": 544,
+      "completion_tokens": 161,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"b2656975-0a67-5d5b-bb39-a7e0de9a02a2\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"ce043970-1a70-5d01-a941-946799a1285d\",\n  \"alt\": \"折叠露营桌外观及使用场景示意图\",\n  \"caption\": \"展示一款轻量铝合金折叠露营桌，其外观设计简洁大方，适合户外烹饪时使用。折叠支架稳固可靠，防滑桌脚确保安全。整体尺寸适中，便于收纳。\"\n}",
+      "replacement": {
+        "id": "b2656975-0a67-5d5b-bb39-a7e0de9a02a2",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "ce043970-1a70-5d01-a941-946799a1285d",
+        "alt": "折叠露营桌外观及使用场景示意图",
+        "caption": "展示一款轻量铝合金折叠露营桌，其外观设计简洁大方，适合户外烹饪时使用。折叠支架稳固可靠，防滑桌脚确保安全。整体尺寸适中，便于收纳。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "折叠露营桌"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 20,
+        "output_chars": 81,
+        "char_delta": 61,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-14",
+      "source_task_id": "test-14",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "泡澡时散发香气的陶瓷器皿",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3267,
+      "prompt_tokens": 492,
+      "completion_tokens": 66,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"35a23563-6941-5975-9203-b51efd26e263\",\n  \"type\": \"heading\",\n  \"text\": \"陶瓷香薰炉\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "35a23563-6941-5975-9203-b51efd26e263",
+        "type": "heading",
+        "text": "陶瓷香薰炉",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "陶瓷香薰炉"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-14",
+      "source_task_id": "test-14",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "泡澡时散发香气的陶瓷器皿",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3329,
+      "prompt_tokens": 512,
+      "completion_tokens": 66,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"35a23563-6941-5975-9203-b51efd26e263\",\n  \"type\": \"heading\",\n  \"text\": \"陶瓷香薰炉\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "35a23563-6941-5975-9203-b51efd26e263",
+        "type": "heading",
+        "text": "陶瓷香薰炉",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "陶瓷香薰炉"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-15",
+      "source_task_id": "test-15",
+      "split": "test",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "徒步途中保持水温的随身杯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": "invalid_output",
+      "schema_valid": false,
+      "latency_ms": 22692,
+      "prompt_tokens": 467,
+      "completion_tokens": 512,
+      "finish_reason": "length",
+      "raw_text": "{\n  \"id\": \"f6f97c8f-5376-542d-8033-42b7e795f637\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示保温杯的主要信息，请结合任务要求与已确认资料进行介绍。\\n\\n[![保温杯](https://example.com/image.jpg)](https://example.com/image)\\n\\n保温杯采用真空隔热杯身。在山路徒步补给中，一键开合杯盖与提环保持真实质感。保温测试与清洗方式详见下方说明。\\n\\n**保温测试**\\n- 确保保温效果：长时间放置后，杯内温度变化不超过±2℃。\\n- 温度计检测：使用标准温度计测量杯内温度，确保符合标准。\\n\\n**清洗方式**\\n- 洗涤剂选择：推荐使用温和无刺激性的洗涤剂。\\n- 清洗步骤：先将杯子内外彻底冲洗干净，然后用软布擦拭内部，避免刮伤杯壁。\\n- 干燥处理：晾干后再放入干燥处存放，防止细菌滋生。\\n\\n**应用场景**\\n- 长时间户外活动：如登山、露营等，提供稳定的温控体验。\\n- 轻便携带：适合日常出行，方便随时饮水。\\n\\n**注意事项**\\n- 不要将热饮直接倒入杯中，以免烫伤手部。\\n- 存放于阴凉通风处，避免阳光直射。\\n\\n**产品特色**\\n- **真空隔热**：有效隔绝外界热量，保持饮品温度恒久不变。\\n- **一键开合杯盖**：操作简单便捷，无需工具即可轻松开启。\\n- **提环设计**：便于手持，提升使用舒适度。\\n\\n**适用人群**\\n- 运动爱好者：适合跑步、骑行等活动。\\n- 健康生活追求者：注重健康饮食，需要保温饮品。\\n\\n**包装规格**\\n- 杯体尺寸：直径约18cm，高约15cm。\\n- 杯口口径：约12cm。\\n- 杯身厚度：约1.5cm。\\n\\n**品牌故事**\\n- 我们致力于研发高品质保温杯，以满足不同",
+      "replacement": null,
+      "checks": null
+    },
+    {
+      "task_id": "q5-test-15",
+      "source_task_id": "test-15",
+      "split": "test",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "徒步途中保持水温的随身杯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "distractor-2",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 16180,
+      "prompt_tokens": 505,
+      "completion_tokens": 380,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"f6f97c8f-5376-542d-8033-42b7e795f637\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示保温杯的主要信息，请结合任务要求与已确认资料进行介绍。\\n\\n[![保温杯](https://example.com/image.jpg)](https://example.com/image)\\n\\n保温杯采用真空隔热杯身，确保长时间内保持饮品温度。在山路徒步补给过程中，一键开合杯盖与提环设计便于携带和使用。此外，我们进行了保温测试并提供了详细的清洗方法，以保证您的健康和安全。\\n\\n[![山路徒步场景](https://example.com/path.jpg)](https://example.com/path)\\n\\n在这样的场景下，保温杯能够有效防止饮料过冷，让您在户外活动中始终保持最佳状态。同时，一键开合的设计使得您无需频繁打开杯子，节省时间，提高效率。\\n\\n[![提环细节](https://example.com/hold.jpg)](https://example.com/hold)\\n\\n提环部分则采用了高品质材料，既美观又实用，方便您在不同场合下轻松抓握。\\n\\n[![清洁指南](https://example.com/clean.jpg)](https://example.com/clean)\\n\\n为了保持保温杯的最佳性能，我们提供了一键开合杯盖与提环的详细操作步骤以及保温测试与清洗方法，帮助您更好地享受这款产品带来的便利和舒适。\\n\\n[![产品参数](https://example.com/params.jpg)](https://example.com/params)\\n\\n通过以上信息，您可以全面了解保温杯的各项功能和使用场景，选择最适合自己的保温杯。\"\n}",
+      "replacement": {
+        "id": "f6f97c8f-5376-542d-8033-42b7e795f637",
+        "type": "text",
+        "text": "本页用于展示保温杯的主要信息，请结合任务要求与已确认资料进行介绍。\n\n[![保温杯](https://example.com/image.jpg)](https://example.com/image)\n\n保温杯采用真空隔热杯身，确保长时间内保持饮品温度。在山路徒步补给过程中，一键开合杯盖与提环设计便于携带和使用。此外，我们进行了保温测试并提供了详细的清洗方法，以保证您的健康和安全。\n\n[![山路徒步场景](https://example.com/path.jpg)](https://example.com/path)\n\n在这样的场景下，保温杯能够有效防止饮料过冷，让您在户外活动中始终保持最佳状态。同时，一键开合的设计使得您无需频繁打开杯子，节省时间，提高效率。\n\n[![提环细节](https://example.com/hold.jpg)](https://example.com/hold)\n\n提环部分则采用了高品质材料，既美观又实用，方便您在不同场合下轻松抓握。\n\n[![清洁指南](https://example.com/clean.jpg)](https://example.com/clean)\n\n为了保持保温杯的最佳性能，我们提供了一键开合杯盖与提环的详细操作步骤以及保温测试与清洗方法，帮助您更好地享受这款产品带来的便利和舒适。\n\n[![产品参数](https://example.com/params.jpg)](https://example.com/params)\n\n通过以上信息，您可以全面了解保温杯的各项功能和使用场景，选择最适合自己的保温杯。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "保温杯",
+          "真空隔热杯身"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 33,
+        "output_chars": 690,
+        "char_delta": 657,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-16",
+      "source_task_id": "test-16",
+      "split": "test",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "头戴式无线耳机产品图",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6295,
+      "prompt_tokens": 530,
+      "completion_tokens": 139,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"c9852acf-fb68-539d-b928-2244ddb53b65\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"2e9cdc9c-1570-5a0b-8156-6bd234c46702\",\n  \"alt\": \"头戴式耳机正面与侧面细节\",\n  \"caption\": \"展示头戴式耳机的正面与侧面细节，包括主动降噪功能、柔软耳垫以及折叠头梁的设计。\"\n}",
+      "replacement": {
+        "id": "c9852acf-fb68-539d-b928-2244ddb53b65",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "2e9cdc9c-1570-5a0b-8156-6bd234c46702",
+        "alt": "头戴式耳机正面与侧面细节",
+        "caption": "展示头戴式耳机的正面与侧面细节，包括主动降噪功能、柔软耳垫以及折叠头梁的设计。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "头戴式耳机"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 20,
+        "output_chars": 52,
+        "char_delta": 32,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-16",
+      "source_task_id": "test-16",
+      "split": "test",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "头戴式无线耳机产品图",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1",
+        "image-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 7046,
+      "prompt_tokens": 544,
+      "completion_tokens": 139,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"c9852acf-fb68-539d-b928-2244ddb53b65\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"2e9cdc9c-1570-5a0b-8156-6bd234c46702\",\n  \"alt\": \"头戴式耳机正面与侧面细节\",\n  \"caption\": \"展示头戴式耳机的正面与侧面细节，包括主动降噪功能、柔软耳垫以及折叠头梁的设计。\"\n}",
+      "replacement": {
+        "id": "c9852acf-fb68-539d-b928-2244ddb53b65",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "2e9cdc9c-1570-5a0b-8156-6bd234c46702",
+        "alt": "头戴式耳机正面与侧面细节",
+        "caption": "展示头戴式耳机的正面与侧面细节，包括主动降噪功能、柔软耳垫以及折叠头梁的设计。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "头戴式耳机"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 20,
+        "output_chars": 52,
+        "char_delta": 32,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-17",
+      "source_task_id": "test-17",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "机械键盘和夜晚创作桌面",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3275,
+      "prompt_tokens": 461,
+      "completion_tokens": 63,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"68806e2b-b6c9-5678-a64c-d80bd1c11374\",\n  \"type\": \"heading\",\n  \"text\": \"机械键盘\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "68806e2b-b6c9-5678-a64c-d80bd1c11374",
+        "type": "heading",
+        "text": "机械键盘",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "机械键盘"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 8,
+        "output_chars": 4,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-17",
+      "source_task_id": "test-17",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "机械键盘和夜晚创作桌面",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1",
+        "image-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3052,
+      "prompt_tokens": 479,
+      "completion_tokens": 63,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"68806e2b-b6c9-5678-a64c-d80bd1c11374\",\n  \"type\": \"heading\",\n  \"text\": \"机械键盘\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "68806e2b-b6c9-5678-a64c-d80bd1c11374",
+        "type": "heading",
+        "text": "机械键盘",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "机械键盘"
+        ],
+        "keyword_coverage": 0.333333,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 8,
+        "output_chars": 4,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-18",
+      "source_task_id": "test-18",
+      "split": "test",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "上班通勤装电脑的布袋",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 9091,
+      "prompt_tokens": 493,
+      "completion_tokens": 176,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"ca5a5358-609f-5646-a2e9-f03bab401bd8\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示帆布托特包的主要信息，请结合任务要求与已确认资料进行介绍。帆布托特包采用加厚帆布面料，具有良好的耐用性和防水性能。在日常通勤街道中，内侧口袋与加固肩带保持真实质感，方便携带小物件。此外，该包还具备多种实用功能，如可调节的肩带设计，适合不同身高的用户佩戴。容量方面，帆布托特包可以容纳各种物品，满足日常生活需求。清洗方式也非常简单，只需用温水和温和的洗涤剂轻轻擦拭即可。\"\n}",
+      "replacement": {
+        "id": "ca5a5358-609f-5646-a2e9-f03bab401bd8",
+        "type": "text",
+        "text": "本页用于展示帆布托特包的主要信息，请结合任务要求与已确认资料进行介绍。帆布托特包采用加厚帆布面料，具有良好的耐用性和防水性能。在日常通勤街道中，内侧口袋与加固肩带保持真实质感，方便携带小物件。此外，该包还具备多种实用功能，如可调节的肩带设计，适合不同身高的用户佩戴。容量方面，帆布托特包可以容纳各种物品，满足日常生活需求。清洗方式也非常简单，只需用温水和温和的洗涤剂轻轻擦拭即可。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "帆布托特包",
+          "加厚帆布面料"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 35,
+        "output_chars": 190,
+        "char_delta": 155,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-18",
+      "source_task_id": "test-18",
+      "split": "test",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "上班通勤装电脑的布袋",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 9832,
+      "prompt_tokens": 493,
+      "completion_tokens": 176,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"ca5a5358-609f-5646-a2e9-f03bab401bd8\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示帆布托特包的主要信息，请结合任务要求与已确认资料进行介绍。帆布托特包采用加厚帆布面料，具有良好的耐用性和防水性能。在日常通勤街道中，内侧口袋与加固肩带保持真实质感，方便携带小物件。此外，该包还具备多种实用功能，如可调节的肩带设计，适合不同身高的用户佩戴。容量方面，帆布托特包可以容纳各种物品，满足日常生活需求。清洗方式也非常简单，只需用温水和温和的洗涤剂轻轻擦拭即可。\"\n}",
+      "replacement": {
+        "id": "ca5a5358-609f-5646-a2e9-f03bab401bd8",
+        "type": "text",
+        "text": "本页用于展示帆布托特包的主要信息，请结合任务要求与已确认资料进行介绍。帆布托特包采用加厚帆布面料，具有良好的耐用性和防水性能。在日常通勤街道中，内侧口袋与加固肩带保持真实质感，方便携带小物件。此外，该包还具备多种实用功能，如可调节的肩带设计，适合不同身高的用户佩戴。容量方面，帆布托特包可以容纳各种物品，满足日常生活需求。清洗方式也非常简单，只需用温水和温和的洗涤剂轻轻擦拭即可。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "帆布托特包",
+          "加厚帆布面料"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 35,
+        "output_chars": 190,
+        "char_delta": 155,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-19",
+      "source_task_id": "test-19",
+      "split": "test",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "寒冷天气保暖用的柔软围巾",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 8713,
+      "prompt_tokens": 564,
+      "completion_tokens": 155,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"f879b6e3-b4e3-5064-ba33-db7ca41a2a1d\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"f0e89e64-00d6-51c5-a5ea-56a993d468b0\",\n  \"alt\": \"羊毛围巾参考图\",\n  \"caption\": \"展示产品外观与使用场景\\n\\n在冬日街头散步时，这款羊毛围巾展现出其柔软细腻的特点，流苏边缘增添了独特的装饰效果。整体设计简洁大方，适合多种场合穿着。\"\n}",
+      "replacement": {
+        "id": "f879b6e3-b4e3-5064-ba33-db7ca41a2a1d",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "f0e89e64-00d6-51c5-a5ea-56a993d468b0",
+        "alt": "羊毛围巾参考图",
+        "caption": "展示产品外观与使用场景\n\n在冬日街头散步时，这款羊毛围巾展现出其柔软细腻的特点，流苏边缘增添了独特的装饰效果。整体设计简洁大方，适合多种场合穿着。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "羊毛围巾"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 81,
+        "char_delta": 62,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-19",
+      "source_task_id": "test-19",
+      "split": "test",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "寒冷天气保暖用的柔软围巾",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 9282,
+      "prompt_tokens": 564,
+      "completion_tokens": 155,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"f879b6e3-b4e3-5064-ba33-db7ca41a2a1d\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"f0e89e64-00d6-51c5-a5ea-56a993d468b0\",\n  \"alt\": \"羊毛围巾参考图\",\n  \"caption\": \"展示产品外观与使用场景\\n\\n在冬日街头散步时，这款羊毛围巾展现出其柔软细腻的特点，流苏边缘增添了独特的装饰效果。整体设计简洁大方，适合多种场合穿着。\"\n}",
+      "replacement": {
+        "id": "f879b6e3-b4e3-5064-ba33-db7ca41a2a1d",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "f0e89e64-00d6-51c5-a5ea-56a993d468b0",
+        "alt": "羊毛围巾参考图",
+        "caption": "展示产品外观与使用场景\n\n在冬日街头散步时，这款羊毛围巾展现出其柔软细腻的特点，流苏边缘增添了独特的装饰效果。整体设计简洁大方，适合多种场合穿着。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "羊毛围巾"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 81,
+        "char_delta": 62,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-20",
+      "source_task_id": "test-20",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "帮助早晨自然醒来的床头灯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4005,
+      "prompt_tokens": 520,
+      "completion_tokens": 68,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"50970e3c-930c-5f80-835b-fa4c0f0967f5\",\n  \"type\": \"heading\",\n  \"text\": \"智能床头灯\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "50970e3c-930c-5f80-835b-fa4c0f0967f5",
+        "type": "heading",
+        "text": "智能床头灯",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "智能床头灯"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-20",
+      "source_task_id": "test-20",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "帮助早晨自然醒来的床头灯",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 4032,
+      "prompt_tokens": 506,
+      "completion_tokens": 68,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"50970e3c-930c-5f80-835b-fa4c0f0967f5\",\n  \"type\": \"heading\",\n  \"text\": \"智能床头灯\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "50970e3c-930c-5f80-835b-fa4c0f0967f5",
+        "type": "heading",
+        "text": "智能床头灯",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "智能床头灯"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-21",
+      "source_task_id": "test-21",
+      "split": "test",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "家常菜爆炒用的耐用炒锅",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 25634,
+      "prompt_tokens": 493,
+      "completion_tokens": 454,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"28de78eb-6006-585b-8982-30093ec4d41e\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示不锈钢炒锅的主要信息，请结合任务要求与已确认资料进行介绍。\\n\\n[![不锈钢炒锅](https://example.com/image.jpg)](https://example.com/image)\\n\\n**产品特点：**\\n- **均匀导热锅底**：确保食物快速受热均匀，提升烹饪效率。\\n- **家庭厨房应用**：适用于各种家庭厨房环境，无论是煎炸还是炖煮都能轻松应对。\\n- **木质手柄与锅沿导流**：提供舒适的握持感，同时有效引导水流，减少油渍积累。\\n\\n**适用场景：**\\n- 家庭厨房灶台：适合日常烹饪需求，无论是炒菜、煮汤还是烘焙都游刃有余。\\n- 餐厅厨房：专业级的烹饪体验，满足大厨们的高要求。\\n- 外出野餐：轻巧便携，携带方便，适合户外烧烤和野餐活动。\\n\\n**注意事项：**\\n- **适用炉具**：推荐使用电磁炉、燃气灶等现代家用炉具。\\n- **清洗方式**：建议用温水加少量洗洁精清洗，避免使用硬质刷子刮擦，以免损伤锅体。\\n\\n**清洁提示：**\\n- 清洗后晾干，避免高温烘烤，以防变形。\\n- 使用后立即盖上盖子，防止水分残留导致锈蚀。\\n\\n**保养指南：**\\n- 不要将炒锅长时间暴露在阳光下，以免影响美观和使用寿命。\\n- 存放时应放置于干燥通风处，远离潮湿环境。\\n\\n**总结：**\\n不锈钢炒锅以其卓越的导热性能和实用的设计，成为家庭厨房不可或缺的好帮手。无论是在繁忙的家庭生活中，还是外出旅行时，它都能为您提供便捷高效的烹饪解决方案。\"\n}",
+      "replacement": {
+        "id": "28de78eb-6006-585b-8982-30093ec4d41e",
+        "type": "text",
+        "text": "本页用于展示不锈钢炒锅的主要信息，请结合任务要求与已确认资料进行介绍。\n\n[![不锈钢炒锅](https://example.com/image.jpg)](https://example.com/image)\n\n**产品特点：**\n- **均匀导热锅底**：确保食物快速受热均匀，提升烹饪效率。\n- **家庭厨房应用**：适用于各种家庭厨房环境，无论是煎炸还是炖煮都能轻松应对。\n- **木质手柄与锅沿导流**：提供舒适的握持感，同时有效引导水流，减少油渍积累。\n\n**适用场景：**\n- 家庭厨房灶台：适合日常烹饪需求，无论是炒菜、煮汤还是烘焙都游刃有余。\n- 餐厅厨房：专业级的烹饪体验，满足大厨们的高要求。\n- 外出野餐：轻巧便携，携带方便，适合户外烧烤和野餐活动。\n\n**注意事项：**\n- **适用炉具**：推荐使用电磁炉、燃气灶等现代家用炉具。\n- **清洗方式**：建议用温水加少量洗洁精清洗，避免使用硬质刷子刮擦，以免损伤锅体。\n\n**清洁提示：**\n- 清洗后晾干，避免高温烘烤，以防变形。\n- 使用后立即盖上盖子，防止水分残留导致锈蚀。\n\n**保养指南：**\n- 不要将炒锅长时间暴露在阳光下，以免影响美观和使用寿命。\n- 存放时应放置于干燥通风处，远离潮湿环境。\n\n**总结：**\n不锈钢炒锅以其卓越的导热性能和实用的设计，成为家庭厨房不可或缺的好帮手。无论是在繁忙的家庭生活中，还是外出旅行时，它都能为您提供便捷高效的烹饪解决方案。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "不锈钢炒锅",
+          "均匀导热锅底"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 35,
+        "output_chars": 629,
+        "char_delta": 594,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-21",
+      "source_task_id": "test-21",
+      "split": "test",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "家常菜爆炒用的耐用炒锅",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 25222,
+      "prompt_tokens": 493,
+      "completion_tokens": 454,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"28de78eb-6006-585b-8982-30093ec4d41e\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示不锈钢炒锅的主要信息，请结合任务要求与已确认资料进行介绍。\\n\\n[![不锈钢炒锅](https://example.com/image.jpg)](https://example.com/image)\\n\\n**产品特点：**\\n- **均匀导热锅底**：确保食物快速受热均匀，提升烹饪效率。\\n- **家庭厨房应用**：适用于各种家庭厨房环境，无论是煎炸还是炖煮都能轻松应对。\\n- **木质手柄与锅沿导流**：提供舒适的握持感，同时有效引导水流，减少油渍积累。\\n\\n**适用场景：**\\n- 家庭厨房灶台：适合日常烹饪需求，无论是炒菜、煮汤还是烘焙都游刃有余。\\n- 餐厅厨房：专业级的烹饪体验，满足大厨们的高要求。\\n- 外出野餐：轻巧便携，携带方便，适合户外烧烤和野餐活动。\\n\\n**注意事项：**\\n- **适用炉具**：推荐使用电磁炉、燃气灶等现代家用炉具。\\n- **清洗方式**：建议用温水加少量洗洁精清洗，避免使用硬质刷子刮擦，以免损伤锅体。\\n\\n**清洁提示：**\\n- 清洗后晾干，避免高温烘烤，以防变形。\\n- 使用后立即盖上盖子，防止水分残留导致锈蚀。\\n\\n**保养指南：**\\n- 不要将炒锅长时间暴露在阳光下，以免影响美观和使用寿命。\\n- 存放时应放置于干燥通风处，远离潮湿环境。\\n\\n**总结：**\\n不锈钢炒锅以其卓越的导热性能和实用的设计，成为家庭厨房不可或缺的好帮手。无论是在繁忙的家庭生活中，还是外出旅行时，它都能为您提供便捷高效的烹饪解决方案。\"\n}",
+      "replacement": {
+        "id": "28de78eb-6006-585b-8982-30093ec4d41e",
+        "type": "text",
+        "text": "本页用于展示不锈钢炒锅的主要信息，请结合任务要求与已确认资料进行介绍。\n\n[![不锈钢炒锅](https://example.com/image.jpg)](https://example.com/image)\n\n**产品特点：**\n- **均匀导热锅底**：确保食物快速受热均匀，提升烹饪效率。\n- **家庭厨房应用**：适用于各种家庭厨房环境，无论是煎炸还是炖煮都能轻松应对。\n- **木质手柄与锅沿导流**：提供舒适的握持感，同时有效引导水流，减少油渍积累。\n\n**适用场景：**\n- 家庭厨房灶台：适合日常烹饪需求，无论是炒菜、煮汤还是烘焙都游刃有余。\n- 餐厅厨房：专业级的烹饪体验，满足大厨们的高要求。\n- 外出野餐：轻巧便携，携带方便，适合户外烧烤和野餐活动。\n\n**注意事项：**\n- **适用炉具**：推荐使用电磁炉、燃气灶等现代家用炉具。\n- **清洗方式**：建议用温水加少量洗洁精清洗，避免使用硬质刷子刮擦，以免损伤锅体。\n\n**清洁提示：**\n- 清洗后晾干，避免高温烘烤，以防变形。\n- 使用后立即盖上盖子，防止水分残留导致锈蚀。\n\n**保养指南：**\n- 不要将炒锅长时间暴露在阳光下，以免影响美观和使用寿命。\n- 存放时应放置于干燥通风处，远离潮湿环境。\n\n**总结：**\n不锈钢炒锅以其卓越的导热性能和实用的设计，成为家庭厨房不可或缺的好帮手。无论是在繁忙的家庭生活中，还是外出旅行时，它都能为您提供便捷高效的烹饪解决方案。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "不锈钢炒锅",
+          "均匀导热锅底"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 35,
+        "output_chars": 629,
+        "char_delta": 594,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-22",
+      "source_task_id": "test-22",
+      "split": "test",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "飞机上休息护颈的便携枕头",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 7991,
+      "prompt_tokens": 571,
+      "completion_tokens": 144,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"01b76d12-1893-5c8f-b773-5e1aaee9969f\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"afc177ff-5394-53dc-9df9-79412f449953\",\n  \"alt\": \"旅行颈枕外观与使用场景示意图\",\n  \"caption\": \"展示旅行颈枕的外观设计及实际使用场景，包括长途航班座位上的舒适体验和可拆洗外套的便捷收纳功能。\"\n}",
+      "replacement": {
+        "id": "01b76d12-1893-5c8f-b773-5e1aaee9969f",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "afc177ff-5394-53dc-9df9-79412f449953",
+        "alt": "旅行颈枕外观与使用场景示意图",
+        "caption": "展示旅行颈枕的外观设计及实际使用场景，包括长途航班座位上的舒适体验和可拆洗外套的便捷收纳功能。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "旅行颈枕"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 62,
+        "char_delta": 43,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-22",
+      "source_task_id": "test-22",
+      "split": "test",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "飞机上休息护颈的便携枕头",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 8049,
+      "prompt_tokens": 559,
+      "completion_tokens": 144,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"01b76d12-1893-5c8f-b773-5e1aaee9969f\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"afc177ff-5394-53dc-9df9-79412f449953\",\n  \"alt\": \"旅行颈枕外观与使用场景示意图\",\n  \"caption\": \"展示旅行颈枕的外观设计及实际使用场景，包括长途航班座位上的舒适体验和可拆洗外套的便捷收纳方式。\"\n}",
+      "replacement": {
+        "id": "01b76d12-1893-5c8f-b773-5e1aaee9969f",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "afc177ff-5394-53dc-9df9-79412f449953",
+        "alt": "旅行颈枕外观与使用场景示意图",
+        "caption": "展示旅行颈枕的外观设计及实际使用场景，包括长途航班座位上的舒适体验和可拆洗外套的便捷收纳方式。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "旅行颈枕"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 19,
+        "output_chars": 62,
+        "char_delta": 43,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-23",
+      "source_task_id": "test-23",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "办公室安静点击的无线鼠标",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3605,
+      "prompt_tokens": 488,
+      "completion_tokens": 63,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"8b48a68a-eedd-500d-829b-a9afb40d06d7\",\n  \"type\": \"heading\",\n  \"text\": \"无线鼠标产品详情\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "8b48a68a-eedd-500d-829b-a9afb40d06d7",
+        "type": "heading",
+        "text": "无线鼠标产品详情",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "无线鼠标"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": false,
+        "original_chars": 8,
+        "output_chars": 8,
+        "char_delta": 0,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-23",
+      "source_task_id": "test-23",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "办公室安静点击的无线鼠标",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3873,
+      "prompt_tokens": 488,
+      "completion_tokens": 63,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"8b48a68a-eedd-500d-829b-a9afb40d06d7\",\n  \"type\": \"heading\",\n  \"text\": \"无线鼠标产品详情\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "8b48a68a-eedd-500d-829b-a9afb40d06d7",
+        "type": "heading",
+        "text": "无线鼠标产品详情",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "无线鼠标"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": false,
+        "original_chars": 8,
+        "output_chars": 8,
+        "char_delta": 0,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-24",
+      "source_task_id": "test-24",
+      "split": "test",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "冬季夜晚营造氛围的香薰蜡烛",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6602,
+      "prompt_tokens": 483,
+      "completion_tokens": 115,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"969118cd-a9b7-5430-bb4a-1704392491d2\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示香氛蜡烛的主要信息，请结合任务要求与已确认资料进行介绍。香氛蜡烛采用大豆蜡与雪松香调。在冬日夜晚客厅中，棉芯燃烧与磨砂杯身保持真实质感。燃烧时长和安全提示。\"\n}",
+      "replacement": {
+        "id": "969118cd-a9b7-5430-bb4a-1704392491d2",
+        "type": "text",
+        "text": "本页用于展示香氛蜡烛的主要信息，请结合任务要求与已确认资料进行介绍。香氛蜡烛采用大豆蜡与雪松香调。在冬日夜晚客厅中，棉芯燃烧与磨砂杯身保持真实质感。燃烧时长和安全提示。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "香氛蜡烛",
+          "大豆蜡",
+          "雪松香调"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 84,
+        "char_delta": 50,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-24",
+      "source_task_id": "test-24",
+      "split": "test",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "冬季夜晚营造氛围的香薰蜡烛",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6527,
+      "prompt_tokens": 521,
+      "completion_tokens": 115,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"969118cd-a9b7-5430-bb4a-1704392491d2\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示香氛蜡烛的主要信息，请结合任务要求与已确认资料进行介绍。香氛蜡烛采用大豆蜡与雪松香调。在冬日夜晚客厅中，棉芯燃烧与磨砂杯身保持真实质感。燃烧时长和安全提示。\"\n}",
+      "replacement": {
+        "id": "969118cd-a9b7-5430-bb4a-1704392491d2",
+        "type": "text",
+        "text": "本页用于展示香氛蜡烛的主要信息，请结合任务要求与已确认资料进行介绍。香氛蜡烛采用大豆蜡与雪松香调。在冬日夜晚客厅中，棉芯燃烧与磨砂杯身保持真实质感。燃烧时长和安全提示。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "香氛蜡烛",
+          "大豆蜡",
+          "雪松香调"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 84,
+        "char_delta": 50,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-25",
+      "source_task_id": "test-25",
+      "split": "test",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "游泳训练时防起雾的护目镜",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "distractor-2",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 8362,
+      "prompt_tokens": 584,
+      "completion_tokens": 151,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"a8bf0b09-0df9-5b84-a9be-aef7922597db\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"cc54f31e-fea7-5ee1-8be5-21bc2416065b\",\n  \"alt\": \"泳镜外观与使用场景示意图\",\n  \"caption\": \"展示泳镜的外观设计和实际使用场景，包括防雾镜片、硅胶密封圈以及可调头带和广角视野。同时，提供防雾保养方法和尺寸信息。\"\n}",
+      "replacement": {
+        "id": "a8bf0b09-0df9-5b84-a9be-aef7922597db",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "cc54f31e-fea7-5ee1-8be5-21bc2416065b",
+        "alt": "泳镜外观与使用场景示意图",
+        "caption": "展示泳镜的外观设计和实际使用场景，包括防雾镜片、硅胶密封圈以及可调头带和广角视野。同时，提供防雾保养方法和尺寸信息。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "泳镜",
+          "防雾镜片",
+          "硅胶密封圈"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 17,
+        "output_chars": 71,
+        "char_delta": 54,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-25",
+      "source_task_id": "test-25",
+      "split": "test",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "游泳训练时防起雾的护目镜",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "distractor-2",
+        "evidence-1",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 7859,
+      "prompt_tokens": 566,
+      "completion_tokens": 140,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"a8bf0b09-0df9-5b84-a9be-aef7922597db\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"cc54f31e-fea7-5ee1-8be5-21bc2416065b\",\n  \"alt\": \"泳镜外观与使用场景示意图\",\n  \"caption\": \"展示泳镜的外观设计和实际使用场景，包括防雾镜片、硅胶密封圈以及可调头带和广角视野。\"\n}",
+      "replacement": {
+        "id": "a8bf0b09-0df9-5b84-a9be-aef7922597db",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "cc54f31e-fea7-5ee1-8be5-21bc2416065b",
+        "alt": "泳镜外观与使用场景示意图",
+        "caption": "展示泳镜的外观设计和实际使用场景，包括防雾镜片、硅胶密封圈以及可调头带和广角视野。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "泳镜",
+          "防雾镜片",
+          "硅胶密封圈"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 17,
+        "output_chars": 54,
+        "char_delta": 37,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-26",
+      "source_task_id": "test-26",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "山脊徒步挡风防雨的冲锋衣",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3482,
+      "prompt_tokens": 474,
+      "completion_tokens": 62,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"50044c00-e419-5618-bf8d-aecd381be5c4\",\n  \"type\": \"heading\",\n  \"text\": \"户外冲锋衣\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "50044c00-e419-5618-bf8d-aecd381be5c4",
+        "type": "heading",
+        "text": "户外冲锋衣",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "户外冲锋衣"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-26",
+      "source_task_id": "test-26",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "山脊徒步挡风防雨的冲锋衣",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3317,
+      "prompt_tokens": 498,
+      "completion_tokens": 62,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"50044c00-e419-5618-bf8d-aecd381be5c4\",\n  \"type\": \"heading\",\n  \"text\": \"户外冲锋衣\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "50044c00-e419-5618-bf8d-aecd381be5c4",
+        "type": "heading",
+        "text": "户外冲锋衣",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "户外冲锋衣"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 9,
+        "output_chars": 5,
+        "char_delta": -4,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-27",
+      "source_task_id": "test-27",
+      "split": "test",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "家庭聚餐使用的陶瓷盘子",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 8605,
+      "prompt_tokens": 496,
+      "completion_tokens": 161,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"0b86b9d1-19aa-5f11-afd1-f2e4103b7fe0\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示陶瓷餐盘的主要信息，请结合任务要求与已确认资料进行介绍。陶瓷餐盘采用斑点窑变釉面，呈现出独特的视觉效果。在家庭晚餐餐桌中，可叠放边缘与圆润盘沿保持真实质感，完美融入日常用餐环境。尺寸方面，该餐盘长宽高分别为X厘米、Y厘米、Z厘米，确保满足各种场合的需求。此外，该餐盘还具有微波炉适用功能，方便您在忙碌时轻松加热食物。\"\n}",
+      "replacement": {
+        "id": "0b86b9d1-19aa-5f11-afd1-f2e4103b7fe0",
+        "type": "text",
+        "text": "本页用于展示陶瓷餐盘的主要信息，请结合任务要求与已确认资料进行介绍。陶瓷餐盘采用斑点窑变釉面，呈现出独特的视觉效果。在家庭晚餐餐桌中，可叠放边缘与圆润盘沿保持真实质感，完美融入日常用餐环境。尺寸方面，该餐盘长宽高分别为X厘米、Y厘米、Z厘米，确保满足各种场合的需求。此外，该餐盘还具有微波炉适用功能，方便您在忙碌时轻松加热食物。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "陶瓷餐盘",
+          "斑点窑变釉面"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 164,
+        "char_delta": 130,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-27",
+      "source_task_id": "test-27",
+      "split": "test",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "家庭聚餐使用的陶瓷盘子",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 8524,
+      "prompt_tokens": 496,
+      "completion_tokens": 161,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"0b86b9d1-19aa-5f11-afd1-f2e4103b7fe0\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示陶瓷餐盘的主要信息，请结合任务要求与已确认资料进行介绍。陶瓷餐盘采用斑点窑变釉面，呈现出独特的视觉效果。在家庭晚餐餐桌中，可叠放边缘与圆润盘沿保持真实质感，完美融入日常用餐环境。尺寸方面，该餐盘长宽高分别为X厘米、Y厘米、Z厘米，确保满足各种场合的需求。此外，该餐盘还具有微波炉适用功能，方便您在忙碌时轻松加热食物。\"\n}",
+      "replacement": {
+        "id": "0b86b9d1-19aa-5f11-afd1-f2e4103b7fe0",
+        "type": "text",
+        "text": "本页用于展示陶瓷餐盘的主要信息，请结合任务要求与已确认资料进行介绍。陶瓷餐盘采用斑点窑变釉面，呈现出独特的视觉效果。在家庭晚餐餐桌中，可叠放边缘与圆润盘沿保持真实质感，完美融入日常用餐环境。尺寸方面，该餐盘长宽高分别为X厘米、Y厘米、Z厘米，确保满足各种场合的需求。此外，该餐盘还具有微波炉适用功能，方便您在忙碌时轻松加热食物。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "陶瓷餐盘",
+          "斑点窑变釉面"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 164,
+        "char_delta": 130,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-28",
+      "source_task_id": "test-28",
+      "split": "test",
+      "target_type": "image",
+      "mode": "lexical_baseline",
+      "query": "工位桌面缓解干燥的小型加湿器",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "evidence-2"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 7512,
+      "prompt_tokens": 548,
+      "completion_tokens": 158,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"d02fb9d6-2e3a-5cff-83f8-112153b0f9ca\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"7813176f-7f06-507c-bf86-1e8139d2700b\",\n  \"alt\": \"便携加湿器参考图\",\n  \"caption\": \"展示便携加湿器的细腻冷雾出雾口，以及在办公室工位上的使用场景，包括小巧水箱和低水位提醒。同时，提供续航和清洁方式的信息。\"\n}",
+      "replacement": {
+        "id": "d02fb9d6-2e3a-5cff-83f8-112153b0f9ca",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "7813176f-7f06-507c-bf86-1e8139d2700b",
+        "alt": "便携加湿器参考图",
+        "caption": "展示便携加湿器的细腻冷雾出雾口，以及在办公室工位上的使用场景，包括小巧水箱和低水位提醒。同时，提供续航和清洁方式的信息。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "便携加湿器",
+          "细腻冷雾出雾口"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 20,
+        "output_chars": 69,
+        "char_delta": 49,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-28",
+      "source_task_id": "test-28",
+      "split": "test",
+      "target_type": "image",
+      "mode": "hybrid",
+      "query": "工位桌面缓解干燥的小型加湿器",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 7296,
+      "prompt_tokens": 573,
+      "completion_tokens": 162,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"d02fb9d6-2e3a-5cff-83f8-112153b0f9ca\",\n  \"type\": \"image\",\n  \"kind\": \"shared\",\n  \"media_id\": \"7813176f-7f06-507c-bf86-1e8139d2700b\",\n  \"alt\": \"便携加湿器参考图\",\n  \"caption\": \"展示便携加湿器的外观细节，包括细腻冷雾出雾口、小巧水箱设计以及低水位提醒功能。同时，通过办公室工位的使用场景，展现其实用性和便捷性。\"\n}",
+      "replacement": {
+        "id": "d02fb9d6-2e3a-5cff-83f8-112153b0f9ca",
+        "type": "image",
+        "kind": "shared",
+        "media_id": "7813176f-7f06-507c-bf86-1e8139d2700b",
+        "alt": "便携加湿器参考图",
+        "caption": "展示便携加湿器的外观细节，包括细腻冷雾出雾口、小巧水箱设计以及低水位提醒功能。同时，通过办公室工位的使用场景，展现其实用性和便捷性。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "便携加湿器",
+          "细腻冷雾出雾口"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 20,
+        "output_chars": 75,
+        "char_delta": 55,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-29",
+      "source_task_id": "test-29",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "lexical_baseline",
+      "query": "晨间拉伸防滑用的运动垫",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3079,
+      "prompt_tokens": 500,
+      "completion_tokens": 67,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"4700fbf7-5d13-54c4-b31e-873c3787739c\",\n  \"type\": \"heading\",\n  \"text\": \"瑜伽垫产品详情\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "4700fbf7-5d13-54c4-b31e-873c3787739c",
+        "type": "heading",
+        "text": "瑜伽垫产品详情",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "瑜伽垫"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": false,
+        "original_chars": 7,
+        "output_chars": 7,
+        "char_delta": 0,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-29",
+      "source_task_id": "test-29",
+      "split": "test",
+      "target_type": "heading",
+      "mode": "hybrid",
+      "query": "晨间拉伸防滑用的运动垫",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-2",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 3066,
+      "prompt_tokens": 500,
+      "completion_tokens": 67,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"4700fbf7-5d13-54c4-b31e-873c3787739c\",\n  \"type\": \"heading\",\n  \"text\": \"瑜伽垫产品详情\",\n  \"level\": 2\n}",
+      "replacement": {
+        "id": "4700fbf7-5d13-54c4-b31e-873c3787739c",
+        "type": "heading",
+        "text": "瑜伽垫产品详情",
+        "level": 2
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "瑜伽垫"
+        ],
+        "keyword_coverage": 0.5,
+        "forbidden_found": [],
+        "changed": false,
+        "original_chars": 7,
+        "output_chars": 7,
+        "char_delta": 0,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-30",
+      "source_task_id": "test-30",
+      "split": "test",
+      "target_type": "text",
+      "mode": "lexical_baseline",
+      "query": "午后窗边桌上的白瓷杯碟和书",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6672,
+      "prompt_tokens": 461,
+      "completion_tokens": 146,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"acb8bad7-45d8-5e3e-9b07-8674767db85e\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示白瓷杯碟的主要信息，请结合任务要求与已确认资料进行介绍。白瓷杯碟采用白瓷釉面与手作盘沿，保留了杯碟的比例与握持手感。在午后窗边书桌中，它们的真实质感得以保留。容量方面，我们尚未提供具体数值，但可以保证其符合标准规格。关于包装方式，我们将遵循传统工艺，确保产品的完整性和美观性。\"\n}",
+      "replacement": {
+        "id": "acb8bad7-45d8-5e3e-9b07-8674767db85e",
+        "type": "text",
+        "text": "本页用于展示白瓷杯碟的主要信息，请结合任务要求与已确认资料进行介绍。白瓷杯碟采用白瓷釉面与手作盘沿，保留了杯碟的比例与握持手感。在午后窗边书桌中，它们的真实质感得以保留。容量方面，我们尚未提供具体数值，但可以保证其符合标准规格。关于包装方式，我们将遵循传统工艺，确保产品的完整性和美观性。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "白瓷杯碟",
+          "白瓷釉面",
+          "手作盘沿"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 144,
+        "char_delta": 110,
+        "passed": true
+      }
+    },
+    {
+      "task_id": "q5-test-30",
+      "source_task_id": "test-30",
+      "split": "test",
+      "target_type": "text",
+      "mode": "hybrid",
+      "query": "午后窗边桌上的白瓷杯碟和书",
+      "selected_doc_ids": [
+        "requirement-tail",
+        "evidence-1",
+        "distractor-1",
+        "image-1"
+      ],
+      "ok": true,
+      "failure_code": null,
+      "schema_valid": true,
+      "latency_ms": 6618,
+      "prompt_tokens": 483,
+      "completion_tokens": 149,
+      "finish_reason": "stop",
+      "raw_text": "{\n  \"id\": \"acb8bad7-45d8-5e3e-9b07-8674767db85e\",\n  \"type\": \"text\",\n  \"text\": \"本页用于展示白瓷杯碟的主要信息，请结合任务要求与已确认资料进行介绍。白瓷杯碟采用白瓷釉面与手作盘沿，呈现出细腻温润的质感。在午后窗边书桌中，杯碟比例与握持手感保持真实质感。容量方面，我们提供多种规格供您选择，满足不同需求。关于包装方式，我们将为您提供环保可回收的包装服务，确保您的物品安全送达。\"\n}",
+      "replacement": {
+        "id": "acb8bad7-45d8-5e3e-9b07-8674767db85e",
+        "type": "text",
+        "text": "本页用于展示白瓷杯碟的主要信息，请结合任务要求与已确认资料进行介绍。白瓷杯碟采用白瓷釉面与手作盘沿，呈现出细腻温润的质感。在午后窗边书桌中，杯碟比例与握持手感保持真实质感。容量方面，我们提供多种规格供您选择，满足不同需求。关于包装方式，我们将为您提供环保可回收的包装服务，确保您的物品安全送达。"
+      },
+      "checks": {
+        "schema_valid": true,
+        "same_id": true,
+        "same_type": true,
+        "image_reference_unchanged": true,
+        "keyword_matches": [
+          "白瓷杯碟",
+          "白瓷釉面",
+          "手作盘沿"
+        ],
+        "keyword_coverage": 1.0,
+        "forbidden_found": [],
+        "changed": true,
+        "original_chars": 34,
+        "output_chars": 147,
+        "char_delta": 113,
+        "passed": true
+      }
+    }
+  ]
+}

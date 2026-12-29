@@ -457,7 +457,7 @@ test('U04 detail page: draft version conflict, versioned export, submit, feedbac
     await expect(historyPage.getByRole('heading', {name: '详情页编辑', exact: true})).toBeVisible();
     await historyPage.getByRole('button', {name: '任务资料检索', exact: true}).click();
     await expect(historyPage.getByText('文字与文件名检索', {exact: true})).toBeVisible();
-    await historyPage.getByRole('textbox', {name: '检索任务资料', exact: true}).fill('shared');
+    await historyPage.getByRole('searchbox', {name: '检索任务资料', exact: true}).fill('shared');
     await historyPage.getByRole('button', {name: '搜索资料', exact: true}).click();
     await expect(historyPage.locator('.te-status')).toHaveText(/来源 v1 · 共 [1-9]\d* 条/);
     await expect(historyPage.getByText('Use shared U04 sources', {exact: true})).toBeVisible();

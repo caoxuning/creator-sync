@@ -43,3 +43,9 @@ test('NUL text is rejected before staging, and proposals are one-use with tamper
  const p=await generateBlock(provider,()=>c,id,'Revise',new AbortController().signal);p.replacement.text='tampered';
  assert.equal(adoptGeneratedBlock(p,c).blocks[0].text,'proposed');assert.throws(()=>adoptGeneratedBlock(p,c));
 });
+test('timeout signal propagates TimeoutError so the panel can show timeout rather than user cancellation',async()=>{
+ const c=context();
+ const pending=generateBlock(()=>new Promise(()=>{}),()=>c,id,'Revise',AbortSignal.timeout(5));
+ await assert.rejects(pending,error=>error.name==='TimeoutError');
+ assert.deepEqual(c,context());
+});

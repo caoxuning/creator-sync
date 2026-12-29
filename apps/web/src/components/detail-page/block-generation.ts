@@ -25,7 +25,7 @@ export async function generateBlock(provider:BlockGenerationProvider,current:()=
  const request:BlockGenerationRequest={request_id:crypto.randomUUID(),scope:before.scope,version:before.version,task_version:before.task_version,project_version:before.project_version,source_version:before.source_version,instruction:instruction.trim(),block:structuredClone(original)};
  signal.throwIfAborted();
  const result=await new Promise<unknown>((resolve,reject)=>{
-  const abort=()=>reject(new DOMException('已取消生成','AbortError'));
+  const abort=()=>reject(signal.reason??new DOMException('已取消生成','AbortError'));
   signal.addEventListener('abort',abort,{once:true});
   Promise.resolve().then(()=>provider(structuredClone(request),signal)).then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
  });

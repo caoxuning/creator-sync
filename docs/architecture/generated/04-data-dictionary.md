@@ -2,9 +2,9 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `b140bcc00e293952266a1137e71b48476b42a2851090260310583d2d2d50900b`
+Content SHA256: `319d2a7a7b1da12b60a85fed08ab601b3863f52231628dc293aad38332651924`
 
-Migration script heads: ["0036_evidence_embeddings"]
+Migration script heads: ["0038_evidence_index_runs"]
 
 Defaults describe definitions only; callables are named, never executed. Sensitive fields describe storage design, not credential values. Composite constraints retain ordered column/target pairs; partial indexes retain PostgreSQL predicates.
 
@@ -1332,6 +1332,32 @@ None.
 
 - `{"columns":["workspace_id","project_id","source_version","model_fingerprint"],"dialect_options":{},"expressions":["evidence_embedding.workspace_id","evidence_embedding.project_id","evidence_embedding.source_version","evidence_embedding.model_fingerprint"],"name":"ix_evidence_embedding_lookup","unique":false}`
 
+## evidence_index_runs
+
+| Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workspace_id | UUID | false | false | null | null | [{"ondelete":"CASCADE","onupdate":null,"target":"workspaces.id"}] | false | false | false |
+| project_id | UUID | false | false | null | null | [{"ondelete":"CASCADE","onupdate":null,"target":"brand_projects.id"}] | false | false | false |
+| task_id | UUID | false | false | null | null | [{"ondelete":"CASCADE","onupdate":null,"target":"creator_production_tasks.id"}] | false | false | false |
+| status | VARCHAR(12) | false | false | null | null | [] | false | false | false |
+| failure_code | VARCHAR(64) | true | false | null | null | [] | false | false | false |
+| latency_ms | INTEGER | false | false | null | null | [] | false | false | false |
+| candidates | INTEGER | false | false | {"kind":"scalar","value":0} | {"kind":"scalar","value":"0"} | [] | false | false | false |
+| id | UUID | false | true | {"kind":"callable","value":"uuid.uuid4"} | null | [] | false | false | false |
+| created_at | TIMESTAMP WITH TIME ZONE | false | false | {"kind":"callable","value":"app.models.now"} | {"kind":"sql","value":"now()"} | [] | false | false | false |
+
+### Constraints
+
+- `{"columns":["id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"PrimaryKeyConstraint","name":null}`
+- `{"columns":["project_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":"CASCADE","onupdate":null,"targets":["brand_projects.id"]}`
+- `{"columns":["task_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":"CASCADE","onupdate":null,"targets":["creator_production_tasks.id"]}`
+- `{"columns":["workspace_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":"CASCADE","onupdate":null,"targets":["workspaces.id"]}`
+- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"status IN ('succeeded','failed') AND latency_ms >= 0 AND candidates >= 0 AND ((status = 'failed') = (failure_code IS NOT NULL)) AND (failure_code IS NULL OR failure_code IN ('evidence_index_not_found','evidence_index_unavailable'))","initially":null,"kind":"CheckConstraint","name":"evidence_index_run_state"}`
+
+### Indexes
+
+- `{"columns":["status"],"dialect_options":{},"expressions":["evidence_index_runs.status"],"name":"ix_evidence_index_runs_status","unique":false}`
+
 ## finance_budgets
 
 | Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
@@ -2123,6 +2149,46 @@ None.
 ### Indexes
 
 None.
+
+## page_block_generations
+
+| Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| project_id | UUID | false | false | null | null | [{"ondelete":null,"onupdate":null,"target":"brand_projects.id"},{"ondelete":null,"onupdate":null,"target":"creator_production_tasks.project_id"}] | false | false | false |
+| task_id | UUID | false | false | null | null | [{"ondelete":null,"onupdate":null,"target":"creator_production_tasks.id"},{"ondelete":null,"onupdate":null,"target":"creator_production_tasks.id"}] | false | false | false |
+| creator_workspace_id | UUID | false | false | null | null | [{"ondelete":null,"onupdate":null,"target":"workspaces.id"}] | false | false | false |
+| actor_id | UUID | false | false | null | null | [{"ondelete":null,"onupdate":null,"target":"users.id"}] | false | false | false |
+| request_id | UUID | false | false | null | null | [] | false | false | false |
+| payload_sha256 | VARCHAR(64) | false | false | null | null | [] | false | false | false |
+| block_id | UUID | false | false | null | null | [] | false | false | false |
+| block_type | VARCHAR(16) | false | false | null | null | [] | false | false | false |
+| model_fingerprint | VARCHAR(64) | false | false | null | null | [] | false | false | false |
+| status | VARCHAR(12) | false | false | {"kind":"scalar","value":"pending"} | {"kind":"scalar","value":"pending"} | [] | false | false | false |
+| proposal | JSONB | true | false | null | null | [] | false | false | false |
+| evidence_meta | JSONB | false | false | {"kind":"callable","value":"builtins.dict"} | {"kind":"sql","value":"'{}'::jsonb"} | [] | false | false | false |
+| failure_code | VARCHAR(64) | true | false | null | null | [] | false | false | false |
+| latency_ms | INTEGER | true | false | null | null | [] | false | false | false |
+| prompt_tokens | INTEGER | true | false | null | null | [] | false | false | true |
+| completion_tokens | INTEGER | true | false | null | null | [] | false | false | true |
+| completed_at | TIMESTAMP WITH TIME ZONE | true | false | null | null | [] | false | false | false |
+| id | UUID | false | true | {"kind":"callable","value":"uuid.uuid4"} | null | [] | false | false | false |
+| created_at | TIMESTAMP WITH TIME ZONE | false | false | {"kind":"callable","value":"app.models.now"} | {"kind":"sql","value":"now()"} | [] | false | false | false |
+
+### Constraints
+
+- `{"columns":["actor_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["users.id"]}`
+- `{"columns":["creator_workspace_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["workspaces.id"]}`
+- `{"columns":["id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"PrimaryKeyConstraint","name":null}`
+- `{"columns":["project_id","task_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["creator_production_tasks.project_id","creator_production_tasks.id"]}`
+- `{"columns":["project_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["brand_projects.id"]}`
+- `{"columns":["task_id","request_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"UniqueConstraint","name":"uq_page_generation_request"}`
+- `{"columns":["task_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":null,"onupdate":null,"targets":["creator_production_tasks.id"]}`
+- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"block_type IN ('heading','text','image','parameters') AND status IN ('pending','succeeded','failed') AND char_length(payload_sha256) = 64 AND char_length(model_fingerprint) = 64 AND ((status = 'succeeded' AND proposal IS NOT NULL AND jsonb_typeof(proposal) = 'object') OR (status <> 'succeeded' AND proposal IS NULL)) AND ((status = 'failed') = (failure_code IS NOT NULL)) AND (failure_code IS NULL OR char_length(failure_code) <= 64)","initially":null,"kind":"CheckConstraint","name":"page_generation_state"}`
+- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"jsonb_typeof(evidence_meta) = 'object' AND (latency_ms IS NULL OR latency_ms >= 0) AND (prompt_tokens IS NULL OR prompt_tokens >= 0) AND (completion_tokens IS NULL OR completion_tokens >= 0)","initially":null,"kind":"CheckConstraint","name":"page_generation_meta"}`
+
+### Indexes
+
+- `{"columns":["task_id","status"],"dialect_options":{},"expressions":["page_block_generations.task_id","page_block_generations.status"],"name":"ix_page_generation_task_status","unique":false}`
 
 ## platform_account_actions
 

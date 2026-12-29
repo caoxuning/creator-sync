@@ -2594,6 +2594,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/blocks/{block_id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Block */
+        post: operations["generate_block_api_v1_workspaces__workspace_id__production_projects__project_id__tasks__task_id__page_blocks__block_id__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/evidence": {
         parameters: {
             query?: never;
@@ -4265,6 +4282,36 @@ export interface components {
             current_due_date: string;
             /** Locked */
             locked: boolean;
+        };
+        /** BlockGenerationInput */
+        BlockGenerationInput: {
+            /** Version */
+            version: number;
+            /** Task Version */
+            task_version: number;
+            /** Project Version */
+            project_version: number;
+            /** Source Version */
+            source_version: number;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Instruction */
+            instruction: string;
+            /** Block */
+            block: components["schemas"]["HeadingBlock"] | components["schemas"]["TextBlock"] | components["schemas"]["ImageBlock"] | components["schemas"]["ParametersBlock"];
+        };
+        /** BlockGenerationOut */
+        BlockGenerationOut: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Block */
+            block: components["schemas"]["HeadingBlock"] | components["schemas"]["TextBlock"] | components["schemas"]["ImageBlock"] | components["schemas"]["ParametersBlock"];
         };
         /** BlockTarget */
         BlockTarget: {
@@ -8406,6 +8453,8 @@ export interface components {
             can_submit: boolean;
             /** Locked */
             locked: boolean;
+            /** Evidence Closed */
+            evidence_closed: boolean;
         };
         /** Page[BookingOut] */
         Page_BookingOut_: {
@@ -8674,6 +8723,40 @@ export interface components {
             workspaces: components["schemas"]["PlatformUsageWorkspaces"];
             listings: components["schemas"]["PlatformUsageListings"];
             files: components["schemas"]["PlatformUsageFiles"];
+            ai: components["schemas"]["PlatformUsageAi"];
+        };
+        /** PlatformUsageAi */
+        PlatformUsageAi: {
+            embedding: components["schemas"]["PlatformUsageAiEmbedding"];
+            generation: components["schemas"]["PlatformUsageAiGeneration"];
+        };
+        /** PlatformUsageAiEmbedding */
+        PlatformUsageAiEmbedding: {
+            /** Runs */
+            runs: number;
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Total Latency Ms */
+            total_latency_ms: number;
+        };
+        /** PlatformUsageAiGeneration */
+        PlatformUsageAiGeneration: {
+            /** Requests */
+            requests: number;
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Pending */
+            pending: number;
+            /** Total Latency Ms */
+            total_latency_ms: number;
+            /** Prompt Tokens */
+            prompt_tokens: number;
+            /** Completion Tokens */
+            completion_tokens: number;
         };
         /** PlatformUsageFiles */
         PlatformUsageFiles: {
@@ -29212,6 +29295,114 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    generate_block_api_v1_workspaces__workspace_id__production_projects__project_id__tasks__task_id__page_blocks__block_id__generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                project_id: string;
+                task_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockGenerationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockGenerationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Generation quota reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Service Unavailable */
             503: {

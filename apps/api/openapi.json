@@ -26458,6 +26458,167 @@
         }
       }
     },
+    "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/blocks/{block_id}/generate": {
+      "post": {
+        "tags": [
+          "detail-pages"
+        ],
+        "summary": "Generate Block",
+        "operationId": "generate_block_api_v1_workspaces__workspace_id__production_projects__project_id__tasks__task_id__page_blocks__block_id__generate_post",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "block_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Block Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockGenerationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockGenerationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "429": {
+            "description": "Generation quota reached"
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page/evidence": {
       "get": {
         "tags": [
@@ -41005,6 +41166,121 @@
         ],
         "title": "BilateralChangePage"
       },
+      "BlockGenerationInput": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "task_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Task Version"
+          },
+          "project_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Project Version"
+          },
+          "source_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Source Version"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "instruction": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Instruction"
+          },
+          "block": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HeadingBlock"
+              },
+              {
+                "$ref": "#/components/schemas/TextBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ImageBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ParametersBlock"
+              }
+            ],
+            "title": "Block",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "heading": "#/components/schemas/HeadingBlock",
+                "image": "#/components/schemas/ImageBlock",
+                "parameters": "#/components/schemas/ParametersBlock",
+                "text": "#/components/schemas/TextBlock"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "task_version",
+          "project_version",
+          "source_version",
+          "request_id",
+          "instruction",
+          "block"
+        ],
+        "title": "BlockGenerationInput"
+      },
+      "BlockGenerationOut": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "block": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HeadingBlock"
+              },
+              {
+                "$ref": "#/components/schemas/TextBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ImageBlock"
+              },
+              {
+                "$ref": "#/components/schemas/ParametersBlock"
+              }
+            ],
+            "title": "Block",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "heading": "#/components/schemas/HeadingBlock",
+                "image": "#/components/schemas/ImageBlock",
+                "parameters": "#/components/schemas/ParametersBlock",
+                "text": "#/components/schemas/TextBlock"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "block"
+        ],
+        "title": "BlockGenerationOut"
+      },
       "BlockTarget": {
         "properties": {
           "kind": {
@@ -51325,6 +51601,10 @@
           "locked": {
             "type": "boolean",
             "title": "Locked"
+          },
+          "evidence_closed": {
+            "type": "boolean",
+            "title": "Evidence Closed"
           }
         },
         "type": "object",
@@ -51342,7 +51622,8 @@
           "can_edit",
           "can_snapshot",
           "can_submit",
-          "locked"
+          "locked",
+          "evidence_closed"
         ],
         "title": "PageWorkspace"
       },
@@ -51969,6 +52250,9 @@
           },
           "files": {
             "$ref": "#/components/schemas/PlatformUsageFiles"
+          },
+          "ai": {
+            "$ref": "#/components/schemas/PlatformUsageAi"
           }
         },
         "type": "object",
@@ -51977,9 +52261,97 @@
           "users",
           "workspaces",
           "listings",
-          "files"
+          "files",
+          "ai"
         ],
         "title": "PlatformUsage"
+      },
+      "PlatformUsageAi": {
+        "properties": {
+          "embedding": {
+            "$ref": "#/components/schemas/PlatformUsageAiEmbedding"
+          },
+          "generation": {
+            "$ref": "#/components/schemas/PlatformUsageAiGeneration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "embedding",
+          "generation"
+        ],
+        "title": "PlatformUsageAi"
+      },
+      "PlatformUsageAiEmbedding": {
+        "properties": {
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "total_latency_ms": {
+            "type": "integer",
+            "title": "Total Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs",
+          "succeeded",
+          "failed",
+          "total_latency_ms"
+        ],
+        "title": "PlatformUsageAiEmbedding"
+      },
+      "PlatformUsageAiGeneration": {
+        "properties": {
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "pending": {
+            "type": "integer",
+            "title": "Pending"
+          },
+          "total_latency_ms": {
+            "type": "integer",
+            "title": "Total Latency Ms"
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "title": "Completion Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requests",
+          "succeeded",
+          "failed",
+          "pending",
+          "total_latency_ms",
+          "prompt_tokens",
+          "completion_tokens"
+        ],
+        "title": "PlatformUsageAiGeneration"
       },
       "PlatformUsageFiles": {
         "properties": {

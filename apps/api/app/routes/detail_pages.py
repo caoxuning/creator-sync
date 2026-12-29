@@ -7,7 +7,7 @@ from app import page_schemas as s
 from app.production_schemas import TaskOut
 from app.dependencies import Actor, DB
 from app.services import detail_pages as service
-from app.services import page_artifacts
+from app.services import page_artifacts, page_block_generation
 
 router = APIRouter(prefix='/workspaces/{workspace_id}/production/projects/{project_id}/tasks/{task_id}/page', tags=['detail-pages'])
 
@@ -48,3 +48,13 @@ def submit(workspace_id: UUID, project_id: UUID, task_id: UUID, version_id: UUID
            request: Request, db: DB, actor: Actor):
     return page_artifacts.submit(db, actor, workspace_id, project_id, task_id, version_id, data,
         request.app.state.settings.catalog_storage_dir)
+
+
+@router.post('/blocks/{block_id}/generate', response_model=s.BlockGenerationOut,
+             responses={429: {'description': 'Generation quota reached'}})
+def generate_block(workspace_id: UUID, project_id: UUID, task_id: UUID, block_id: UUID,
+                   data: s.BlockGenerationInput, request: Request, response: Response, db: DB, actor: Actor):
+    result = page_block_generation.generate(db, actor, request.app.state.settings, workspace_id, project_id,
+                                            task_id, block_id, data)
+    response.headers['Cache-Control'] = 'private, no-store'
+    return result

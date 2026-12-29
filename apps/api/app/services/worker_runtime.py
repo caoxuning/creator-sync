@@ -6,7 +6,8 @@ from uuid import UUID
 from celery.backends.redis import RedisBackend
 
 SAFE_ERRORS = {'cleanup_pending', 'cleanup_unavailable', 'invalid_cleanup_limit',
-               'evidence_index_not_found', 'evidence_index_unavailable', 'invalid_evidence_index_job'}
+               'evidence_index_not_found', 'evidence_index_unavailable', 'invalid_evidence_index_job',
+               'evidence_cleanup_unavailable', 'invalid_evidence_cleanup_limit'}
 
 
 class SafeWorkerFormatter(logging.Formatter):
@@ -37,7 +38,7 @@ class SafeWorkerFormatter(logging.Formatter):
             except ValueError:
                 pass
         error = record.exc_info[1] if record.exc_info else None
-        if isinstance(error, RuntimeError) and str(error) in SAFE_ERRORS:
+        if isinstance(error, BaseException) and str(error) in SAFE_ERRORS:
             payload['code'] = str(error)
         # Celery retry info has no exc_info; accept only exact known repr values.
         for code in SAFE_ERRORS:

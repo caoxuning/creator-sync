@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import math
+import socket
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -22,18 +23,56 @@ def unit(index=0):
 
 
 class FakeServer:
-    def __init__(self, *, fingerprint=DEFAULT_MODEL_FINGERPRINT, responder=None, delay=0.0):
+    def __init__(self, *, fingerprint=DEFAULT_MODEL_FINGERPRINT, responder=None, delay=0.0, drip=0.0, header_drip=0.0):
         self.fingerprint = fingerprint
         self.responder = responder
         self.delay = delay
+        self.drip = drip
+        self.header_drip = header_drip
+        self.raw_body = None
+        self.declared_length = None
         self.get_location = None
         self.get_requests = 0
+        self.served = 0
         self.requests = []
         owner = self
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 return
+
+            def finish_body(self, raw):
+                owner.served += 1
+                declared = owner.declared_length if owner.declared_length is not None else len(raw)
+                self.send_header('Content-Length', str(declared))
+                self.end_headers()
+                if not owner.drip:
+                    self.wfile.write(raw)
+                    return
+                try:
+                    for offset in range(0, len(raw), 32):
+                        self.wfile.write(raw[offset:offset + 32])
+                        self.wfile.flush()
+                        time.sleep(owner.drip)
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
+
+            def raw_header_drip(self, status, raw):
+                owner.served += 1
+                reason = 'OK' if status == 200 else 'Error'
+                try:
+                    self.wfile.write(f'HTTP/1.1 {status} {reason}\r\n'.encode())
+                    self.wfile.flush()
+                    for index in range(10):
+                        time.sleep(owner.header_drip)
+                        self.wfile.write(f'X-Drip-{index}: x\r\n'.encode())
+                        self.wfile.flush()
+                    self.wfile.write(f'Content-Type: application/json\r\nContent-Length: {len(raw)}\r\n\r\n'.encode())
+                    self.wfile.flush()
+                    self.wfile.write(raw)
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
 
             def do_GET(self):
                 owner.get_requests += 1
@@ -50,11 +89,14 @@ class FakeServer:
                     self.end_headers()
                     return
                 body = json.dumps({'status': 'ok', 'model_fingerprint': owner.fingerprint, 'dimension': 2048}).encode()
+                if owner.raw_body is not None:
+                    body = owner.raw_body
+                if owner.header_drip:
+                    self.raw_header_drip(200, body)
+                    return
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self.finish_body(body)
 
             def do_POST(self):
                 length = int(self.headers.get('Content-Length', '0'))
@@ -63,14 +105,15 @@ class FakeServer:
                 if owner.delay:
                     time.sleep(owner.delay)
                 status, body = owner.responder(self.path, payload, owner)
-                raw = json.dumps(body, allow_nan=True).encode()
+                raw = owner.raw_body if owner.raw_body is not None else json.dumps(body, allow_nan=True).encode()
+                if owner.header_drip:
+                    self.raw_header_drip(status, raw)
+                    return
                 self.send_response(status)
                 if status in {301, 302, 303, 307, 308} and isinstance(body, dict) and isinstance(body.get('location'), str):
                     self.send_header('Location', body['location'])
                 self.send_header('Content-Type', 'application/json')
-                self.send_header('Content-Length', str(len(raw)))
-                self.end_headers()
-                self.wfile.write(raw)
+                self.finish_body(raw)
 
         self.httpd = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         self.thread = Thread(target=self.httpd.serve_forever, daemon=True)
@@ -93,6 +136,10 @@ def good_response(payload, server):
     inputs = payload.get('inputs', [])
     return 200, {'model_fingerprint': server.fingerprint, 'dimension': 2048,
                  'vectors': [unit(index) for index, _ in enumerate(inputs)]}
+
+
+def good_route(path, payload, server):
+    return good_response(payload, server)
 
 
 def test_settings_allow_only_loopback_embedding_service_and_valid_weights():
@@ -148,7 +195,8 @@ def test_client_encodes_text_and_images_through_loopback_and_validates_response(
 
 
 @pytest.mark.parametrize('mode', ['wrong_fingerprint', 'wrong_dimension', 'count_mismatch', 'nonfinite',
-                                  'not_unit', 'http_error', 'broken_json'])
+                                  'not_unit', 'http_error', 'broken_json', 'overflow_vector',
+                                  'float_dimension', 'bool_dimension'])
 def test_client_rejects_untrusted_or_broken_service_responses(mode):
     def responder(path, payload, server):
         if mode == 'broken_json':
@@ -166,6 +214,12 @@ def test_client_rejects_untrusted_or_broken_service_responses(mode):
             body['vectors'][0][0] = float('nan')
         elif mode == 'not_unit':
             body['vectors'][0] = [0.0] * 2048
+        elif mode == 'overflow_vector':
+            body['vectors'][0][0] = 10 ** 400
+        elif mode == 'float_dimension':
+            body['dimension'] = 2048.0
+        elif mode == 'bool_dimension':
+            body['dimension'] = True
         # Response shape from broken_json is rejected by field validation too.
         if mode == 'broken_json':
             body = {'model_fingerprint': server.fingerprint, 'dimension': 2048, 'vectors': [[1]]}
@@ -182,7 +236,7 @@ def test_client_bounds_inputs_and_requires_configured_service(monkeypatch):
     assert not disabled.enabled
     with pytest.raises(EmbeddingUnavailable):
         disabled.embed_texts(['alpha'])
-    with FakeServer(responder=good_response) as server:
+    with FakeServer(responder=good_route) as server:
         client = EmbeddingClient(Settings(evidence_embedding_url=server.url))
         with pytest.raises(ValueError):
             client.embed_texts([])
@@ -201,7 +255,7 @@ def test_client_bounds_inputs_and_requires_configured_service(monkeypatch):
 
 
 def test_client_times_out_stalled_loopback_service():
-    with FakeServer(responder=good_response, delay=0.25) as server:
+    with FakeServer(responder=good_route, delay=0.25) as server:
         client = EmbeddingClient(Settings(evidence_embedding_url=server.url,
                                           evidence_query_timeout_seconds=0.05,
                                           evidence_index_timeout_seconds=0.05))
@@ -210,6 +264,70 @@ def test_client_times_out_stalled_loopback_service():
             with pytest.raises(EmbeddingUnavailable):
                 call()
             assert time.monotonic() - started < 0.2
+
+
+def test_client_times_out_slow_drip_body_within_wall_clock_deadline():
+    with FakeServer(responder=good_route, drip=0.04) as server:
+        client = EmbeddingClient(Settings(evidence_embedding_url=server.url,
+                                          evidence_query_timeout_seconds=0.08,
+                                          evidence_index_timeout_seconds=0.08))
+        started = time.monotonic()
+        with pytest.raises(EmbeddingUnavailable):
+            client.embed_texts(['alpha'])
+        assert time.monotonic() - started < 0.6
+        assert server.served == 1
+
+
+def test_client_times_out_slow_drip_headers_within_wall_clock_deadline():
+    with FakeServer(responder=good_route, header_drip=0.05) as server:
+        client = EmbeddingClient(Settings(evidence_embedding_url=server.url,
+                                          evidence_query_timeout_seconds=0.08,
+                                          evidence_index_timeout_seconds=0.08))
+        for call in (lambda: client.embed_texts(['alpha']), client.health):
+            started = time.monotonic()
+            with pytest.raises(EmbeddingUnavailable):
+                call()
+            assert time.monotonic() - started < 0.35
+        assert server.served == 2
+
+
+@pytest.mark.parametrize('call', ['embed', 'health'])
+def test_client_rejects_valid_json_prefix_when_content_length_is_unsatisfied(call):
+    with FakeServer(responder=good_route) as server:
+        if call == 'embed':
+            raw = json.dumps(good_response({'inputs': [{'kind': 'text', 'text': 'alpha'}]}, server)[1]).encode()
+        else:
+            raw = json.dumps({'status': 'ok', 'model_fingerprint': server.fingerprint, 'dimension': 2048}).encode()
+        server.raw_body = raw
+        server.declared_length = len(raw) + 50
+        client = EmbeddingClient(Settings(evidence_embedding_url=server.url))
+        with pytest.raises(EmbeddingUnavailable):
+            if call == 'embed':
+                client.embed_texts(['alpha'])
+            else:
+                client.health()
+        assert server.served == 1
+
+
+def test_client_interrupts_hanging_connect_at_wall_clock_deadline(monkeypatch):
+    real_socket = socket.socket
+
+    class HangingConnect(real_socket):
+        def connect(self, address):
+            while True:
+                if self.fileno() == -1:
+                    raise TimeoutError()
+                time.sleep(0.005)
+
+    monkeypatch.setattr(embedding_client_module.socket, 'socket', HangingConnect)
+    client = EmbeddingClient(Settings(evidence_embedding_url='http://127.0.0.1:9',
+                                      evidence_query_timeout_seconds=0.08,
+                                      evidence_index_timeout_seconds=0.08))
+    for call in (lambda: client.embed_texts(['alpha']), client.health):
+        started = time.monotonic()
+        with pytest.raises(EmbeddingUnavailable):
+            call()
+        assert time.monotonic() - started < 0.35
 
 
 def test_client_ignores_proxy_environment_and_rejects_redirects(monkeypatch):

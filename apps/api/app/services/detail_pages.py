@@ -57,8 +57,10 @@ def history(db, document):
 
 
 def output(db, actor, project, cooperation, member, task, document):
-    from app.services import brand_closure as closure
+    from app.services import brand_closure as closure, cooperation_terminations
     locked = project_locked(db, project) or task.status not in common.EDITABLE
+    termination = cooperation_terminations.record(db, project.id)
+    evidence_closed = bool(termination is not None and termination.status == 'terminated')
     editable = not locked and can_write(actor, member, task)
     saved = history(db, document)
     delivery = db.get(BrandDeliverable, task.deliverable_id)
@@ -70,7 +72,8 @@ def output(db, actor, project, cooperation, member, task, document):
         version=document.version if document else 0, task_version=task.version, project_version=project.version,
         source_version=project.source_version, draft_source_version=document.draft_source_version if document else None,
         draft=document.draft if document else None, versions=[fields(row, s.PageVersionOut) for row in saved],
-        can_edit=editable, can_snapshot=editable, can_submit=can_submit, locked=locked)
+        can_edit=editable, can_snapshot=editable, can_submit=can_submit, locked=locked,
+        evidence_closed=evidence_closed)
 
 
 def get(db, actor, wid, pid, tid):

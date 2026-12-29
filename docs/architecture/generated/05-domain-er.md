@@ -2,7 +2,7 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `b140bcc00e293952266a1137e71b48476b42a2851090260310583d2d2d50900b`
+Content SHA256: `319d2a7a7b1da12b60a85fed08ab601b3863f52231628dc293aad38332651924`
 
 Literal table/column names; edges are actual model FK constraints only. Domains organize reading, not ownership enforcement. No cardinality/business acceptance is inferred. Full constraints and fields are authoritative in the dictionary.
 
@@ -299,6 +299,9 @@ flowchart LR
   engagements -->|"workspace_id to id"| workspaces
   evidence_embedding -->|"project_id to id"| brand_projects
   evidence_embedding -->|"workspace_id to id"| workspaces
+  evidence_index_runs -->|"project_id to id"| brand_projects
+  evidence_index_runs -->|"task_id to id"| creator_production_tasks
+  evidence_index_runs -->|"workspace_id to id"| workspaces
   formal_submission_videos -->|"submission_id to id"| brand_submissions
   formal_submission_videos -->|"upload_id to id"| formal_video_uploads
   formal_video_uploads -->|"project_id to id"| brand_projects
@@ -353,6 +356,12 @@ flowchart LR
   page_artifacts -->|"project_id to id"| brand_projects
   page_artifacts -->|"task_id to id"| creator_production_tasks
   page_artifacts -->|"version_id to id"| detail_page_versions
+  page_block_generations -->|"actor_id to id"| users
+  page_block_generations -->|"creator_workspace_id to id"| workspaces
+  page_block_generations -->|"project_id to project_id"| creator_production_tasks
+  page_block_generations -->|"task_id to id"| creator_production_tasks
+  page_block_generations -->|"project_id to id"| brand_projects
+  page_block_generations -->|"task_id to id"| creator_production_tasks
   project_milestones -->|"project_id to id"| brand_projects
   project_milestones -->|"workspace_id to id"| workspaces
   public_content_actions -->|"actor_id to id"| users

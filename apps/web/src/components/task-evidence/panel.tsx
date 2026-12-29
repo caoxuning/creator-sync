@@ -2,11 +2,16 @@
 
 import {useEffect,useId,useRef,useState} from 'react';
 import {ChevronDown,ChevronRight,FileText,ImageIcon,Search} from 'lucide-react';
-import {createEvidenceReader,type EvidenceState} from './reader';
+import {createEvidenceReader,type EvidenceState,type TaskEvidenceItem} from './reader';
 import './evidence.css';
 
-export function TaskEvidencePanel({endpoint,sourceVersion}:{endpoint:string;sourceVersion:number}){
-  return <EvidenceContent key={`${endpoint}:${sourceVersion}`} endpoint={endpoint} sourceVersion={sourceVersion}/>;
+const selectionLabels:Record<TaskEvidenceItem['selection_reason'],string>={requirement_coverage:'需求覆盖',relevance:'相关度排序',baseline:'基线顺序'};
+export function TaskEvidencePanel({endpoint,sourceVersion,closed=false}:{endpoint:string;sourceVersion:number;closed?:boolean}){
+  if(closed)return <section className="task-evidence" aria-label="任务资料">
+    <h2 className="te-heading">任务资料检索</h2>
+    <p className="te-notice" role="status">合作已终止，相关检索与生成已关闭。</p>
+  </section>;
+  return <EvidenceContent key={`${endpoint}:${sourceVersion}:${closed}`} endpoint={endpoint} sourceVersion={sourceVersion}/>;
 }
 function EvidenceContent({endpoint,sourceVersion}:{endpoint:string;sourceVersion:number}){
   const uid=useId(),[expanded,setExpanded]=useState(false),[query,setQuery]=useState('');
@@ -39,7 +44,7 @@ function EvidenceContent({endpoint,sourceVersion}:{endpoint:string;sourceVersion
       {data&&data.items.length===0&&<p className="te-empty">未找到匹配资料</p>}
       {data&&data.items.length>0&&<ul className="te-results">{data.items.map(item=><li key={item.id}>
         <div className="te-item-heading">{item.kind==='text'?<FileText size={16} aria-hidden="true"/>:<ImageIcon size={16} aria-hidden="true"/>}<h3>{item.title}</h3></div>
-        <div className="te-provenance"><span>{item.kind==='text'?'任务文字资料':item.media_kind==='shared'?'共享参考图':'项目上传'}</span><span>来源 v{item.source_version}</span><span>资料编号：{item.id}</span>{item.media_id&&<span>文件编号：{item.media_id}</span>}{item.duplicate_count>0&&<span>已合并 {item.duplicate_count} 条重复</span>}</div>
+        <div className="te-provenance"><span>{item.kind==='text'?'任务文字资料':item.media_kind==='shared'?'共享参考图':'项目上传'}</span><span>入选原因：{selectionLabels[item.selection_reason]}</span><span>来源 v{item.source_version}</span><span>资料编号：{item.id}</span>{item.media_id&&<span>文件编号：{item.media_id}</span>}{item.duplicate_count>0&&<span>已合并 {item.duplicate_count} 条重复</span>}</div>
         <p className="te-text">{item.text}</p>
       </li>)}</ul>}
     </div>}

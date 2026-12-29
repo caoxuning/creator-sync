@@ -15,8 +15,9 @@ const mismatch=()=>new Error('来源已更新或版本发生变化，请刷新�
 export function parseEvidence(value:unknown,sourceVersion:number):TaskEvidence{
   if(!record(value)||!version(value.source_version)||!version(sourceVersion))throw invalid();
   if(value.source_version!==sourceVersion)throw mismatch();
-  const mode=String(value.mode),requested=String(value.requested_mode),fallback=value.fallback_reason;
+  const mode=value.mode,requested=value.requested_mode,fallback=value.fallback_reason;
   if(typeof value.project_id!=='string'||typeof value.task_id!=='string'||typeof value.source_fingerprint!=='string'
+    ||typeof mode!=='string'||typeof requested!=='string'||!(fallback===null||typeof fallback==='string')
     ||!modes.includes(mode as typeof modes[number])||!modes.includes(requested as typeof modes[number])
     ||!(fallback===null||reasons.includes(fallback as typeof reasons[number]))
     ||(fallback!==null&&(mode!=='lexical_baseline'||requested!=='hybrid'))
@@ -30,12 +31,12 @@ export function parseEvidence(value:unknown,sourceVersion:number):TaskEvidence{
     if(item.source_version!==sourceVersion)throw mismatch();
     const lexical=item.lexical_score,vector=item.vector_score;
     const merged=item.merged_ids,duplicates=item.duplicate_count;
-    if(typeof item.id!=='string'||!['text','image'].includes(String(item.kind))||typeof item.title!=='string'||typeof item.text!=='string'||!scoreValue(item.score))throw invalid();
+    if(typeof item.id!=='string'||typeof item.kind!=='string'||!['text','image'].includes(item.kind)||typeof item.title!=='string'||typeof item.text!=='string'||!scoreValue(item.score))throw invalid();
     if(!scoreValue(lexical)||lexical<0||lexical>1||!(vector===null||(scoreValue(vector)&&vector>=-1.000001&&vector<=1.000001)))throw invalid();
-    if(mode==='hybrid'&&vector===null)throw invalid();
-    if(!version(item.estimated_tokens)||!selectionReasons.includes(item.selection_reason as typeof selectionReasons[number]))throw invalid();
+    if((mode==='hybrid'&&vector===null)||(mode==='lexical_baseline'&&vector!==null))throw invalid();
+    if(!version(item.estimated_tokens)||typeof item.selection_reason!=='string'||!selectionReasons.includes(item.selection_reason as typeof selectionReasons[number]))throw invalid();
     if(!Array.isArray(merged)||merged.length>128||merged.some(id=>typeof id!=='string')||!version(duplicates)||duplicates!==merged.length)throw invalid();
-    if(item.kind==='text'?(item.media_id!==null||item.media_kind!==null):(typeof item.media_id!=='string'||!['shared','upload'].includes(String(item.media_kind))))throw invalid();
+    if(item.kind==='text'?(item.media_id!==null||item.media_kind!==null):(typeof item.media_id!=='string'||typeof item.media_kind!=='string'||!['shared','upload'].includes(item.media_kind)))throw invalid();
     return {id:item.id,kind:item.kind as TaskEvidenceItem['kind'],title:item.title,text:item.text,source_version:item.source_version,media_id:item.media_id as string|null,media_kind:item.media_kind as TaskEvidenceItem['media_kind'],score:item.score,lexical_score:lexical,vector_score:vector as number|null,estimated_tokens:item.estimated_tokens,selection_reason:item.selection_reason as TaskEvidenceItem['selection_reason'],merged_ids:[...(merged as string[])],duplicate_count:duplicates};
   });
   if(items.reduce((sum,item)=>sum+item.estimated_tokens,0)!==value.used_tokens)throw invalid();
