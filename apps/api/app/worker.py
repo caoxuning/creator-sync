@@ -7,7 +7,7 @@ from kombu import Queue
 
 from app.config import Settings
 from app.db import Database
-from app.services import evidence_cleanup, evidence_index, worker_cleanup
+from app.services import evidence_cleanup, evidence_index, security_log, worker_cleanup
 from app.services.worker_runtime import SafeWorkerFormatter
 
 
@@ -39,7 +39,8 @@ def create_worker(settings=None):
         task_create_missing_queues=False,
         task_routes={'bcp.media.cleanup': {'queue': 'bcp.maintenance'},
                      'bcp.evidence.index': {'queue': 'bcp.maintenance'},
-                     'bcp.evidence.cleanup': {'queue': 'bcp.maintenance'}},
+                     'bcp.evidence.cleanup': {'queue': 'bcp.maintenance'},
+                     'bcp.security.cleanup': {'queue': 'bcp.maintenance'}},
         task_serializer='json', result_serializer='json',
         accept_content=['json'], result_accept_content=['json'],
         task_acks_late=True, task_reject_on_worker_lost=True,
@@ -54,7 +55,8 @@ def create_worker(settings=None):
         redis_retry_on_timeout=False, result_backend_always_retry=False,
         task_publish_retry=False,
         beat_schedule={'media-cleanup': {'task': 'bcp.media.cleanup', 'schedule': settings.cleanup_interval, 'kwargs': {'limit': 100}, 'options': {'queue': 'bcp.maintenance', 'expires': settings.cleanup_interval}},
-                       'evidence-cleanup': {'task': 'bcp.evidence.cleanup', 'schedule': settings.cleanup_interval, 'kwargs': {'limit': 100}, 'options': {'queue': 'bcp.maintenance', 'expires': settings.cleanup_interval}}},
+                       'evidence-cleanup': {'task': 'bcp.evidence.cleanup', 'schedule': settings.cleanup_interval, 'kwargs': {'limit': 100}, 'options': {'queue': 'bcp.maintenance', 'expires': settings.cleanup_interval}},
+                       'security-cleanup': {'task': 'bcp.security.cleanup', 'schedule': settings.cleanup_interval, 'kwargs': {'limit': 100}, 'options': {'queue': 'bcp.maintenance', 'expires': settings.cleanup_interval}}},
     )
     if settings.redis_url.startswith('rediss:'):
         worker.conf.broker_use_ssl = {'ssl_cert_reqs': ssl.CERT_REQUIRED}
@@ -87,6 +89,20 @@ def create_worker(settings=None):
             code = str(error) if isinstance(error, RuntimeError) and str(error) == 'evidence_cleanup_unavailable' else 'evidence_cleanup_unavailable'
         # Retry outside the except block so raw errors cannot leak.
         raise self.retry(exc=RuntimeError(code), countdown=5) from None
+
+    @worker.task(bind=True, shared=False, name='bcp.security.cleanup', soft_time_limit=40, time_limit=45, max_retries=3)
+    def cleanup_security(self, limit=100):
+        security_log.validate_policy(settings.security_log_retention_days, limit)
+        try:
+            database = Database(settings.database_url)
+            try:
+                return security_log.run_cleanup(database, settings.security_log_retention_days, limit)
+            finally:
+                database.engine.dispose()
+        except Exception:
+            pass
+        # Retry outside the except block so raw errors cannot leak.
+        raise self.retry(exc=RuntimeError('security_cleanup_unavailable'), countdown=5) from None
 
     @worker.task(bind=True, shared=False, name='bcp.evidence.index', soft_time_limit=300, time_limit=330, max_retries=3)
     def index_evidence(self, workspace_id, project_id, task_id):

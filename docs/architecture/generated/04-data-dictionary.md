@@ -2,9 +2,9 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `319d2a7a7b1da12b60a85fed08ab601b3863f52231628dc293aad38332651924`
+Content SHA256: `4b16a3706fc7946f54270bf2d9226e6b696d38b4a7d949450bc098f7ae3e8b76`
 
-Migration script heads: ["0038_evidence_index_runs"]
+Migration script heads: ["0039_platform_security_events"]
 
 Defaults describe definitions only; callables are named, never executed. Sensitive fields describe storage design, not credential values. Composite constraints retain ordered column/target pairs; partial indexes retain PostgreSQL predicates.
 
@@ -2252,6 +2252,28 @@ None.
 ### Indexes
 
 None.
+
+## platform_security_events
+
+| Field | Type | Nullable | PK | Default | Server Default | FK | Unique | Index | Sensitive Design |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| actor_id | UUID | true | false | null | null | [{"ondelete":"SET NULL","onupdate":null,"target":"users.id"}] | false | false | false |
+| action | TEXT | false | false | null | null | [] | false | false | false |
+| effect | TEXT | false | false | null | null | [] | false | false | false |
+| target_id | UUID | false | false | null | null | [] | false | false | false |
+| operation_id | UUID | true | false | null | null | [] | false | false | false |
+| id | UUID | false | true | {"kind":"callable","value":"uuid.uuid4"} | null | [] | false | false | false |
+| created_at | TIMESTAMP WITH TIME ZONE | false | false | {"kind":"callable","value":"app.models.now"} | {"kind":"sql","value":"now()"} | [] | false | false | false |
+
+### Constraints
+
+- `{"columns":["actor_id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"ForeignKeyConstraint","match":null,"name":null,"ondelete":"SET NULL","onupdate":null,"targets":["users.id"]}`
+- `{"columns":["id"],"deferrable":null,"dialect_options":{},"initially":null,"kind":"PrimaryKeyConstraint","name":null}`
+- `{"columns":[],"deferrable":null,"dialect_options":{},"expression":"(action = 'platform.administrator.grant' AND effect = 'granted') OR (action = 'platform.administrator.revoke' AND effect = 'revoked') OR (action = 'platform.account.status' AND effect IN ('suspended','restored')) OR (action = 'platform.content.restriction' AND effect IN ('restricted','restored')) OR (action = 'platform.complaint.action' AND effect IN ('reviewing','resolved','rejected'))","initially":null,"kind":"CheckConstraint","name":"platform_security_event_kind"}`
+
+### Indexes
+
+- `{"columns":["created_at","id"],"dialect_options":{},"expressions":["platform_security_events.created_at","platform_security_events.id"],"name":"ix_platform_security_events_created","unique":false}`
 
 ## project_milestones
 

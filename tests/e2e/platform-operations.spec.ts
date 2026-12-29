@@ -68,6 +68,25 @@ db.engine.dispose()
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
       await page.screenshot({path:`.runtime/roles/operations-usage-${width}.png`,fullPage:true});
     }
+    const securityTarget=await f.account('安全日志验收目标');
+    const secretReason='SECRET-仅办理原因不应进入安全日志';
+    await f.json(f.admin,'/platform/users/'+securityTarget.user.id+'/status','POST',{request_id:crypto.randomUUID(),version:0,suspended:true,reason:secretReason});
+    await f.json(f.admin,'/platform/users/'+securityTarget.user.id+'/status','POST',{request_id:crypto.randomUUID(),version:1,suspended:false,reason:'安全日志恢复验收'});
+    await page.getByRole('tab',{name:'安全日志',exact:true}).click();
+    await expect(page.getByRole('table',{name:'安全日志'})).toContainText('账户状态变更');
+    await expect(page.getByRole('table',{name:'安全日志'})).toContainText('已暂停');
+    await expect(page.getByRole('table',{name:'安全日志'})).toContainText('已恢复');
+    await expect(page.locator('.po')).not.toContainText(secretReason);
+    await page.getByLabel('日志操作类型',{exact:true}).selectOption('platform.account.status');
+    await expect(page.getByRole('navigation',{name:'日志分页'})).toContainText('共 2 条');
+    for(const width of [1440,1024,390]){
+      await page.setViewportSize({width,height:900});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+      await page.screenshot({path:`.runtime/roles/operations-security-${width}.png`,fullPage:true});
+    }
+    await page.setViewportSize({width:1440,height:900});
+    await page.getByRole('tab',{name:'平台用量',exact:true}).click();
+    await expect(page.getByRole('region',{name:'文件登记用量'})).toBeVisible();
     await page.route('**/api/v1/platform/operations/usage',route=>route.fulfill({status:503,json:{error:{message:'SECRET-path'}}}));
     await page.getByRole('button',{name:'刷新查询',exact:true}).click();await expect(page.locator('.po').getByRole('alert')).toBeVisible();await expect(page.getByRole('region',{name:'文件登记用量'})).toHaveCount(0);await expect(page.locator('.po')).not.toContainText('SECRET');
     await page.unroute('**/api/v1/platform/operations/usage');await page.getByRole('button',{name:'重试',exact:true}).click();await expect(page.getByRole('region',{name:'文件登记用量'})).toBeVisible();

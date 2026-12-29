@@ -4,6 +4,31 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel
 
 
+SecurityAction = Literal[
+    'platform.administrator.grant', 'platform.administrator.revoke', 'platform.account.status',
+    'platform.content.restriction', 'platform.complaint.action',
+]
+SecurityEffect = Literal[
+    'granted', 'revoked', 'suspended', 'restored', 'restricted', 'reviewing', 'resolved', 'rejected',
+]
+
+
+class PlatformSecurityEventItem(BaseModel):
+    id: UUID
+    created_at: AwareDatetime
+    action: SecurityAction
+    effect: SecurityEffect
+    actor_id: UUID | None
+    target_id: UUID
+    operation_id: UUID | None
+
+
+class PlatformSecurityEventPage(BaseModel):
+    items: list[PlatformSecurityEventItem]
+    total: int
+    retention_days: int
+
+
 class PlatformCleanupItem(BaseModel):
     id: UUID
     created_at: AwareDatetime

@@ -1,11 +1,11 @@
 'use client';
 
 import {useEffect, useMemo, useSyncExternalStore} from 'react';
-import {Activity, ChevronLeft, ChevronRight, Database, Inbox, RefreshCw} from 'lucide-react';
+import {Activity, ChevronLeft, ChevronRight, Database, Inbox, RefreshCw, ShieldCheck} from 'lucide-react';
 import {useSession} from '../session';
 import {DateText, Feedback, IconAction, LoadError, Loading} from '../ui';
 import { tablistKeyDown } from '../../lib/tablist';
-import {formatBytes, OperationsStore, type Usage} from './domain';
+import {formatBytes, OperationsStore, securityActionLabels, securityActions, securityEffectLabels, type SecurityFilter, type Usage} from './domain';
 import { PlatformHeading } from '../platform-nav';
 import './platform-operations.css';
 
@@ -26,7 +26,7 @@ function OperationsScope({identity}: {identity:string}) {
     {s.phase==='checking' && <Loading label="正在核对平台权限"/>}
     {(s.phase==='denied'||s.phase==='error') && <LoadError message={s.error} retry={()=>void store.start(identity)}/>}
     {s.phase==='ready' && <>
-      <div className="po-toolbar"><div className="po-tabs" role="tablist" aria-label="运行查询" onKeyDown={tablistKeyDown}><button type="button" role="tab" aria-selected={s.view==='cleanup'} aria-controls="po-content" id="po-tab-cleanup" onClick={()=>void store.load('cleanup',s.filter,0)}><Activity size={17} aria-hidden="true"/>任务异常</button><button type="button" role="tab" aria-selected={s.view==='usage'} aria-controls="po-content" id="po-tab-usage" onClick={()=>void store.load('usage')}><Database size={17} aria-hidden="true"/>平台用量</button></div><IconAction label="刷新查询" disabled={s.loading} onClick={()=>void store.load()}><RefreshCw size={18}/></IconAction></div>
+      <div className="po-toolbar"><div className="po-tabs" role="tablist" aria-label="运行查询" onKeyDown={tablistKeyDown}><button type="button" role="tab" aria-selected={s.view==='cleanup'} aria-controls="po-content" id="po-tab-cleanup" onClick={()=>void store.load('cleanup',s.filter,0)}><Activity size={17} aria-hidden="true"/>任务异常</button><button type="button" role="tab" aria-selected={s.view==='usage'} aria-controls="po-content" id="po-tab-usage" onClick={()=>void store.load('usage')}><Database size={17} aria-hidden="true"/>平台用量</button><button type="button" role="tab" aria-selected={s.view==='security'} aria-controls="po-content" id="po-tab-security" onClick={()=>void store.load('security', s.securityFilter, 0)}><ShieldCheck size={17} aria-hidden="true"/>安全日志</button></div><IconAction label="刷新查询" disabled={s.loading} onClick={()=>void store.load()}><RefreshCw size={18}/></IconAction></div>
       <section id="po-content" role="tabpanel" aria-labelledby={`po-tab-${s.view}`} aria-busy={s.loading}>
         {s.loading && <Loading label="正在查询"/>}
         {s.error && <LoadError message={s.error} retry={()=>void store.load()}/>}
@@ -36,6 +36,11 @@ function OperationsScope({identity}: {identity:string}) {
           <footer className="po-notes"><p>已完成清理的记录会从队列移除；此处不提供完成历史或成功率。</p><p>模型任务观测见「平台用量」；通用异步队列监控尚未接入。</p></footer>
         </>}
         {s.view==='usage' && s.usage && <UsageView data={s.usage}/>}
+        {s.view==='security' && <>
+          <div className="po-section-heading"><div><h2>平台安全日志</h2><p className="po-muted">仅展示最近 {s.security ? s.security.retention_days : '—'} 天的脱敏平台管理记录 · 不含客户私有正文、办理原因、提示词、令牌或原始错误</p></div><label className="po-filter">操作类型<select aria-label="日志操作类型" value={s.securityFilter} onChange={e=>void store.load('security', e.target.value as SecurityFilter, 0)}><option value="all">全部操作</option>{securityActions.map(action=><option key={action} value={action}>{securityActionLabels[action]}</option>)}</select></label></div>
+          {s.security && <><div className="po-security" role="table" aria-label="安全日志"><div className="po-security-row po-column-head" role="row"><span role="columnheader">登记时间</span><span role="columnheader">管理操作 / 结果</span><span role="columnheader">操作人编号</span><span role="columnheader">对象编号 / 操作记录</span></div>{s.security.items.map(item=><div className="po-security-row" role="row" key={item.id}><div role="cell"><span className="po-time"><DateText value={item.created_at}/></span></div><div role="cell"><strong>{securityActionLabels[item.action]}</strong><span className={`po-tag ${['revoked','suspended','restricted','rejected'].includes(item.effect) ? 'warn' : ['granted','restored','resolved'].includes(item.effect) ? 'ok' : ''}`}>{securityEffectLabels[item.effect]}</span></div><div role="cell"><span className="po-mobile-label">操作人编号</span><span className="po-id">{item.actor_id ?? '未记录操作人'}</span></div><div role="cell"><span className="po-mobile-label">对象与操作记录</span><span className="po-id">{item.target_id}</span><span className="po-code">{item.operation_id ? `操作记录 ${item.operation_id}` : '命令行授权 · 无操作记录'}</span></div></div>)}</div>{s.security.items.length===0 && <div className="po-empty"><Inbox size={24} aria-hidden="true"/><h3>该时间范围内没有匹配的安全日志。</h3><p>可以切换操作类型查看其他记录。</p></div>}<nav className="po-pager" aria-label="日志分页"><span>共 {s.security.total} 条 · 第 {Math.floor(s.offset/24)+1} 页</span><IconAction label="上一页" disabled={s.loading||s.offset===0} onClick={()=>void store.load('security',s.securityFilter,Math.max(0,s.offset-24))}><ChevronLeft size={18}/></IconAction><IconAction label="下一页" disabled={s.loading||s.offset+24>=s.security.total} onClick={()=>void store.load('security',s.securityFilter,s.offset+24)}><ChevronRight size={18}/></IconAction></nav></>}
+          <footer className="po-notes"><p>安全日志只保存管理动作、结果、操作人编号、对象编号与关联操作记录编号；不保存客户正文、办理原因、提示词、令牌或原始错误。</p><p>超过保留期的日志不再显示，并由后台任务分批物理清理；安全日志只读，不能在本页修改或删除。</p></footer>
+        </>}
       </section>
     </>}
   </div>;

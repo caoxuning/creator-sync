@@ -7,6 +7,7 @@ from app.errors import ApiError
 from app.models import PlatformAccountAction, PlatformAccountStatus, PlatformAdministrator, SessionToken, User, now
 from app.platform_schemas import PlatformAccountActionOut, PlatformAccountResult, PlatformUserOut
 from app.services.common import audit
+from app.services import security_log
 
 
 def fail(code, status=409):
@@ -109,6 +110,8 @@ def change_status(db, actor, uid, data, raw):
             db.execute(update(SessionToken).where(SessionToken.user_id == uid, SessionToken.revoked_at.is_(None)).values(revoked_at=now()))
         db.flush()
         audit(db, actor.id, 'platform.account.status', target_user_id=str(uid), operation_id=str(operation.id))
+        security_log.record(db, actor.id, 'platform.account.status', target_id=uid,
+                            effect='suspended' if data.suspended else 'restored', operation_id=operation.id)
     db.flush()
     result = PlatformAccountResult(user=user_out(db, user), operation=PlatformAccountActionOut.model_validate(operation))
     db.commit()

@@ -12,6 +12,8 @@ WORKDIR /app/apps/api
 COPY apps/api/alembic.ini ./alembic.ini
 COPY apps/api/migrations ./migrations
 COPY apps/api/app ./app
+# Normalize host checkout modes (some checkouts are 0600) so the non-root runtime can read code/config.
+RUN chmod -R a+rX /app/apps/api
 USER 10001:10001
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

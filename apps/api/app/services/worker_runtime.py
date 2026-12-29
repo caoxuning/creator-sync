@@ -7,7 +7,8 @@ from celery.backends.redis import RedisBackend
 
 SAFE_ERRORS = {'cleanup_pending', 'cleanup_unavailable', 'invalid_cleanup_limit',
                'evidence_index_not_found', 'evidence_index_unavailable', 'invalid_evidence_index_job',
-               'evidence_cleanup_unavailable', 'invalid_evidence_cleanup_limit'}
+               'evidence_cleanup_unavailable', 'invalid_evidence_cleanup_limit',
+               'security_cleanup_unavailable', 'invalid_security_cleanup_limit'}
 
 
 class SafeWorkerFormatter(logging.Formatter):

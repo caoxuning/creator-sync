@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -72,7 +72,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
 // Actual React rendering + browser HTTP, not database or parent route acceptance.
 export async function startPlatformAccountsHarness(){
  const root=fileURLToPath(new URL('../',import.meta.url)),require=createRequire(import.meta.url),modules=[],ids=new Map();
- function visit(filename){if(ids.has(filename))return ids.get(filename);const id=modules.length;ids.set(filename,id);modules.push('');let source=filename.endsWith('.css')?'':readFileSync(filename,'utf8');if(/\.tsx?$/.test(filename))source=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;source=source.replace(/require\(["']([^"']+)["']\)/g,(_,s)=>{if(s==='../session')return '({useSession:()=>window.fixtureSession})';const base=s.startsWith('@/')?path.join(root,'src',s.slice(2)):path.resolve(path.dirname(filename),s);const target=s.startsWith('.')||s.startsWith('@/')?['','.ts','.tsx','.js','/index.js'].map(ext=>base+ext).find(existsSync):createRequire(filename).resolve(s);if(!target)throw Error(`Cannot resolve ${s}`);return `require(${visit(target)})`;});modules[id]=source;return id;}
+ function visit(filename){const resolveHelper=x=>createRequire(filename).resolve(x.startsWith('@swc/helpers/_/')?'@swc/helpers/cjs/'+x.slice('@swc/helpers/_/'.length)+'.cjs':x);if(ids.has(filename))return ids.get(filename);const id=modules.length;ids.set(filename,id);modules.push('');let source=filename.endsWith('.css')?'':readFileSync(filename,'utf8');if(/\.tsx?$/.test(filename))source=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;source=source.replace(/require\(["']([^"']+)["']\)/g,(_,s)=>{if((s==='./session'||s==='../session'))return '({useSession:()=>window.fixtureSession})';const base=s.startsWith('@/')?path.join(root,'src',s.slice(2)):path.resolve(path.dirname(filename),s);const target=s.startsWith('.')||s.startsWith('@/')?['','.ts','.tsx','.js','/index.js'].map(ext=>base+ext).find(p=>{try{return statSync(p).isFile()}catch{return false}}):resolveHelper(s);if(!target)throw Error(`Cannot resolve ${s}`);return `require(${visit(target)})`;});modules[id]=source;return id;}
  const entry=visit(path.join(root,'src/components/platform-accounts/page.tsx')),react=visit(require.resolve('react')),dom=visit(require.resolve('react-dom/client'));
  const bundle=`(()=>{const process={env:{NODE_ENV:'production'}},modules=[${modules.map(s=>`function(require,module,exports){${s}\n}`).join(',')}],cache={};function require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](require,m,m.exports);return m.exports;}return {page:require(${entry}),React:require(${react}),DOM:require(${dom})};})()`;
  const css=['src/app/globals.css','src/components/platform-accounts/platform-accounts.css'].map(p=>readFileSync(path.join(root,p),'utf8')).join('\n');

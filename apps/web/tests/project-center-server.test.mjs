@@ -24,7 +24,7 @@ test('catalog lists all admitted markdown, excludes runtime/secrets and serves o
  }finally{assert.ok(root.startsWith(join(tmpdir(),'bcp-center-')));await rm(root,{recursive:true,force:true});}
 });
 test('roadmap keeps all A-S and marks six chains as scope-limited closure without inflating role completion',async()=>{
- assert.equal(typeof d.projectData,'function');const data=await d.projectData();assert.equal(data.roadmap.length,19);assert.equal(data.roadmap.map(x=>x.code).join(''),'ABCDEFGHIJKLMNOPQRS');assert.equal(data.chains.length,6);assert.equal(data.roadmap.find(x=>x.code==='Q').status,'partial');assert.deepEqual(data.chains.map(x=>x.status),Array(6).fill('scoped'));assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[4,4],[4,4],[0,1]]); // 2026-12-24 third independent review released all eight team roles
+ assert.equal(typeof d.projectData,'function');const data=await d.projectData();assert.equal(data.roadmap.length,19);assert.equal(data.roadmap.map(x=>x.code).join(''),'ABCDEFGHIJKLMNOPQRS');assert.equal(data.chains.length,6);assert.equal(data.roadmap.find(x=>x.code==='Q').status,'partial');assert.deepEqual(data.chains.map(x=>x.status),Array(6).fill('scoped'));assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[4,4],[4,4],[1,1]]); // 2026-12-29 independent re-review approved platform administrator count 1/1
  assert.ok(data.focus.steps.length>=3);
  const hasOriginal=data.documents.some(x=>x.category==='原始总规划');
  if(hasOriginal){for(const item of data.roadmap){assert.ok(Number.isFinite(item.hours)&&item.hours>0,`${item.code} original hours`);assert.ok(item.title.trim().length>0);}}
@@ -32,9 +32,9 @@ test('roadmap keeps all A-S and marks six chains as scope-limited closure withou
  assert.ok(data.chains.every(x=>x.covered.join(' ').includes('范围限定')&&x.missing.join(' ').includes('不宣称')));
  const u04=data.chains.find(x=>x.id==='U04');assert.ok(u04);assert.match(u04.missing.join(' '),/合法来源修订/);assert.match(u04.missing.join(' '),/视频时间点/);assert.match(u04.missing.join(' '),/图片区域/);
  for(const [code,date] of [['U01','2026-12-19'],['U02','2026-12-18'],['U03','2026-12-19'],['U04','2026-12-19'],['U05','2026-12-19'],['U06','2026-12-19']]){const doc=data.documents.find(x=>x.path===`docs/acceptance/${date}-${code}-formal-closure-review.md`);assert.ok(doc,`${code} closure review in catalog`);assert.ok(data.chains.find(x=>x.id===code).evidenceDocIds.includes(doc.id),`${code} evidence links closure review`);}
- assert.match(data.focus.title,/六链范围限定正式关闭/);assert.match(data.focus.title,/4\/4.*4\/4.*0\/1/); // counts raised 2026-12-24 by third independent review
+ assert.match(data.focus.title,/六链范围限定正式关闭/);assert.match(data.focus.title,/4\/4.*4\/4.*1\/1/); // platform administrator count raised 2026-12-29 after independent re-review approval
  assert.match(data.focus.reason,/九角色关键流程|八团队角色/);assert.ok(data.focus.steps.every(s=>!/六条业务链未统一放行/.test(s)));assert.ok(data.focus.steps.some(s=>/python:3\.12-slim-bookworm/.test(s)));assert.ok(data.focus.steps.some(s=>/GHI H/.test(s)));assert.ok(data.focus.steps.some(s=>/NOP|N\/O\/P|宿主符号链接/.test(s)));
- const r=data.roadmap.find(x=>x.code==='R');assert.ok(r);assert.ok(!r.remaining.join(' ').includes('U01—U06统一验收表'));assert.match(r.remaining.join(' '),/八团队角色已于 2026-12-24 经第三次独立复核放行/); // role matrix released; R gate itself still pending
+ const r=data.roadmap.find(x=>x.code==='R');assert.ok(r);assert.ok(!r.remaining.join(' ').includes('U01—U06统一验收表'));assert.match(r.remaining.join(' '),/平台管理端已于 2026-12-29 经主控首次公共授权/);assert.match(r.remaining.join(' '),/X-04 已完成本地生产级收口/); // role count raised after independent re-review; R gate itself still pending
  assert.match(r.delivered.join(' '),/范围限定正式整链关闭/);
 });
 
@@ -92,7 +92,7 @@ test('J-P outcomes retain independent source-bound gates without certifying role
  for(const code of ['L','M'])assert.ok(data.roadmap.find(x=>x.code===code).evidenceDocIds.includes(report.id));
  const current=data.documents.find(x=>x.path==='docs/acceptance/2026-11-21-NOP-completion.md');assert.ok(current);
  for(const code of ['N','O','P'])assert.ok(data.roadmap.find(x=>x.code===code).evidenceDocIds.includes(current.id));
- assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[4,4],[4,4],[0,1]]); // 2026-12-24 third independent review released all eight team roles
+ assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[4,4],[4,4],[1,1]]); // 2026-12-29 independent re-review approved platform administrator count 1/1
 });
 
 test('macro plan exposes stage bands, backlog batches and next-line decisions without inflating counts',async()=>{
@@ -161,10 +161,15 @@ test('macro plan exposes stage bands, backlog batches and next-line decisions wi
  const lines=data.macro.lines;assert.ok(Array.isArray(lines)&&lines.length>=3);
  const x03=lines.find(l=>l.id==='x03');assert.ok(x03);assert.equal(x03.status,'done','X-03 released by third independent review 2026-12-24');assert.match(x03.summary,/4\/4/);assert.match(x03.summary,/独立复核|阻塞/,'X-03 line keeps review provenance and platform block');
  const qplan=lines.find(l=>l.id==='q-plan');assert.ok(qplan,'Q implementation plan line present');assert.equal(qplan.status,'done','Q7 completed after the 14th clean confirmation');assert.match(qplan.summary,/Q2/);assert.match(qplan.summary,/Q3\/Q4/);assert.match(qplan.summary,/Q5/);assert.match(qplan.summary,/Q6/);assert.match(qplan.summary,/Q7/);assert.match(qplan.summary,/先导/);assert.doesNotMatch(qplan.summary,/当前仍暂停实施/);assert.match(qplan.summary,/第五轮独立确认复核 5 条原始发现（4 条确认问题已整改、1 条驳回）/);assert.match(qplan.summary,/第八轮独立确认复核返回 4 条原始发现（对抗核验另新增 3 条确认发现，共 7 条确认发现、6 个唯一缺陷：生成慢速响应体到期超时误分类、区块不一致检查先于授权与生命周期、类型检查日志为空、嵌入离线日志过期、生成离线日志过期、无关截图被修改）已整改，第九轮独立确认复核返回 4 条原始发现（对抗核验另新增 2 条同源重复确认，共 6 条确认发现、4 个唯一缺陷：说明书第六轮客户端计数误写、项目中心两个 E2E spec 角色计数与旧文案陈旧、项目中心仪表盘旧角色计数与“非角色完成”文案）已整改，第十轮独立确认复核返回 2 条确认发现（2 个唯一缺陷：说明书顶部现状摘要遗漏第九轮整改、项目中心仪表盘 gate 标题仍写联调验收（RAG暂停））已整改，第十一轮独立确认复核返回 2 条原始发现（对抗核验另新增 1 条同源重复确认，共 3 条确认发现、2 个唯一缺陷：说明书宏观规划行旧轮次状态（仍把第十轮列为待确认、主线仅写到第八轮）、Q7 台账第十轮整改行引述项目中心仪表盘 gate 标题插入编辑性短语与代码不一致）已整改，第十二轮独立确认复核 5 个确认维度均 clean、对抗核验新增 1 条确认发现（1 个唯一 low 缺陷：Q7 台账第 12、13 节记录了仓库源码与日志中不存在的更早 gate 标题阶段，与第十轮记录的“第十一轮待执行”及时间线不一致）已整改，第十三轮独立确认复核 3 个确认维度返回 3 条同源确认发现（1 个唯一 low 缺陷：验证记录第 12 行架构重导出轮次仍写第十一轮，应为第十二轮；code-tests、catalog-tests clean，对抗核验无新增发现）已整改，第十四轮独立确认复核 clean（5 个确认维度均 0 条原始发现，对抗核验 0 条新增发现，0 条确认发现），Q7 全链回归与独立确认复核闭合完成（2026-12-29）/);
- const x04=lines.find(l=>l.id==='x04');assert.ok(x04);assert.equal(x04.status,'blocked');assert.match(x04.summary,/授权|releaseReady/);
- const paused=data.macro.paused;assert.ok(!paused.some(p=>/Q7|RAG\/生成/.test(p)),'Q no longer paused after Q7 closure');assert.ok(paused.some(p=>/平台管理员/.test(p))&&paused.some(p=>/远程推送/.test(p)),'paused decisions listed');
+ const x04=lines.find(l=>l.id==='x04');assert.ok(x04);assert.equal(x04.status,'done');assert.match(x04.summary,/本地生产级收口/);assert.match(x04.summary,/releaseReady/);assert.match(x04.summary,/公网部署|TLS/);assert.match(x04.summary,/历史快照/);
+ assert.ok(byId['x04-local-closure'],'X-04 local closure batch present');assert.equal(byId['x04-local-closure'].status,'done');assert.equal(byId['x04-local-closure'].date,'2026-12-29');
+ assert.match(byId['x04-local-closure'].items.join(' '),/xuannanche@outlook\.com/);assert.match(byId['x04-local-closure'].items.join(' '),/发布后限制\/下架即视为审核/);assert.match(byId['x04-local-closure'].items.join(' '),/迁移 0039/);assert.match(byId['x04-local-closure'].items.join(' '),/88 表 7,640 行/);assert.match(byId['x04-local-closure'].items.join(' '),/复审 APPROVE（0 blockers）/);
+ assert.match(byId['x04-local-closure'].evidence,/2026-12-29-X04-local-release-closure/);assert.match(byId['x04-local-closure'].evidence,/2026-12-29-X04-independent-review/);
+ const x04ClosureDoc=data.documents.find(doc=>doc.path==='docs/acceptance/2026-12-29-X04-local-release-closure.md');assert.ok(x04ClosureDoc,'X-04 closure ledger catalogued');
+ const x04ReviewDoc=data.documents.find(doc=>doc.path==='docs/acceptance/2026-12-29-X04-independent-review.md');assert.ok(x04ReviewDoc,'X-04 independent review catalogued');
+ const paused=data.macro.paused;assert.ok(!paused.some(p=>/Q7|RAG\/生成/.test(p)),'Q no longer paused after Q7 closure');assert.ok(paused.some(p=>/公网部署/.test(p))&&paused.some(p=>/B 运行门禁|历史快照/.test(p)),'local-only and historical B gate limits listed');
  // Macro must not invent completions: role counts and chain statuses stay authoritative.
- assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[4,4],[4,4],[0,1]]); // 2026-12-24 third independent review released all eight team roles
+ assert.deepEqual(data.roles.map(r=>[r.completed,r.total]),[[4,4],[4,4],[1,1]]); // 2026-12-29 independent re-review approved platform administrator count 1/1
  assert.deepEqual(data.chains.map(x=>x.status),Array(6).fill('scoped'));
  // Evidence links resolve to catalogued documents.
  for(const id of data.macro.evidenceDocIds)assert.ok(data.documents.some(doc=>doc.id===id),`macro evidence ${id} catalogued`);

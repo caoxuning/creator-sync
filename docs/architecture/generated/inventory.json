@@ -2800,6 +2800,126 @@
     },
     {
       "classification": "business",
+      "id": "api-d2ee00eb64c81fa7",
+      "method": "GET",
+      "operation_id": "security_events_api_v1_platform_operations_security_events_get",
+      "parameters": [
+        {
+          "location": "query",
+          "name": "action",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "enum": [
+                  "platform.administrator.grant",
+                  "platform.administrator.revoke",
+                  "platform.account.status",
+                  "platform.content.restriction",
+                  "platform.complaint.action"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          }
+        },
+        {
+          "location": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "location": "query",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/v1/platform/operations/security-events",
+      "request_body": null,
+      "response_codes": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "422",
+        "503"
+      ],
+      "response_schemas": {
+        "200": {
+          "application/json": {
+            "$ref": "#/components/schemas/PlatformSecurityEventPage"
+          }
+        },
+        "401": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "403": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "404": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "409": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "410": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "413": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "422": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        },
+        "503": {
+          "application/json": {
+            "$ref": "#/components/schemas/ErrorOut"
+          }
+        }
+      },
+      "source_callable": "app.routes.platform_operations.security_events",
+      "source_file": "apps/api/app/routes/platform_operations.py",
+      "summary": "Security Events",
+      "tags": [
+        "platform"
+      ]
+    },
+    {
+      "classification": "business",
       "id": "api-774434fd230984b7",
       "method": "GET",
       "operation_id": "usage_api_v1_platform_operations_usage_get",
@@ -42178,6 +42298,111 @@
         "title": "PlatformCleanupPage",
         "type": "object"
       },
+      "PlatformSecurityEventItem": {
+        "properties": {
+          "action": {
+            "enum": [
+              "platform.administrator.grant",
+              "platform.administrator.revoke",
+              "platform.account.status",
+              "platform.content.restriction",
+              "platform.complaint.action"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "effect": {
+            "enum": [
+              "granted",
+              "revoked",
+              "suspended",
+              "restored",
+              "restricted",
+              "reviewing",
+              "resolved",
+              "rejected"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Id"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "action",
+          "effect",
+          "actor_id",
+          "target_id",
+          "operation_id"
+        ],
+        "title": "PlatformSecurityEventItem",
+        "type": "object"
+      },
+      "PlatformSecurityEventPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformSecurityEventItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "retention_days": {
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "retention_days"
+        ],
+        "title": "PlatformSecurityEventPage",
+        "type": "object"
+      },
       "PlatformUsage": {
         "properties": {
           "ai": {
@@ -47070,13 +47295,13 @@
     }
   },
   "counts": {
-    "api_operations": 290,
-    "business_operations": 288,
-    "fields": 970,
-    "foreign_key_constraints": 242,
+    "api_operations": 291,
+    "business_operations": 289,
+    "fields": 977,
+    "foreign_key_constraints": 243,
     "health_operations": 2,
     "pages": 50,
-    "tables": 86
+    "tables": 87
   },
   "notice": "Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.",
   "pages": [
@@ -47382,11 +47607,11 @@
     }
   ],
   "revision": {
-    "content_hash": "319d2a7a7b1da12b60a85fed08ab601b3863f52231628dc293aad38332651924",
+    "content_hash": "4b16a3706fc7946f54270bf2d9226e6b696d38b4a7d949450bc098f7ae3e8b76",
     "migration_heads": [
-      "0038_evidence_index_runs"
+      "0039_platform_security_events"
     ],
-    "source_hash": "521616c3245dc147b5a616e288b89be63bf8b51aa730a9841a6b88ae8704ecff"
+    "source_hash": "4e482c0e49ed0dc5f98f3e42194b36d0875b0a6d25fc3209e3b373d99c11b5f3"
   },
   "schema_version": 1,
   "tables": [
@@ -69039,6 +69264,162 @@
       ],
       "indexes": [],
       "name": "platform_administrators"
+    },
+    {
+      "constraints": [
+        {
+          "columns": [
+            "actor_id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "ForeignKeyConstraint",
+          "match": null,
+          "name": null,
+          "ondelete": "SET NULL",
+          "onupdate": null,
+          "targets": [
+            "users.id"
+          ]
+        },
+        {
+          "columns": [
+            "id"
+          ],
+          "deferrable": null,
+          "dialect_options": {},
+          "initially": null,
+          "kind": "PrimaryKeyConstraint",
+          "name": null
+        },
+        {
+          "columns": [],
+          "deferrable": null,
+          "dialect_options": {},
+          "expression": "(action = 'platform.administrator.grant' AND effect = 'granted') OR (action = 'platform.administrator.revoke' AND effect = 'revoked') OR (action = 'platform.account.status' AND effect IN ('suspended','restored')) OR (action = 'platform.content.restriction' AND effect IN ('restricted','restored')) OR (action = 'platform.complaint.action' AND effect IN ('reviewing','resolved','rejected'))",
+          "initially": null,
+          "kind": "CheckConstraint",
+          "name": "platform_security_event_kind"
+        }
+      ],
+      "fields": [
+        {
+          "default": null,
+          "foreign_keys": [
+            {
+              "ondelete": "SET NULL",
+              "onupdate": null,
+              "target": "users.id"
+            }
+          ],
+          "index": false,
+          "name": "actor_id",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "action",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "TEXT",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "effect",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "TEXT",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "target_id",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": null,
+          "foreign_keys": [],
+          "index": false,
+          "name": "operation_id",
+          "nullable": true,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "uuid.uuid4"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "sensitive_design": false,
+          "server_default": null,
+          "type": "UUID",
+          "unique": false
+        },
+        {
+          "default": {
+            "kind": "callable",
+            "value": "app.models.now"
+          },
+          "foreign_keys": [],
+          "index": false,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "sensitive_design": false,
+          "server_default": {
+            "kind": "sql",
+            "value": "now()"
+          },
+          "type": "TIMESTAMP WITH TIME ZONE",
+          "unique": false
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "created_at",
+            "id"
+          ],
+          "dialect_options": {},
+          "expressions": [
+            "platform_security_events.created_at",
+            "platform_security_events.id"
+          ],
+          "name": "ix_platform_security_events_created",
+          "unique": false
+        }
+      ],
+      "name": "platform_security_events"
     },
     {
       "constraints": [

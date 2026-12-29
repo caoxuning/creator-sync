@@ -3831,6 +3831,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/operations/security-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Security Events */
+        get: operations["security_events_api_v1_platform_operations_security_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/content": {
         parameters: {
             query?: never;
@@ -8711,6 +8728,47 @@ export interface components {
             pending: number;
             /** Failed */
             failed: number;
+        };
+        /** PlatformSecurityEventItem */
+        PlatformSecurityEventItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "platform.administrator.grant" | "platform.administrator.revoke" | "platform.account.status" | "platform.content.restriction" | "platform.complaint.action";
+            /**
+             * Effect
+             * @enum {string}
+             */
+            effect: "granted" | "revoked" | "suspended" | "restored" | "restricted" | "reviewing" | "resolved" | "rejected";
+            /** Actor Id */
+            actor_id: string | null;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
+            /** Operation Id */
+            operation_id: string | null;
+        };
+        /** PlatformSecurityEventPage */
+        PlatformSecurityEventPage: {
+            /** Items */
+            items: components["schemas"]["PlatformSecurityEventItem"][];
+            /** Total */
+            total: number;
+            /** Retention Days */
+            retention_days: number;
         };
         /** PlatformUsage */
         PlatformUsage: {
@@ -37552,6 +37610,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformUsage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    security_events_api_v1_platform_operations_security_events_get: {
+        parameters: {
+            query?: {
+                action?: ("platform.administrator.grant" | "platform.administrator.revoke" | "platform.account.status" | "platform.content.restriction" | "platform.complaint.action") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSecurityEventPage"];
                 };
             };
             /** @description Unauthorized */

@@ -3,8 +3,8 @@
   "package": "A",
   "scope": "design",
   "decision": "accepted",
-  "verified_at": "2026-12-28T17:34:51.819Z",
-  "source_hash": "521616c3245dc147b5a616e288b89be63bf8b51aa730a9841a6b88ae8704ecff",
+  "verified_at": "2026-12-29T06:07:57.931Z",
+  "source_hash": "4e482c0e49ed0dc5f98f3e42194b36d0875b0a6d25fc3209e3b373d99c11b5f3",
   "artifacts": {
     "docs/architecture/00-current-architecture.md": "4e04890095ed20fdb4a36fc920ef95baa2214d7d3d295ee61f2a6b53e16b7ab0",
     "docs/architecture/01-scope-trace.md": "48dcb6aec724adfd1a5e172858fa5d1f625605d3b7bd6a07bfc09dfb02a5b409",
@@ -12,11 +12,11 @@
     "docs/architecture/05-current-diagrams.md": "1aaed9154a34afca7706e95e825f044dda35e92782e87b9ebb29d11b8c515ce5",
     "docs/architecture/06-user-journeys.md": "279e8218c2f671db56bbc6b4d1a33629a6814de2e7fef654bb043ef615903b2b",
     "docs/architecture/07-decisions-and-differences.md": "36f84afe04e0aa08b89796173279a38df76a1e0c102011a95ce2c099d5bdcc23",
-    "docs/architecture/generated/inventory.json": "b5dbed208946120eac277aebc4f1994706c7ba1ad1f311e3274d983f93eb66bb",
-    "docs/architecture/generated/02-page-map.md": "fa539f7a53ba82cc9483ba49d152fb37ede0cb2cfc647a9505d430d32099694f",
-    "docs/architecture/generated/03-api-map.md": "1985f3858ebdc2765d9b8a0323d1ca0dd3dd059e9a09657f94afc17dc0eb1f49",
-    "docs/architecture/generated/04-data-dictionary.md": "da5849f8fbf3efbe5bd046d8eba4a47fecf0101d6d686feecb501ad7ce1fe827",
-    "docs/architecture/generated/05-domain-er.md": "aca3e8b0d76c42543e7a02db7193460208d648ab6f53316e8579c50b16ce52a2",
+    "docs/architecture/generated/inventory.json": "69e8e4dde3309617f755fc491cad13e56417d27552febfab70fa76160d641f45",
+    "docs/architecture/generated/02-page-map.md": "68adc9a9b6a4a2f136a324a3492b639565a1e826c535738a0433b14ce706151c",
+    "docs/architecture/generated/03-api-map.md": "bc3cc2d7c95639b564ee999961d6a0bc7d8169cd28fb0c8fa8449cab01ba9473",
+    "docs/architecture/generated/04-data-dictionary.md": "52a5e8f9a8bd60b7b11165e5f3a9836def8aeb0a221a904a56712d40dcdb4800",
+    "docs/architecture/generated/05-domain-er.md": "760ac14a6a288c8c87a06fafbe93583e6239f561afcd84e5d624de37f645cf65",
     "docs/acceptance/2026-11-11-A-completion.md": "6e21c46f7dba7316c2dbd363232b7275b06890f6f17bd5db28d2c6895d5f327d"
   }
 }

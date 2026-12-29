@@ -46,6 +46,7 @@ function GovernanceScope({identity}:{identity:string}) {
     {(s.phase==='denied'||s.phase==='error')&&<LoadError message={s.error} retry={()=>void store.start(identity)} />}
     {s.phase==='ready'&&<>
       <Feedback error={s.error} />
+      <p className="pg-muted">公开内容在发布后由平台按限制或恢复处置；发布后限制或下架即视为审核，不提供发布前审批。</p>
       <form className="pg-toolbar" onSubmit={e=>{e.preventDefault();if(mayChange()){store.closeDetail();void store.list(query,kind,blocked,0);}}}>
         <label className="pg-search"><Search size={18} aria-hidden="true" /><input aria-label="搜索公开内容" maxLength={120} placeholder="标题或发布者" value={query} disabled={locked} onChange={e=>setQuery(e.target.value)} /></label>
         <button type="submit" className="button secondary" disabled={locked}><Search size={16} aria-hidden="true" />搜索</button>

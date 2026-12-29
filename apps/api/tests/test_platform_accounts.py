@@ -3,7 +3,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select, text
 
-from app.models import PlatformAdministrator, PlatformAccountAction, PlatformAccountStatus, User
+from app.models import AuditEvent, PlatformAdministrator, PlatformAccountAction, PlatformAccountStatus, PlatformSecurityEvent, User
 from test_catalog import auth, ok
 
 
@@ -123,6 +123,32 @@ def test_cli_grant_revoke_existing_only_and_last_admin(database, register):
         change_grant(db, other['email'], True)
         change_grant(db, user['email'], False)
         assert not db.get(PlatformAdministrator, UUID(user['id'])).active
+
+
+def test_cli_grant_events_have_no_target_as_actor_and_skip_noops(client, register, database):
+    from app.platform_admin import change_grant
+    user, _ = register('cli-audit@example.com')
+    other, _ = register('cli-noop@example.com')
+    uid, other_id = UUID(user['id']), UUID(other['id'])
+    with database.sessions() as db:
+        change_grant(db, user['email'], True)
+        change_grant(db, user['email'], True)  # already active: no-op
+        assert change_grant(db, other['email'], False)['active'] is False  # never granted: no-op
+        rows = db.scalars(select(PlatformSecurityEvent).where(PlatformSecurityEvent.target_id == uid)).all()
+        assert [(row.action, row.effect, row.actor_id, row.operation_id) for row in rows] == [
+            ('platform.administrator.grant', 'granted', None, None)]
+        audits = db.scalars(select(AuditEvent).where(AuditEvent.action.like('platform.administrator.%'))).all()
+        assert [(row.action, row.actor_id, row.details.get('target_user_id')) for row in audits] == [
+            ('platform.administrator.grant', None, str(uid))]
+        assert db.scalars(select(PlatformSecurityEvent).where(PlatformSecurityEvent.target_id == other_id)).all() == []
+        change_grant(db, other['email'], True)
+        change_grant(db, other['email'], False)
+        change_grant(db, other['email'], False)  # already revoked: no-op
+        rows = db.scalars(select(PlatformSecurityEvent).where(PlatformSecurityEvent.target_id == other_id)
+            .order_by(PlatformSecurityEvent.created_at)).all()
+        assert [(row.action, row.effect, row.actor_id) for row in rows] == [
+            ('platform.administrator.grant', 'granted', None),
+            ('platform.administrator.revoke', 'revoked', None)]
 
 
 def test_paused_password_sessions_recovery_and_direct_issuance(client, platform, database):
@@ -283,11 +309,14 @@ def test_read_and_status_preserve_all_unrelated_rows(client, platform, database)
     with database.engine.connect() as conn:
         assert rows(conn, tables) == before
     first = ok(client.post(path(platform[2]) + '/status', json=command_body()))
-    changed = {'sessions', 'audit_events', 'platform_account_statuses', 'platform_account_actions'}
+    changed = {'sessions', 'audit_events', 'platform_account_statuses', 'platform_account_actions', 'platform_security_events'}
     with database.engine.connect() as conn:
         assert rows(conn, tables - changed) == {k: v for k, v in before.items() if k not in changed}
         details = conn.scalar(text("SELECT details FROM audit_events WHERE action = 'platform.account.status'"))
         assert details == {'target_user_id': platform[2]['id'], 'operation_id': first['operation']['id']}
+        event = conn.execute(text("SELECT action, effect, actor_id, target_id, operation_id FROM platform_security_events")).one()
+        assert tuple(event) == ('platform.account.status', 'suspended', UUID(platform[0]['id']),
+                                UUID(platform[2]['id']), UUID(first['operation']['id']))
 
 
 def test_cli_revoking_actor_cannot_deadlock_status_audit_foreign_key(client, platform, database, monkeypatch):

@@ -1,6 +1,8 @@
 # 本机完整栈与B验收
 
-更新日期：2026-11-11。当前已完成代码、锁依赖及本机专项检查；Docker Linux引擎尚未就绪，Windows要求手动重启。以下冷启动、实际Worker及容器浏览器流程为待执行的验收步骤，不是已通过记录。
+2026-12-29 本地生产级收口补充：已在 macOS Docker 上以独立项目 `bcp-x04-local`（Compose 文件 `infra/full-stack.compose.yaml`）验证当前源码的生产构建镜像、空卷迁移到 `0039_platform_security_events`、PostgreSQL/Redis/API/Next 生产前端/Celery worker/beat 健康启动、Worker ping、真实浏览器注册与工作区冒烟、本地备份恢复演练、短时合成读取负载与端口/Origin/Cookie/响应头/日志脱敏检查。修复了 API 镜像中非 root 用户读取 0600 源码/配置的权限问题与初始化脚本执行位。该栈仍使用 `ENVIRONMENT=development`、`COOKIE_SECURE=false` 与本地 HTTP，仅绑定 `127.0.0.1:9051/9052`，不是公网部署、TLS 终止或生产容量认证；`B-runtime-gate.json` 仍为 2026-12-18 的历史快照（文件哈希已因 Q5—Q7 与本轮改动失效），本轮不伪造重签。详见 `docs/acceptance/2026-12-29-X04-local-release-closure.md`。
+
+更新日期：2026-11-11（上段为 2026-12-29 补充）。当前已完成代码、锁依赖及本机专项检查；Docker Linux引擎尚未就绪，Windows要求手动重启。以下冷启动、实际Worker及容器浏览器流程为待执行的验收步骤，不是已通过记录。
 
 2026-11-16接续：重启和Docker修复已完成，处理依赖下载、结果后端URL与PNG测试误判后，同一全新Linux栈已完成冷构建、空卷迁移、独立Worker重试恢复、重启持久化及浏览器验收，B已放行。上段为11月11日历史状态；完整结果及失败过程见[最新核查](../acceptance/2026-11-16-B-resume.md)，无需重复重启。本次保留的新栈前端9045、API9046，不复用原9001/9002数据。
 

@@ -2,13 +2,13 @@
 
 Generated from current source, not business acceptance. No database was connected; metadata is model design, not verified deployed DDL. Migration heads are read from files, not alembic_version. No credential values or business rows are read.
 
-Content SHA256: `319d2a7a7b1da12b60a85fed08ab601b3863f52231628dc293aad38332651924`
+Content SHA256: `4b16a3706fc7946f54270bf2d9226e6b696d38b4a7d949450bc098f7ae3e8b76`
 
 All current OpenAPI HTTP operations, including runtime health. Swagger/OpenAPI documentation handlers are not business operations. Response codes are declared contract codes, not proof every runtime error is enumerated. Stable ID = api- + first 16 hex characters of SHA256(UPPER_METHOD + space + path).
 
 Request Input lists parameter name/location/required/type and body content types with schema reference names. Response Output groups statuses sharing content type and schema. Full parameter/body/response schemas and components.schemas definitions are in inventory.json; examples and sensitive defaults are excluded. Schema names describe contracts, not actual credentials or configured values.
 
-Counts: {"api_operations":290,"business_operations":288,"fields":970,"foreign_key_constraints":242,"health_operations":2,"pages":50,"tables":86}
+Counts: {"api_operations":291,"business_operations":289,"fields":977,"foreign_key_constraints":243,"health_operations":2,"pages":50,"tables":87}
 
 | ID | Method | Path | Class | Tags | Responses | Request Input | Response Output | Summary | Endpoint Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,6 +41,7 @@ Counts: {"api_operations":290,"business_operations":288,"fields":970,"foreign_ke
 | api-135fbcc828bccbe2 | GET | /api/v1/platform/content/{listing_id}/media/{media_id} | business | ["platform"] | ["200","401","403","404","409","410","413","422","503"] | listing_id (path, required): string/uuid; media_id (path, required): string/uuid | 200 application/json: any; 401,403,404,409,410,413,422,503 application/json: ErrorOut | Media | apps/api/app/routes/public_governance.py:app.routes.public_governance.media |
 | api-bc89ef0186e74056 | POST | /api/v1/platform/content/{listing_id}/restriction | business | ["platform"] | ["200","401","403","404","409","410","413","422","503"] | listing_id (path, required): string/uuid; body (required) application/json: GovernanceRestrictionInput | 200 application/json: GovernanceResult; 401,403,404,409,410,413,422,503 application/json: ErrorOut | Restriction | apps/api/app/routes/public_governance.py:app.routes.public_governance.restriction |
 | api-49f7a4fd94f332ec | GET | /api/v1/platform/operations/cleanup | business | ["platform"] | ["200","401","403","404","409","410","413","422","503"] | limit (query, optional): integer; offset (query, optional): integer; state (query, optional): string | 200 application/json: PlatformCleanupPage; 401,403,404,409,410,413,422,503 application/json: ErrorOut | Cleanup | apps/api/app/routes/platform_operations.py:app.routes.platform_operations.cleanup |
+| api-d2ee00eb64c81fa7 | GET | /api/v1/platform/operations/security-events | business | ["platform"] | ["200","401","403","404","409","410","413","422","503"] | action (query, optional): string or null; limit (query, optional): integer; offset (query, optional): integer | 200 application/json: PlatformSecurityEventPage; 401,403,404,409,410,413,422,503 application/json: ErrorOut | Security Events | apps/api/app/routes/platform_operations.py:app.routes.platform_operations.security_events |
 | api-774434fd230984b7 | GET | /api/v1/platform/operations/usage | business | ["platform"] | ["200","401","403","404","409","410","413","422","503"] | No declared parameters or body | 200 application/json: PlatformUsage; 401,403,404,409,410,413,422,503 application/json: ErrorOut | Usage | apps/api/app/routes/platform_operations.py:app.routes.platform_operations.usage |
 | api-7458e81359354c9e | GET | /api/v1/platform/users | business | ["platform"] | ["200","401","403","404","409","410","413","422","503"] | limit (query, optional): integer; offset (query, optional): integer; q (query, optional): string; suspended (query, optional): boolean or null | 200 application/json: PlatformUserPage; 401,403,404,409,410,413,422,503 application/json: ErrorOut | Users | apps/api/app/routes/platform_accounts.py:app.routes.platform_accounts.users |
 | api-8371c217eec4f345 | GET | /api/v1/platform/users/{uid} | business | ["platform"] | ["200","401","403","404","409","410","413","422","503"] | uid (path, required): string/uuid | 200 application/json: PlatformUserOut; 401,403,404,409,410,413,422,503 application/json: ErrorOut | User | apps/api/app/routes/platform_accounts.py:app.routes.platform_accounts.user |

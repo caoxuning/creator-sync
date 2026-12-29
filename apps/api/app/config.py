@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     worker_enabled: bool = False
     redis_url: str = Field(default="redis://127.0.0.1:6379/0", repr=False)
     cleanup_interval: int = Field(default=60, ge=1, le=3600)
+    security_log_retention_days: int = Field(default=90, ge=1, le=3650)
     # Local Q3 embedding service. Empty means explicit lexical degradation;
     # non-empty values are restricted to loopback by validator below.
     evidence_embedding_url: str = ""

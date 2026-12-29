@@ -84,8 +84,9 @@ def test_lifecycle_contract_raw_replay_pure_reads_and_safe_snapshot(client, mark
         assert ok(client.get(base+'/'+complaint['id']+'/actions?limit=1&offset=1'))['total'] == 2
     with database.engine.connect() as conn:
         assert rows(conn,before) == before
+        from _migration_head import run_revision
         with pytest.raises(RuntimeError,match='Complaint data exists'), conn.begin_nested():
-            command.downgrade(migration_config(conn),'0025_public_governance')
+            run_revision(conn, '0026_complaints', 'downgrade')
 
 
 @pytest.mark.parametrize('kind',['work','service','demand'])

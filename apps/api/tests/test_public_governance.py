@@ -58,6 +58,29 @@ def test_safe_dto_history_release_raw_replay_conserves_business(client, market, 
     assert ok(client.get(BASE+'?q=secret'))['total'] == 0
 
 
+def test_restriction_emits_minimal_security_event_and_replay_does_not_duplicate(client, market, platform):
+    path, row = listing(client, market)
+    row = publish(client, path, row)
+    auth(client, platform[1])
+    body = command(row)
+    first = ok(restrict(client, row, body))
+    ok(restrict(client, row, body))
+    page = ok(client.get('/api/v1/platform/operations/security-events?action=platform.content.restriction'))
+    assert page['total'] == 1 and page['retention_days'] == 90
+    event = page['items'][0]
+    assert set(event) == {'id', 'created_at', 'action', 'effect', 'actor_id', 'target_id', 'operation_id'}
+    assert (event['action'], event['effect'], event['actor_id'], event['target_id'], event['operation_id']) == (
+        'platform.content.restriction', 'restricted', platform[0]['id'], row['id'], first['operation']['id'])
+    assert 'Public review' not in str(page) and 'reason' not in str(page)
+    release = {**command(row), 'version': 1, 'blocked': False}
+    released = ok(restrict(client, row, release))
+    assert released['operation']['id'] != first['operation']['id']
+    page = ok(client.get('/api/v1/platform/operations/security-events?action=platform.content.restriction'))
+    assert [item['effect'] for item in page['items']] == ['restored', 'restricted']
+    assert page['total'] == 2
+    assert 'Public review' not in str(page)
+
+
 def test_private_draft_not_enumerated_and_public_search_sql_pagination(client, market, platform):
     _, draft = listing(client, market, payload={**payload(), 'title':'Never private secret'})
     path, public = listing(client, market)

@@ -7,6 +7,7 @@ from app.models import MarketListing, MarketplaceMedia, PublicContentAction, Pub
 from app.services import catalog_media, marketplace
 from app.services.brand_common import pattern
 from app.services.common import audit
+from app.services import security_log
 from app.services.platform_accounts import payload_key, require_admin
 
 
@@ -124,6 +125,8 @@ def change_restriction(db, actor, lid, data, raw):
         db.add(operation)
         db.flush()
         audit(db, actor.id, 'platform.content.restriction', operation_id=str(operation.id), listing_id=str(lid))
+        security_log.record(db, actor.id, 'platform.content.restriction', target_id=lid,
+                            effect='restricted' if data.blocked else 'restored', operation_id=operation.id)
     db.flush()
     result = GovernanceResult(content=content_out(db, target), operation=GovernanceActionOut.model_validate(operation))
     db.commit()

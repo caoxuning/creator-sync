@@ -1104,7 +1104,7 @@ from app.finance_models import FinanceBudget, FinanceEntry, FinanceSettlement, F
 from app.library_models import LibraryAsset, LibraryAssetRevision, LibraryReuse  # noqa: E402,F401
 from app.messaging_models import MessagingConversation, MessagingParticipant, MessagingMessage, MessagingReadCursor  # noqa: E402,F401
 from app.inbox_models import InboxReadReceipt  # noqa: E402,F401
-from app.platform_models import PlatformAdministrator, PlatformAccountStatus, PlatformAccountAction  # noqa: E402,F401
+from app.platform_models import PlatformAdministrator, PlatformAccountStatus, PlatformAccountAction, PlatformSecurityEvent  # noqa: E402,F401
 from app.governance_models import PublicContentRestriction, PublicContentAction  # noqa: E402,F401
 from app.complaint_models import ContentComplaint, ContentComplaintAction  # noqa: E402,F401
 from app.cooperation_termination_models import CooperationTermination  # noqa: E402,F401

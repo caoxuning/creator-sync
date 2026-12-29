@@ -5,6 +5,7 @@ from app.errors import ApiError
 from app.models import ContentComplaint, ContentComplaintAction, MarketListing, Workspace
 from app.services import marketplace
 from app.services.common import audit
+from app.services import security_log
 from app.services.platform_accounts import payload_key, require_admin, suspended
 
 
@@ -118,6 +119,8 @@ def change(db, actor, cid, data, raw):
         db.add(operation)
         db.flush()
         audit(db, actor.id, 'platform.complaint.action', complaint_id=str(cid), operation_id=str(operation.id))
+        security_log.record(db, actor.id, 'platform.complaint.action', target_id=cid,
+                            effect=data.status, operation_id=operation.id)
     result = ComplaintResult(complaint=ComplaintOut.model_validate(row), operation=ComplaintActionOut.model_validate(operation))
     db.commit()
     return result

@@ -24,6 +24,26 @@ class PlatformAccountStatus(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
+class PlatformSecurityEvent(Identity, Base):
+    """Minimal redacted platform administration trail; never stores customer content."""
+    __tablename__ = 'platform_security_events'
+    __table_args__ = (
+        CheckConstraint(
+            "(action = 'platform.administrator.grant' AND effect = 'granted') "
+            "OR (action = 'platform.administrator.revoke' AND effect = 'revoked') "
+            "OR (action = 'platform.account.status' AND effect IN ('suspended','restored')) "
+            "OR (action = 'platform.content.restriction' AND effect IN ('restricted','restored')) "
+            "OR (action = 'platform.complaint.action' AND effect IN ('reviewing','resolved','rejected'))",
+            name='platform_security_event_kind'),
+        Index('ix_platform_security_events_created', 'created_at', 'id'),
+    )
+    actor_id: Mapped[PyUUID | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    effect: Mapped[str] = mapped_column(Text, nullable=False)
+    target_id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    operation_id: Mapped[PyUUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+
+
 class PlatformAccountAction(Identity, Base):
     __tablename__ = 'platform_account_actions'
     __table_args__ = (

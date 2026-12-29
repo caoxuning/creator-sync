@@ -2,12 +2,34 @@ import type {components} from '../../lib/generated-api';
 
 export type CleanupPage = components['schemas']['PlatformCleanupPage'];
 export type Usage = components['schemas']['PlatformUsage'];
-type View = 'cleanup' | 'usage';
+export type SecurityPage = components['schemas']['PlatformSecurityEventPage'];
+export type SecurityEvent = components['schemas']['PlatformSecurityEventItem'];
+export type SecurityAction = 'platform.administrator.grant' | 'platform.administrator.revoke' | 'platform.account.status' | 'platform.content.restriction' | 'platform.complaint.action';
+export type SecurityFilter = 'all' | SecurityAction;
+export const securityActions: readonly SecurityAction[] = ['platform.administrator.grant', 'platform.administrator.revoke', 'platform.account.status', 'platform.content.restriction', 'platform.complaint.action'];
+export const securityActionLabels: Record<SecurityAction, string> = {
+  'platform.administrator.grant': '授予平台权限',
+  'platform.administrator.revoke': '撤销平台权限',
+  'platform.account.status': '账户状态变更',
+  'platform.content.restriction': '公开内容处置',
+  'platform.complaint.action': '投诉办理',
+};
+export const securityEffectLabels: Record<string, string> = {
+  granted: '已授予', revoked: '已撤销', suspended: '已暂停', restored: '已恢复',
+  restricted: '已限制', reviewing: '受理中', resolved: '已解决', rejected: '已驳回',
+};
+const securityEffects: Record<SecurityAction, readonly string[]> = {
+  'platform.administrator.grant': ['granted'], 'platform.administrator.revoke': ['revoked'],
+  'platform.account.status': ['suspended', 'restored'], 'platform.content.restriction': ['restricted', 'restored'],
+  'platform.complaint.action': ['reviewing', 'resolved', 'rejected'],
+};
+type View = 'cleanup' | 'usage' | 'security';
 export type Filter = 'all' | 'pending' | 'failed';
-type State = {phase: 'checking' | 'ready' | 'denied' | 'error'; view: View; filter: Filter; offset: number; loading: boolean; error: string; cleanup: CleanupPage | null; usage: Usage | null};
-const initial = (): State => ({phase: 'checking', view: 'cleanup', filter: 'all', offset: 0, loading: false, error: '', cleanup: null, usage: null});
+type State = {phase: 'checking' | 'ready' | 'denied' | 'error'; view: View; filter: Filter; securityFilter: SecurityFilter; offset: number; loading: boolean; error: string; cleanup: CleanupPage | null; usage: Usage | null; security: SecurityPage | null};
+const initial = (): State => ({phase: 'checking', view: 'cleanup', filter: 'all', securityFilter: 'all', offset: 0, loading: false, error: '', cleanup: null, usage: null, security: null});
 const integer = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const date = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v) && Number.isFinite(Date.parse(v));
+const uuid = (v: unknown, nullable = false): boolean => (nullable && v === null) || (typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v));
 function check(ok: unknown): asserts ok {if (!ok) throw Error('响应格式异常，请重试。');}
 function object(v: unknown): Record<string, unknown> {check(!!v && typeof v === 'object' && !Array.isArray(v)); return v as Record<string, unknown>;}
 export function parseCleanup(v: unknown, filter: Filter = 'all'): CleanupPage {
@@ -25,6 +47,17 @@ export function parseCleanup(v: unknown, filter: Filter = 'all'): CleanupPage {
     check(filter === 'all' || (filter === 'pending' ? pendingRow : failedRow));
   }
   return o as CleanupPage;
+}
+export function parseSecurity(v: unknown, filter: SecurityFilter = 'all'): SecurityPage {
+  const o = object(v);
+  check(filter === 'all' || securityActions.includes(filter));
+  check(Object.keys(o).length === 3 && Array.isArray(o.items) && integer(o.total) && integer(o.retention_days) && o.retention_days >= 1 && o.retention_days <= 3650 && o.items.length <= 24 && o.items.length <= o.total);
+  for (const value of o.items) {
+    const row = object(value);
+    check(Object.keys(row).length === 7 && uuid(row.id) && date(row.created_at) && typeof row.action === 'string' && securityActions.includes(row.action as SecurityAction) && typeof row.effect === 'string' && securityEffects[row.action as SecurityAction].includes(row.effect) && uuid(row.actor_id, true) && uuid(row.target_id) && uuid(row.operation_id, true));
+    check(filter === 'all' || row.action === filter);
+  }
+  return o as SecurityPage;
 }
 export function parseUsage(v: unknown): Usage {
   const o = object(v); check(date(o.captured_at));
@@ -80,15 +113,18 @@ export class OperationsStore {
       this.patch({phase: 'ready'}); await this.load();
     } catch {if (current()) this.patch({phase: 'error', error: '权限查询失败，请重试。'});}
   }
-  async load(view: View = this.state.view, filter: Filter = this.state.filter, offset = this.state.offset) {
+  async load(view: View = this.state.view, filter: Filter | SecurityFilter = view === 'security' ? this.state.securityFilter : this.state.filter, offset = this.state.offset) {
     if (this.state.phase !== 'ready') return;
     const epoch = this.epoch, generation = ++this.generation;
     const current = () => epoch === this.epoch && generation === this.generation;
-    this.patch({view, filter, offset, cleanup: null, usage: null, error: '', loading: true});
+    const securityFilter: SecurityFilter = view === 'security' ? filter as SecurityFilter : this.state.securityFilter;
+    const cleanupFilter: Filter = view === 'cleanup' ? filter as Filter : this.state.filter;
+    this.patch({view, filter: cleanupFilter, securityFilter, offset, cleanup: null, usage: null, security: null, error: '', loading: true});
     try {
-      const path = view === 'usage' ? '/platform/operations/usage' : `/platform/operations/cleanup?state=${filter}&limit=24&offset=${offset}`;
+      const securityQuery = `${securityFilter === 'all' ? '' : `action=${securityFilter}&`}limit=24&offset=${offset}`;
+      const path = view === 'usage' ? '/platform/operations/usage' : view === 'security' ? `/platform/operations/security-events?${securityQuery}` : `/platform/operations/cleanup?state=${cleanupFilter}&limit=24&offset=${offset}`;
       const data = await this.read(path, current); if (!current()) return;
-      this.patch(view === 'usage' ? {usage: parseUsage(data)} : {cleanup: parseCleanup(data, filter)});
+      this.patch(view === 'usage' ? {usage: parseUsage(data)} : view === 'security' ? {security: parseSecurity(data, securityFilter)} : {cleanup: parseCleanup(data, cleanupFilter)});
     } catch {if (current()) this.patch({error: '查询失败或响应格式异常，请重试。'});}
     finally {if (current()) this.patch({loading: false});}
   }

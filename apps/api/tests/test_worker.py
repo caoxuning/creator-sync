@@ -22,6 +22,10 @@ def test_worker_settings_redacted():
     assert settings.worker_enabled is False
     with pytest.raises(ValidationError):
         Settings(cleanup_interval=0)
+    assert settings.security_log_retention_days == 90
+    for bad in (0, 3651):
+        with pytest.raises(ValidationError):
+            Settings(security_log_retention_days=bad)
     with pytest.raises(ValidationError):
         Settings(environment='production', cookie_secure=True, app_origins='https://example.com', worker_enabled=True)
 
@@ -58,17 +62,59 @@ def test_worker_contract():
     assert worker.conf.result_expires == 604800
     assert task.soft_time_limit == 40 and task.time_limit == 45
     assert task.max_retries == 3
-    longest = max(worker.tasks[name].time_limit for name in ('bcp.media.cleanup', 'bcp.evidence.index', 'bcp.evidence.cleanup'))
+    import inspect
+    security = worker.tasks['bcp.security.cleanup']
+    assert security.soft_time_limit == 40 and security.time_limit == 45 and security.max_retries == 3
+    assert list(inspect.signature(security.run).parameters) == ['limit']
+    longest = max(worker.tasks[name].time_limit for name in ('bcp.media.cleanup', 'bcp.evidence.index', 'bcp.evidence.cleanup', 'bcp.security.cleanup'))
     assert worker.conf.broker_transport_options['visibility_timeout'] == 600
     assert worker.conf.result_backend_transport_options['visibility_timeout'] == 600
     assert worker.conf.visibility_timeout == 600
     assert 600 > longest
     assert worker.conf.beat_schedule['media-cleanup']['task'] == task.name
-    import inspect
+    assert worker.conf.beat_schedule['security-cleanup']['task'] == security.name
+    assert worker.conf.task_routes['bcp.security.cleanup'] == {'queue': 'bcp.maintenance'}
     assert list(inspect.signature(task.run).parameters) == ['limit']
     for bad in [0, 101, True, '100', '../private']:
         with pytest.raises(ValueError, match='invalid_cleanup_limit'):
             task.run(bad)
+    for bad in (0, 101, True, '100', '../private'):
+        with pytest.raises(ValueError) as security_error:
+            security.run(bad)
+        assert str(security_error.value) == 'invalid_security_cleanup_limit'
+
+
+def test_security_cleanup_safe_errors_are_preserved_and_redacted(monkeypatch):
+    import json
+    import logging
+    from uuid import UUID
+    from celery.app.trace import LOG_RETRY
+    from celery.backends.redis import RedisBackend
+    from app.services.worker_runtime import SAFE_ERRORS, SafeRedisBackend, SafeWorkerFormatter
+    codes = ('security_cleanup_unavailable', 'invalid_security_cleanup_limit')
+    assert set(codes) <= SAFE_ERRORS
+    stored = []
+    monkeypatch.setattr(RedisBackend, 'store_result',
+        lambda self, task_id, result, state, traceback=None, request=None, **kwargs:
+        stored.append((task_id, result, state, traceback, request)))
+    backend = object.__new__(SafeRedisBackend)
+    for code in codes:
+        backend.store_result('task-id', RuntimeError(code), 'RETRY', traceback='/private/secret')
+        assert str(stored[-1][1]) == code and stored[-1][3] is None
+    backend.store_result('task-id', RuntimeError('/private/secret'), 'FAILURE', traceback='trace')
+    assert str(stored[-1][1]) == 'cleanup_unavailable' and stored[-1][3] is None
+    formatter = SafeWorkerFormatter()
+    for code in codes:
+        retry_record = logging.LogRecord('celery.app.trace', logging.WARNING, __file__, 1, LOG_RETRY,
+            {'id': str(UUID(int=1)), 'exc': f"RuntimeError('{code}')"}, None)
+        assert json.loads(formatter.format(retry_record))['code'] == code
+        failure_record = logging.LogRecord('celery.app.trace', logging.ERROR, __file__, 1, 'failed', None,
+            (RuntimeError, RuntimeError(code), None))
+        assert json.loads(formatter.format(failure_record))['code'] == code
+    secret = logging.LogRecord('celery.app.trace', logging.ERROR, __file__, 1, 'failed /private/secret', None,
+        (RuntimeError, RuntimeError('/private/secret'), None))
+    assert 'code' not in json.loads(formatter.format(secret))
+    assert '/private/secret' not in formatter.format(secret)
 
 
 def test_worker_tls_and_exact_producer_payload(monkeypatch):
