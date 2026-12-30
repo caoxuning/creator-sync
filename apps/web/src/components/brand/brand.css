@@ -555,6 +555,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* 先让出快捷键和姓名的空间，保留完整的操作入口。 */
+@media (max-width: 1280px) {
+  .brand-frame .command-trigger { padding: 6px; min-width: 44px; min-height: 44px; justify-content: center; }
+  .brand-frame .workspace-switch select { min-height: 44px; }
+  .brand-frame .command-trigger-label, .brand-frame .command-trigger kbd { display: none; }
+}
+@media (min-width: 761px) {
+  .brand-frame .topbar { flex-wrap: nowrap; }
+  .brand-frame .brand-breadcrumb { flex: 0 1 auto; max-width: 36%; }
+  .brand-frame .workspace-switch { min-width: 160px; }
+  .brand-frame .account-actions { flex: none; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .brand-frame .account-name { display: none; }
+  .brand-frame .topbar { column-gap: 10px; }
+}
+@media (max-width: 480px) {
+  .brand-frame .main-column .topbar { padding: 8px 12px; column-gap: 6px; }
+  .brand-frame .workspace-switch { min-width: 100px; }
+  .brand-frame .workspace-switch select { padding-left: 8px; padding-right: 30px !important; }
+  .brand-frame .workspace-switch > svg:last-of-type { margin-left: -30px; margin-right: 8px; }
+}
+/* 极窄屏主动分组，避免把选择器压成只有箭头。 */
+@media (max-width: 420px) {
+  .brand-frame .topbar .workspace-switch { flex-basis: calc(100% - 48px); }
+  .brand-frame .topbar .account-actions { margin-left: auto; }
+}
 @media (max-width: 760px) {
   .brand-frame,
   .brand-frame[data-collapsed="true"] {

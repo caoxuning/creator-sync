@@ -90,6 +90,51 @@ test('all brand roles retain available management tabs without gaining audit acc
   }
 });
 
+test('workspace toolbar keeps a single row and readable switch at responsive boundaries', async ({browser}) => {
+  const f = await fixture(browser);
+  try {
+    const page = await f.owner.context.newPage();
+    await page.goto(`/app/${f.ws.id}/plans`);
+    const select = page.getByTestId('workspace-switch');
+    await expect(select.locator('option:checked')).toHaveText(f.ws.name);
+    await expect(page.locator('.account-actions .avatar')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    for (const width of [1440, 1281, 1280, 1200, 1101, 961, 960, 920, 901, 768, 761, 760, 481, 480, 421, 420, 390, 389, 375, 360, 320]) {
+      await page.setViewportSize({width, height: 900});
+      const bar = page.locator('.topbar');
+      const layout = await bar.evaluate(el => {
+        const controls = [...el.querySelectorAll('.command-trigger, .workspace-switch select, .account-actions')];
+        const centers = controls.map(control => {
+          const rect = control.getBoundingClientRect();
+          return rect.top + rect.height / 2;
+        });
+        const field = el.querySelector('select')!;
+        const style = getComputedStyle(field);
+        const canvas = document.createElement('canvas').getContext('2d')!;
+        canvas.font = `${style.fontSize} ${style.fontFamily}`;
+        return {
+          spread: Math.max(...centers) - Math.min(...centers),
+          room: field.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+          label: canvas.measureText(field.selectedOptions[0].text.slice(0, 4)).width,
+          commandHeight: el.querySelector('.command-trigger')?.getBoundingClientRect().height ?? 0,
+          selectHeight: field.getBoundingClientRect().height,
+          actionsHeight: el.querySelector('.account-actions')?.getBoundingClientRect().height ?? 0,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      expect(layout.overflow, `${width}px`).toBe(0);
+      if (width >= 421) expect(layout.spread, `${width}px`).toBeLessThan(2);
+      else expect(layout.spread, `${width}px`).toBeGreaterThan(36);
+      expect(layout.room, `${width}px`).toBeGreaterThanOrEqual(layout.label);
+      if (width <= 1280) {
+        expect(layout.commandHeight, `${width}px command`).toBeGreaterThanOrEqual(44);
+        expect(layout.selectHeight, `${width}px select`).toBeGreaterThanOrEqual(44);
+      }
+      expect(layout.actionsHeight, `${width}px actions`).toBeGreaterThanOrEqual(44);
+    }
+  } finally { await f.owner.context.close(); }
+});
+
 test('module rail stays legible collapsed and at four viewport widths', async ({browser}) => {
   const f=await fixture(browser);
   try {
