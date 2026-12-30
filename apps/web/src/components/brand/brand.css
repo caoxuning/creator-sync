@@ -591,6 +591,13 @@
   .brand-frame[data-mobile-open="true"] .primary-nav {
     display: grid;
   }
+  .brand-frame .primary-nav .nav-link {
+    min-width: 0;
+  }
+  .brand-frame .primary-nav .rail-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .brand-frame .section-navigation {
     margin-top: -4px;
     margin-bottom: 14px;
@@ -607,8 +614,8 @@
     padding: 7px 0;
     font-size: 12px;
   }
-  .brand-frame .brand-page-heading .brand-kicker,
-  .brand-frame .cat-page-heading .cat-eyebrow { display: none; }
+  .brand-frame .main-content .brand-page-heading .brand-kicker,
+  .brand-frame .main-content .cat-page-heading .cat-eyebrow { display: none; }
   .brand-frame[data-collapsed="true"] .sidebar .rail-label {
     display: block;
   }
