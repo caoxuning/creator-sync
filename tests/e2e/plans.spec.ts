@@ -603,7 +603,10 @@ test('plan list, month calendar and full item form fit four viewport sizes', asy
       await expect(page.locator('.plan-calendar-summary')).toContainText(
         '4 个已排期',
       );
+      expect(await page.locator('.plan-month-grid[role="grid"]').count()).toBe(1);
+      expect(await page.locator('.plan-month-grid [role="gridcell"]').count()).toBe(42);
       expect(
+
         await page.evaluate(
           () =>
             document.documentElement.scrollWidth -

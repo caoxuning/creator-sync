@@ -62,6 +62,7 @@ export function PlanCalendar({
     item.due_date.startsWith(month),
   );
   const today = todayDate();
+  const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, index) => days.slice(index * 7, index * 7 + 7));
   function event(item: CalendarItem) {
     const Icon = icons[item.content_type];
     return (
@@ -142,26 +143,36 @@ export function PlanCalendar({
             {month.replace('-', '年')}月{' '}
             <span>{inMonth.length} 个已排期内容项</span>
           </div>
-          <div className="plan-month-grid">
-            <div className="plan-weekdays">
+          <div className="plan-month-grid" role="grid" aria-label={`${month.replace('-', '年')}月内容计划`}>
+            <div className="plan-weekdays" role="row">
               {['周一', '周二', '周三', '周四', '周五', '周六', '周日'].map(
                 (day) => (
-                  <span key={day}>{day}</span>
+                  <span key={day} role="columnheader">{day}</span>
                 ),
               )}
             </div>
-            <div className="plan-calendar-days">
-              {days.map((day) => (
-                <div
-                  className={`plan-day${!day.startsWith(month) ? ' adjacent' : ''}`}
-                  key={day}
-                >
-                  <time dateTime={day} className={day === today ? 'today' : ''}>
-                    {Number(day.slice(-2))}
-                  </time>
-                  <div className="plan-day-events">
-                    {(grouped.get(day) ?? []).map(event)}
-                  </div>
+            <div className="plan-calendar-days" role="rowgroup">
+              {weeks.map((week) => (
+                <div className="plan-calendar-week" role="row" key={week[0]}>
+                  {week.map((day) => {
+                    const events = grouped.get(day) ?? [];
+                    return (
+                      <div
+                        className={`plan-day${!day.startsWith(month) ? ' adjacent' : ''}`}
+                        key={day}
+                        role="gridcell"
+                        aria-label={`${day}${events.length ? `，${events.length} 项内容` : '，无内容'}`}
+                        aria-current={day === today ? 'date' : undefined}
+                      >
+                        <time dateTime={day} className={day === today ? 'today' : ''}>
+                          {Number(day.slice(-2))}
+                        </time>
+                        <div className="plan-day-events">
+                          {events.map(event)}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ))}
             </div>

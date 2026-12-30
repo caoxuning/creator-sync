@@ -28,7 +28,7 @@ async function fixture(page: Page) {
   return { writes, reads, deny: (n: number) => { fail = n; }, noGrant: () => { cap = false; }, unknown: () => { unknown = true; }, conflict: () => { conflict = true; }, protect: () => { protectedUser = true; } };
 }
 async function open(page: Page) { await page.goto(harness.origin); }
-async function detail(page: Page) { await page.getByRole('button', { name: '查看详情 林青', exact: true }).click(); await expect(page.getByRole('region', { name: '账户详情', exact: true })).toBeVisible(); }
+async function detail(page: Page) { await page.getByRole('button', { name: '查看详情 林青', exact: true }).click(); await expect(page.getByRole('region', { name: '账户详情', exact: true })).toBeVisible(); await expect(page.getByRole('heading', { name: '林青', exact: true })).toBeFocused(); }
 async function prepare(page: Page) { await page.getByLabel('办理原因', { exact: true }).fill('核查异常登录'); await page.getByRole('button', { name: '暂停账户', exact: true }).click(); await expect(page.getByRole('alertdialog')).toBeVisible(); }
 test('capability denied has zero users requests', async ({ page }) => { const f = await fixture(page); f.noGrant(); await open(page); await expect(page.getByRole('alert')).toContainText('清空'); expect(f.reads.filter(p => p.includes('/platform/'))).toHaveLength(0); });
 test('confirmation cancel is zero writes; current status and historical receipt are separate', async ({ page }) => {

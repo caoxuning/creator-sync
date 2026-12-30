@@ -28,6 +28,7 @@
 .pa td { border-top: 1px solid var(--pa-line); padding: 16px; overflow-wrap: anywhere; vertical-align: top; }
 .pa tr[aria-selected=true] { background: var(--ok-wash); }
 .pa-email { display: block; margin-top: 4px; font-size: 13px; color: var(--pa-muted); overflow-wrap: anywhere; }
+.pa-mobile-permission { display: none; }
 .pa-status { color: var(--pa-green); background: var(--ok-wash); padding: 3px 8px; border-radius: 4px; white-space: nowrap; font-size: 12px; line-height: 20px; display: inline-block; }
 .pa-status.paused { color: var(--pa-warning); background: var(--warn-wash); }
 .pa-detail-link { border: 0; background: none; color: var(--pa-green); display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; font: inherit; cursor: pointer; }
@@ -66,6 +67,7 @@
   .pa h1 { font-size: 31px; }
   .pa-title { gap: 12px; }
   .pa th:nth-child(3), .pa td:nth-child(3), .pa th:nth-child(4), .pa td:nth-child(4) { display: none; }
+  .pa-mobile-permission { display: block; margin-top: 4px; color: var(--pa-muted); font-size: 12px; }
   .pa th:first-child { width: auto; }
   .pa th:nth-child(2) { width: 58px; }
   .pa th:last-child { width: 83px; }

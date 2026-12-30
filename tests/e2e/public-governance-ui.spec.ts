@@ -27,7 +27,7 @@ async function fixture(page:Page){
  return {writes,reads,noGrant:()=>cap=false,deny:(n:number)=>fail=n,unknown:()=>unknown=true,conflict:()=>conflict=true};
 }
 async function open(page:Page){await page.goto(harness.origin);}
-async function detail(page:Page){await page.getByRole('button',{name:'查看详情 公开作品',exact:true}).click();await expect(page.getByRole('region',{name:'公开内容详情',exact:true})).toBeVisible();}
+async function detail(page:Page){await page.getByRole('button',{name:'查看详情 公开作品',exact:true}).click();await expect(page.getByRole('region',{name:'公开内容详情',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'公开内容详情',exact:true})).toBeFocused();}
 async function prepare(page:Page){await page.getByLabel('办理原因',{exact:true}).fill('核查公开授权');await page.getByRole('button',{name:'限制公开内容',exact:true}).click();await expect(page.getByRole('alertdialog')).toBeVisible();}
 test('no capability makes zero governance reads',async({page})=>{const f=await fixture(page);f.noGrant();await open(page);await expect(page.getByRole('alert')).toContainText('清空');expect(f.reads.filter(p=>p.includes('/platform/'))).toHaveLength(0);});
 test('in-page genuine snapshot and controlled image; cancel zero writes; unknown exact JSON survives history',async({page})=>{

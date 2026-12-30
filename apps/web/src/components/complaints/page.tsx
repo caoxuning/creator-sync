@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useId,useMemo,useState,useSyncExternalStore} from 'react';
+import {useEffect,useId,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {ChevronLeft,ChevronRight,RefreshCw,Flag,UserRound,ArrowLeft,X} from 'lucide-react';
 import {useSession} from '../session';
 import {ConfirmDialog,DateText,Feedback,IconAction,LoadError,Loading} from '../ui';
@@ -67,7 +67,9 @@ function ComplaintScope({identity,platform}:{identity:string;platform:boolean}){
  const {setUser}=useSession();
  const {store,s}=useStore(platform,identity),[dialog,setDialog]=useState(false),[nextStatus,setNextStatus]=useState<Exclude<Status,'submitted'>>('reviewing'),uid=useId(),[platformLeaving,setPlatformLeaving]=useState(false);
  const selected=s.selected,locked=store.locked();
+ const detailHeading = useRef<HTMLHeadingElement>(null);
  useEffect(()=>{setNextStatus(selected?.status==='reviewing'?'resolved':'reviewing');},[selected?.id,selected?.version,selected?.status]);
+ useEffect(()=>{if(s.selectedId) detailHeading.current?.focus();},[s.selectedId]);
  useEffect(()=>{if(s.phase==='denied')setDialog(false);},[s.phase]);
  function mayChange(){if(store.locked())return false;if(store.dirty()){if(!window.confirm('切换将丢弃未提交的办理原因，是否继续？'))return false;store.discard();}return true;}
  async function platformLogout(){if(store.locked()||platformLeaving)return;if(store.dirty()){if(!window.confirm('退出将丢弃未提交的办理原因，是否继续？'))return;store.discard();}setPlatformLeaving(true);try{await api('/auth/logout',{method:'POST'});setUser(null);window.location.assign('/login');}catch{setPlatformLeaving(false);}}
@@ -79,7 +81,7 @@ function ComplaintScope({identity,platform}:{identity:string;platform:boolean}){
    <div className="complaints-toolbar"><label htmlFor={`${uid}-filter`}>投诉状态</label><select id={`${uid}-filter`} value={s.status} disabled={locked} onChange={e=>{if(mayChange()){store.closeDetail();void store.list(e.target.value,0);}}}><option value="">全部状态</option>{Object.entries(statuses).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><IconAction label="刷新投诉" disabled={locked} onClick={()=>{if(mayChange()){store.closeDetail();void store.list();}}}><RefreshCw size={18}/></IconAction></div>
    {s.listLoading&&<Loading label="正在读取投诉"/>}{s.listError&&<LoadError message={s.listError} retry={()=>void store.list()}/>}
    {s.list&&<><div className="complaints-list" aria-label="投诉列表">{s.list.items.map(c=><article key={c.id} className="complaints-row"><div><strong>{c.public_snapshot.payload.title}</strong><p className="complaints-muted">{categories[c.category]} · 公开版本 {c.published_version}</p><DateText value={c.created_at}/></div><span className={`complaints-status ${c.status}`}>{statuses[c.status]}</span><button className="complaints-link" disabled={locked} aria-label={`查看详情 ${c.public_snapshot.payload.title}`} onClick={()=>{if(mayChange())void store.select(c.id);}}>查看详情</button></article>)}{!s.list.items.length&&<div className="complaints-empty"><Flag size={24} aria-hidden="true"/><h3>没有符合条件的投诉。</h3><p>换一个投诉状态筛选后再试。</p></div>}</div><Pager offset={s.offset} total={s.list.total} disabled={locked||s.listLoading} change={offset=>{if(mayChange()){store.closeDetail();void store.list(s.status,offset);}}}/></>}
-   {s.selectedId&&<section className="complaints-detail" aria-label="投诉详情"><header className="complaints-heading"><h2>投诉详情</h2><IconAction label="关闭详情" disabled={locked} onClick={()=>{if(mayChange())store.closeDetail();}}><X size={18}/></IconAction></header>
+   {s.selectedId&&<section className="complaints-detail" aria-label="投诉详情"><header className="complaints-heading"><h2 ref={detailHeading} tabIndex={-1}>投诉详情</h2><IconAction label="关闭详情" disabled={locked} onClick={()=>{if(mayChange())store.closeDetail();}}><X size={18}/></IconAction></header>
     {s.detailLoading&&<Loading label="正在读取投诉详情"/>}{s.detailError&&<LoadError message={s.detailError} retry={()=>void (s.reconciling?store.reconcile():store.select(s.selectedId!))}/>}
     <Feedback error={s.commandError}/>
     {selected&&<><dl className="complaints-meta"><div><dt>投诉编号</dt><dd>{selected.id}</dd></div><div><dt>当前投诉状态</dt><dd>{statuses[selected.status]} · 记录版本 {selected.version}</dd></div><div><dt>举报分类</dt><dd>{categories[selected.category]}</dd></div><div><dt>举报时间</dt><dd><DateText value={selected.created_at}/></dd></div></dl><h3>举报说明</h3><p className="complaints-text">{selected.description}</p><Snapshot complaint={selected}/>

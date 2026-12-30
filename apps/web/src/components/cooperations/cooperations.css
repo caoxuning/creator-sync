@@ -6,8 +6,13 @@
 .coop-actions { gap: 8px; }
 .coop-section-heading { justify-content: space-between; margin-bottom: 16px; }
 .coop-list-caption { justify-content: space-between; color: var(--muted); padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
-.coop-list-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(120px,160px) minmax(130px,200px) 20px; gap: 24px; padding: 24px 8px; border-bottom: 1px solid var(--border); align-items: center; min-width: 0; }
-.coop-list-row:hover { background: var(--surface); }
+.coop-list-row { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(120px,160px) minmax(130px,200px) 20px; gap: 24px; padding: 24px 16px; border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent); align-items: center; min-width: 0; isolation: isolate; transition: background-color 180ms ease, box-shadow 180ms ease; }
+.coop-list-row::before { content: ""; position: absolute; inset: 8px 0; z-index: -1; border-radius: 14px; background: transparent; transition: background-color 180ms ease; }
+.coop-list-row:hover::before { background: color-mix(in srgb, var(--sheet) 84%, var(--lime-wash)); }
+.coop-list-row:focus-within { outline: none; }
+.coop-list-row:focus-within::before { background: color-mix(in srgb, var(--sheet) 90%, var(--rail)); }
+.coop-list-row :is(a, button):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .coop-list-row, .coop-list-row::before { transition: none; } }
 .coop-list-row > div { min-width: 0; }
 .coop-list-title { display: grid; gap: 6px; }
 .coop-list-title h2 { font-size: 16px; }
@@ -72,8 +77,11 @@
 .coop-pricing-summary li { margin-block:10px; overflow-wrap:anywhere; }
 .coop-pricing-summary span { display:block; font-size:13px; }
 .coop-candidate-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-block:16px; }
-.coop-candidate-filters label { display:grid; gap:6px; min-width:0; }
-.coop-candidate-filters input,.coop-candidate-filters select { max-width:100%; min-height:40px; }
+.coop-candidate-filters label { display:grid; gap:6px; min-width:0; padding:8px 10px 10px; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb, var(--sheet) 82%, transparent); color:var(--muted); transition:border-color 160ms ease, background-color 160ms ease; }
+.coop-candidate-filters label:hover { border-color:var(--ink-soft); background:var(--sheet); }
+.coop-candidate-filters label:focus-within { border-color:var(--ink); background:var(--sheet); box-shadow:0 5px 18px -16px color-mix(in srgb, var(--ink) 55%, transparent); }
+.coop-candidate-filters input,.coop-candidate-filters select { max-width:100%; min-height:40px; border:0; padding-inline:0; background:transparent; box-shadow:none; }
+.coop-candidate-filters input:focus,.coop-candidate-filters select:focus { border:0; box-shadow:none; outline:none; }
 .coop-compare-scroll { max-width:100%; overflow-x:auto; }
 .coop-compare-scroll:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 .coop-compare-table { border-collapse:collapse; min-width:760px; width:100%; font-size:13px; }

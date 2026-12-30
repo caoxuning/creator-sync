@@ -118,7 +118,7 @@ body, .sidebar, .topbar, .app-frame, .modal, .cat-sheet {
 }
 
 * { box-sizing: border-box; }
-html { min-width: 320px; background: var(--paper); }
+html { min-width: 320px; background: var(--paper); scroll-padding-top: 96px; }
 body { margin: 0; color: var(--foreground); font-family: var(--sans); font-size: 14.5px; line-height: 1.65; letter-spacing: 0; overflow-x: clip; }
 button, input, select, textarea { font: inherit; letter-spacing: 0; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
@@ -173,10 +173,100 @@ time { font-variant-numeric: tabular-nums; }
 .field label, .field-label { font-weight: 500; font-size: 13px; }
 .label-note { margin-left: var(--space-2); color: var(--muted); font-size: 12px; font-weight: 400; }
 input, select, textarea { width: 100%; min-width: 0; color: var(--foreground); background: var(--background); border: 1px solid var(--muted); padding: 10px 12px; min-height: 44px; line-height: 1.5; }
+/* 全站选择控件：保留原生 select 作为表单/读屏后备，视觉层由 SelectEnhancer 提供统一纸面控件。 */
+select.bcp-select-native {
+  appearance: none;
+  min-height: 44px;
+  padding-right: 42px !important;
+  border-color: var(--line-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  background-color: var(--sheet);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+select.bcp-select-native:hover:not(:disabled) { border-color: var(--ink-soft); background-color: color-mix(in srgb, var(--sheet) 90%, var(--lime-wash)); box-shadow: 0 5px 16px -14px color-mix(in srgb, var(--ink) 55%, transparent); }
+select.bcp-select-native:focus { border-color: var(--ink-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 16%, transparent); }
+select.bcp-select-native:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-color: var(--ink); }
+select.bcp-select-native[aria-expanded="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 16%, transparent), 0 3px 0 var(--lime); }
+select.bcp-select-native:disabled { color: var(--muted); background-color: var(--rail); opacity: 1; }
+.bcp-select-layer { position: fixed; inset: 0; z-index: 75; pointer-events: none; }
+.bcp-select-menu { pointer-events: auto;
+  position: fixed;
+  max-height: min(304px, calc(100vh - 16px));
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 18px 48px -22px color-mix(in srgb, #000 58%, transparent), 0 2px 0 color-mix(in srgb, var(--lime) 36%, transparent);
+  pointer-events: auto;
+  animation: bcp-select-in .14s ease-out;
+}
+.bcp-select-menu > button {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--body);
+  text-align: left;
+  font-size: 14px;
+}
+.bcp-select-menu > button:hover:not(:disabled),
+.bcp-select-menu > button:focus-visible { border-left-color: var(--lime); background: var(--lime-wash); color: var(--ink); outline: none; }
+.bcp-select-menu > button.selected { border-left-color: var(--ink); background: color-mix(in srgb, var(--lime-wash) 72%, var(--sheet)); color: var(--ink); font-weight: 600; }
+.bcp-select-menu > button.selected > svg { color: var(--lime-ink); }
+.bcp-select-menu > button:disabled { color: var(--muted); opacity: .55; }
+@keyframes bcp-select-in { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+[data-theme="night"] .bcp-select-menu { box-shadow: 0 18px 48px -22px #000000CC, 0 2px 0 #5EEAD466; }
+[data-theme="night"] .bcp-select-menu > button:hover:not(:disabled),
+[data-theme="night"] .bcp-select-menu > button:focus-visible { background: var(--lime-wash); color: var(--ink); }
+[data-theme="night"] .bcp-select-menu > button.selected { background: color-mix(in srgb, var(--lime-wash) 72%, var(--sheet)); }
+@media (prefers-reduced-motion: reduce) { .bcp-select-menu, select.bcp-select-native { animation: none; transition: none; } }
 input:hover, select:hover, textarea:hover { border-color: var(--body); }
-input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--lime); }
-input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow: none; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 input:disabled, select:disabled, textarea:disabled, input.readonly { background: var(--surface); color: var(--secondary); opacity: 1; }
+/* 选择项统一为轻量的纸面开关：保留原生键盘/表单语义，去掉浏览器默认方框。 */
+input[type="checkbox"] {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--sheet);
+  color: var(--lime-ink);
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+input[type="checkbox"]:hover:not(:disabled) { border-color: var(--ink); }
+input[type="checkbox"]:checked {
+  border-color: var(--ink);
+  background-color: var(--lime);
+  background-image: linear-gradient(135deg, transparent 44%, var(--lime-ink) 45% 56%, transparent 57%), linear-gradient(45deg, transparent 44%, var(--lime-ink) 45% 56%, transparent 57%);
+  background-position: 4px 9px, 9px 4px;
+  background-size: 7px 7px, 7px 7px;
+  background-repeat: no-repeat;
+}
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 55%, transparent); }
+input[type="checkbox"]:active:not(:disabled) { transform: scale(.92); }
+input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .55; }
 textarea { resize: vertical; min-height: 100px; }
 .password-input { display: flex; position: relative; align-items: center; min-width: 0; }
 .password-input input { padding-right: 54px; }
@@ -221,7 +311,8 @@ textarea { resize: vertical; min-height: 100px; }
 .workspace-switch > svg:last-of-type { pointer-events: none; margin-left: -32px; margin-right: 10px; }
 .workspace-switch select { appearance: none; background: var(--sheet); border: 1px solid var(--switch-line); border-radius: 999px; min-height: 36px; padding: 6px 30px 6px 14px; text-overflow: ellipsis; font-size: 12.5px; color: var(--badge-ink); }
 .workspace-switch select:hover { border-color: var(--field-hover); background: var(--sheet); }
-.workspace-switch select:focus { box-shadow: 0 0 0 2px var(--lime); }
+.workspace-switch select:focus { border-color: var(--ink-soft); box-shadow: none; }
+.workspace-switch select:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .account-actions { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .account-link { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 44px; min-width: 0; }
 .account-name { max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -448,6 +539,9 @@ textarea { resize: vertical; min-height: 100px; }
   .page-heading .eyebrow { max-width: 100%; }
   .page-heading > .toolbar { gap: 4px; }
   .page-heading .button { padding: 10px 12px; }
+  .brand-page-content :is(.cat-page-heading, .brand-page-heading, .LibraryHeader, .rs-heading) { margin-bottom: 16px; }
+  .brand-page-content :is(.cat-page-heading, .brand-page-heading, .LibraryHeader, .rs-heading) h1 { font-size: 28px; }
+  .workspace-settings-page > .page-heading .eyebrow { display: none; }
   .workspace-row { grid-template-columns: 44px minmax(0,1fr) 34px; gap: 14px; padding: 20px 4px 20px 0; }
   .workspace-glyph { width: 44px; height: 44px; font-size: 21px; border-radius: 7px; }
   .workspace-row h2 { font-size: 21px; }
@@ -850,10 +944,10 @@ textarea { resize: vertical; min-height: 100px; }
 /* ── 2026-12-28 全站视觉补完：页头层次、工具条面板、空态样片框与表格装框 ──
    仅追加覆盖规则；日间/夜间基础令牌保持逐字节不变。 */
 
-/* 程序化焦点（路由切换后落到标题）不画焦点框；键盘用户仍可从该标题继续 Tab。 */
-.main-content:focus,
-.main-content :is(h1, h2, [tabindex="-1"]):focus,
-.main-content :is(h1, h2, [tabindex="-1"]):focus-visible { outline: none; }
+/* 路由切换后的焦点落点保持可见，避免键盘用户失去上下文。 */
+.main-content:focus { outline: none; }
+.main-content :is(h1, h2, [tabindex="-1"]):focus { outline: none; }
+.main-content :is(h1, h2, [tabindex="-1"]):focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
 
 .page-heading, .brand-page-heading { margin-bottom: 26px; }
 .page-heading h1, .brand-page-heading h1 { text-wrap: balance; }
@@ -890,7 +984,7 @@ textarea { resize: vertical; min-height: 100px; }
 .app-frame .main-content :is(.cat-toolbar, .brand-toolbar) .cat-search:focus-within {
   border-color: var(--ink);
   background: var(--sheet);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 72%, transparent);
+  box-shadow: 0 5px 18px -16px color-mix(in srgb, var(--ink) 55%, transparent);
 }
 .app-frame .main-content :is(.cat-toolbar, .brand-toolbar) .cat-search input {
   min-height: 40px;
@@ -934,9 +1028,10 @@ textarea { resize: vertical; min-height: 100px; }
   font-size: 13px;
 }
 .app-frame .main-content :is(.cat-toolbar, .brand-toolbar) .cat-filters select:focus { box-shadow: none; }
+.app-frame .main-content :is(.cat-toolbar, .brand-toolbar) .cat-filters label:hover { border-color: var(--ink-soft); background: var(--sheet); }
 .app-frame .main-content :is(.cat-toolbar, .brand-toolbar) .cat-filters label:focus-within {
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 72%, transparent);
+  box-shadow: 0 5px 18px -16px color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
 /* 列表空态：一级纸面卡 + 顶部苔原渐层 + 黄绿图标砖，替代裸露的虚线大框。 */
@@ -2024,17 +2119,18 @@ textarea { resize: vertical; min-height: 100px; }
 /* 工作区设置页：与相邻管理页同宽，采用“主表单卡 + 概览侧栏”的主流设置布局。 */
 .workspace-settings-page { min-width: 0; }
 .workspace-settings-page > .page-heading { max-width: none; }
-.workspace-settings-page .ws-settings-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 24px; align-items: start; }
-.workspace-settings-page .ws-settings-main, .workspace-settings-page .ws-settings-side { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.workspace-settings-page .ws-settings-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 36px; align-items: start; }
+.workspace-settings-page .ws-settings-main, .workspace-settings-page .ws-settings-side { min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+.workspace-settings-page .ws-settings-side { position: sticky; top: 28px; }
 .brand-page-content .workspace-settings-page .settings-section.ws-card {
   display: block;
   max-width: none;
   margin: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--sheet);
-  box-shadow: var(--panel-shadow);
+  box-shadow: 0 16px 38px -32px color-mix(in srgb, var(--ink) 46%, transparent);
   overflow: hidden;
   grid-template-columns: initial;
   gap: 0;
@@ -2050,9 +2146,9 @@ textarea { resize: vertical; min-height: 100px; }
 .workspace-settings-page .ws-form-grid :is(input, textarea) { width: 100%; min-width: 0; }
 .workspace-settings-page .ws-form-grid textarea { min-height: 116px; }
 .workspace-settings-page .ws-field-help { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-.workspace-settings-page .ws-readonly-note { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 18px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--rail) 55%, var(--sheet)); color: var(--body); font-size: 13px; line-height: 1.55; }
+.workspace-settings-page .ws-readonly-note { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 18px; padding: 11px 14px; border: 1px solid var(--line); border-left: 3px solid var(--ink-soft); border-radius: 4px 10px 10px 4px; background: color-mix(in srgb, var(--sheet) 88%, var(--rail)); color: var(--body); font-size: 13px; line-height: 1.55; }
 .workspace-settings-page .ws-readonly-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--muted); }
-.workspace-settings-page .ws-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 16px 28px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--rail) 40%, var(--sheet)); }
+.workspace-settings-page .ws-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 16px 28px; border-top: 1px solid var(--line); background: var(--sheet); }
 .workspace-settings-page .ws-save-hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .workspace-settings-page .ws-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
 .workspace-settings-page .ws-card-actions .button { min-height: 42px; padding-inline: 16px; }
@@ -2072,7 +2168,7 @@ textarea { resize: vertical; min-height: 100px; }
 .brand-page-content .workspace-settings-page .settings-section.ws-leave-card { border-color: color-mix(in srgb, var(--danger) 24%, var(--line)); }
 .workspace-settings-page .ws-leave-card .ws-card-header h2 { color: var(--danger); }
 .workspace-settings-page .ws-leave-card .ws-card-body { padding-top: 16px; }
-.workspace-settings-page .ws-owner-note { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--rail) 52%, var(--sheet)); color: var(--body); font-size: 13px; line-height: 1.6; }
+.workspace-settings-page .ws-owner-note { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--lime); border-radius: 4px 10px 10px 4px; background: var(--sheet); color: var(--body); font-size: 13px; line-height: 1.6; }
 .workspace-settings-page .ws-owner-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--muted); }
 @media (max-width: 1180px) {
   .workspace-settings-page .ws-settings-layout { grid-template-columns: minmax(0, 1fr); }
@@ -2104,4 +2200,10 @@ textarea { resize: vertical; min-height: 100px; }
   font-weight: 600;
   flex: 0 0 auto;
 }
-.workspace-settings-page.account-settings-page .ws-form-grid input.readonly { background: var(--rail); color: var(--body); cursor: default; }
+.workspace-settings-page.account-settings-page .ws-form-grid input.readonly { background: color-mix(in srgb, var(--sheet) 86%, var(--rail)); color: var(--body); cursor: default; }
+.workspace-settings-page .ws-settings-side .ws-info-card { border-color: color-mix(in srgb, var(--line) 78%, transparent); box-shadow: none; }
+.workspace-settings-page .ws-settings-side .ws-info-card .ws-card-header { padding-inline: 0; }
+.workspace-settings-page .ws-settings-side .ws-info-card .ws-card-body { padding-inline: 0; }
+.workspace-settings-page .ws-settings-side .ws-identity { padding-bottom: 20px; }
+.workspace-settings-page .ws-settings-side .ws-leave-card { box-shadow: none; }
+@media (max-width: 1180px) { .workspace-settings-page .ws-settings-side { position: static; } }

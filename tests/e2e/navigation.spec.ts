@@ -75,8 +75,13 @@ test('all brand roles retain available management tabs without gaining audit acc
       await expect(page.getByRole('group',{name:'本地调试角色'})).toHaveCount(0);
       if(role==='member'||role==='viewer') expect((await actor.context.request.get(`/api/v1${f.base}/audit`)).status()).toBe(403);
       await page.setViewportSize({width:390,height:844});
-      await page.getByRole('button',{name:'打开导航',exact:true}).click();
+      const mobileNavButton = page.getByRole('button',{name:'打开导航',exact:true});
+      await mobileNavButton.click();
       await expect(page.getByRole('link',{name:'管理',exact:true})).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('link',{name:'管理',exact:true})).toBeHidden();
+      await expect(page.getByRole('button',{name:'打开导航',exact:true})).toBeFocused();
+      await mobileNavButton.click();
       await page.getByRole('link',{name:'合作',exact:true}).click();
       await expect(page.getByRole('button',{name:'打开导航',exact:true})).toBeVisible();
       await expect(page.getByRole('heading',{name:'合作项目',exact:true})).toBeVisible();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, X } from 'lucide-react';
 import { useSession } from '../session';
 import { ConfirmDialog, DateText, Feedback, IconAction, LoadError, Loading } from '../ui';
@@ -22,6 +22,8 @@ function GovernanceScope({identity}:{identity:string}) {
   const store=useMemo(()=>new PublicGovernanceStore(),[]);
   const s=useSyncExternalStore(store.subscribe,store.snapshot,store.snapshot);
   const [query,setQuery]=useState(''),[kind,setKind]=useState(''),[blocked,setBlocked]=useState(''),[dialog,setDialog]=useState(false);
+  const detailHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (s.selectedId) detailHeading.current?.focus(); }, [s.selectedId]);
   useEffect(()=>{void store.start(identity);return ()=>store.close();},[identity,store]);
   useEffect(()=>{if(s.phase==='denied'||s.phase==='error'){setQuery('');setKind('');setBlocked('');setDialog(false);}},[s.phase]);
   useEffect(()=>{
@@ -62,7 +64,7 @@ function GovernanceScope({identity}:{identity:string}) {
         <Pager offset={s.offset} total={s.list.total} disabled={locked} change={offset=>{if(mayChange())void store.list(s.q,s.kind,s.blocked,offset);}} />
       </>}
       {s.selectedId&&<section className="pg-detail" aria-label="公开内容详情">
-        <header className="pg-section-heading"><h2>公开内容详情</h2><IconAction label="关闭详情" disabled={locked} onClick={()=>{if(mayChange())store.closeDetail();}}><X size={19}/></IconAction></header>
+        <header className="pg-section-heading"><h2 ref={detailHeading} tabIndex={-1}>公开内容详情</h2><IconAction label="关闭详情" disabled={locked} onClick={()=>{if(mayChange())store.closeDetail();}}><X size={19}/></IconAction></header>
         {s.detailLoading&&<Loading label="正在读取公开快照" />}
         {s.detailError&&<LoadError message={s.detailError} retry={()=>void (s.reconciling?store.reconcile():store.select(s.selectedId!))} />}
         {selected&&<><div className="pg-detail-title"><h3>{selected.title}</h3><span aria-label="当前治理状态" className={`pg-status${selected.blocked?' blocked':''}`}>{selected.blocked?'已限制':'未限制'}</span></div>

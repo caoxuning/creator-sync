@@ -274,6 +274,10 @@
   border-left: 1px solid var(--cat-line);
   border-top: 1px solid var(--cat-line);
 }
+.plan-calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 .plan-day {
   min-height: 124px;
   border-right: 1px solid var(--cat-line);
@@ -333,6 +337,23 @@
 .plan-calendar-event.type-article {
   --plan-event-bg: #f3f0e8;
   --plan-event-ink: #756138;
+}
+[data-theme="night"] .plan-calendar-event {
+  --plan-event-bg: var(--sheet);
+  --plan-event-ink: var(--lime);
+  color: var(--ink);
+}
+[data-theme="night"] .plan-calendar-event.type-short_video {
+  --plan-event-bg: #3A211B;
+  --plan-event-ink: #F2A48C;
+}
+[data-theme="night"] .plan-calendar-event.type-detail_page {
+  --plan-event-bg: #1A2C3C;
+  --plan-event-ink: #9CC7E8;
+}
+[data-theme="night"] .plan-calendar-event.type-article {
+  --plan-event-bg: #33270F;
+  --plan-event-ink: #E3B65C;
 }
 .plan-calendar-event:hover {
   border-color: var(--plan-event-ink);

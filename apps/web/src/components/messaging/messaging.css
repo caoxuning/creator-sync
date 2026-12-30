@@ -665,6 +665,12 @@ small {
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
+.MessagingModalIntro {
+  max-width: 46ch;
+  margin: 12px 0 18px !important;
+  color: var(--msg-muted);
+  font-size: 13px;
+}
 .MessagingModal .MessagingActions {
   margin-top: 20px;
   justify-content: flex-end;
@@ -675,6 +681,117 @@ small {
   padding: 16px;
   border: 1px solid var(--msg-line);
   border-radius: 12px;
+}
+.MessagingParticipantList {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.MessagingParticipantList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--msg-line-soft);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--msg-surface) 55%, var(--sheet));
+}
+.MessagingParticipantList li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+}
+.MessagingParticipantList li > small {
+  flex-shrink: 0;
+  color: var(--msg-muted);
+  font-size: 11px;
+}
+.MessagingModal .MessagingParticipantPicker {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-color: var(--msg-line);
+  background: color-mix(in srgb, var(--msg-surface) 30%, var(--sheet));
+}
+.MessagingParticipantPicker legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0 4px;
+  color: var(--msg-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.MessagingParticipantPicker legend small {
+  color: var(--msg-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.MessagingParticipantOption {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.MessagingParticipantOption:hover {
+  background: var(--sheet);
+  border-color: var(--msg-line);
+}
+.MessagingParticipantOption:has(input:checked) {
+  background: color-mix(in srgb, var(--lime-wash) 70%, var(--sheet));
+  border-color: color-mix(in srgb, var(--lime) 55%, var(--msg-line));
+}
+.MessagingParticipantOption:has(input:focus-visible) {
+  outline: 2px solid var(--msg-accent);
+  outline-offset: 2px;
+}
+.MessagingParticipantPicker:disabled .MessagingParticipantOption {
+  cursor: not-allowed;
+  opacity: .58;
+}
+.MessagingParticipantPicker:disabled .MessagingParticipantOption:hover {
+  background: transparent;
+  border-color: transparent;
+}
+.MessagingParticipantOption input {
+  position: relative;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  opacity: 1;
+  pointer-events: auto;
+}
+.MessagingParticipantCopy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.MessagingParticipantCopy strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.MessagingParticipantCopy small {
+  color: var(--msg-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .MessagingParticipantOption { transition: none; }
 }
 .MessagingModal label {
   display: flex;

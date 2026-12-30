@@ -26,7 +26,7 @@ async function fixture(page:Page){
  });
  return {writes,reads,mode:(value:string)=>{mode=value;}};
 }
-const detail=async(page:Page)=>{await page.getByRole('button',{name:'查看详情 公开作品',exact:true}).click();await expect(page.getByRole('region',{name:'举报时公开文字快照'})).toBeVisible();};
+const detail=async(page:Page)=>{await page.getByRole('button',{name:'查看详情 公开作品',exact:true}).click();await expect(page.getByRole('region',{name:'举报时公开文字快照'})).toBeVisible();await expect(page.getByRole('heading',{name:'投诉详情',exact:true})).toBeFocused();};
 const prepare=async(page:Page)=>{await page.getByLabel('办理原因',{exact:true}).fill('核对公开内容');await page.getByRole('button',{name:'提交办理',exact:true}).click();};
 test('platform list/detail/history and staged handling; keyboard cancel sends zero writes',async({page})=>{
  const f=await fixture(page);await page.goto(harness.origin);await detail(page);await expect(page.locator('img')).toHaveCount(0);

@@ -219,15 +219,26 @@
   gap: 4px;
   min-width: 0;
   max-width: 240px;
-  padding-left: 8px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--cat-line);
+  border-radius: 10px;
+  background: var(--cat-paper);
+  color: var(--cat-body);
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
+.cat-filters label:hover { border-color: var(--cat-ink); background: var(--cat-paper); }
+.cat-filters label:focus-within { border-color: var(--cat-ink); }
 .cat-filters select {
   border: 0;
   font-size: 13px;
   min-width: 110px;
-  padding-left: 4px;
+  min-height: 40px;
+  padding: 6px 4px;
   max-width: 190px;
+  background: transparent;
+  box-shadow: none;
 }
+.cat-filters select:focus { border: 0; box-shadow: none; outline: none; }
 .cat-result-heading {
   display: flex;
   flex-wrap: wrap;
@@ -262,11 +273,15 @@
 .cat-product-image {
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--cat-rail);
+  background: color-mix(in srgb, var(--cat-paper) 82%, var(--cat-rail));
   position: relative;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid var(--cat-line);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat-paper) 55%, transparent);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
+.cat-product-open:hover .cat-product-image,
+.cat-product-open:focus-visible .cat-product-image { border-color: var(--cat-line-strong); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat-ink) 12%, transparent); }
 .cat-product-image img {
   width: 100%;
   height: 100%;

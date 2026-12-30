@@ -135,6 +135,8 @@ export function Shell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const mobileNavButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
   const initialPath = useRef(pathname);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
@@ -147,8 +149,33 @@ export function Shell({
     } catch {}
   }, []);
   useEffect(() => {
+    if (mobileOpen) mobileNavButtonRef.current?.focus();
     setMobileOpen(false);
   }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeMobileNav = () => {
+      setMobileOpen(false);
+      mobileNavButtonRef.current?.focus();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMobileNav();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (!mobileNavRef.current?.contains(target) && !mobileNavButtonRef.current?.contains(target)) {
+        closeMobileNav();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    mobileNavRef.current?.querySelector<HTMLElement>("a")?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [mobileOpen]);
   useEffect(() => {
     if (initialPath.current === pathname) return;
     // SPA navigation: move focus to the new page's heading/main region unless a modal dialog owns focus.
@@ -276,6 +303,7 @@ export function Shell({
         </button>
         <button
           type="button"
+          ref={mobileNavButtonRef}
           className="icon-button mobile-nav-toggle"
           aria-label={mobileOpen ? "关闭导航" : "打开导航"}
           aria-expanded={mobileOpen}
@@ -329,6 +357,7 @@ export function Shell({
           <span className="rail-caption rail-label" aria-hidden="true">个人</span>
         )}
         <nav
+          ref={mobileNavRef}
           id="brand-primary-nav"
           className="primary-nav"
           aria-label="主要导航"
@@ -486,7 +515,7 @@ export function Shell({
         ) : null}
         <main ref={mainRef} id="main-content" className="main-content" tabIndex={-1}>
           {!platformRoute && currentGroup && currentGroup.items.length > 1 && (
-            <nav className="section-navigation" aria-label={`${currentGroup.label}页面`}>
+            <nav className={`section-navigation section-navigation-${currentGroup.id}`} aria-label={`${currentGroup.label}页面`}>
               {currentGroup.items.map(item => {
                 const active = matchesNavigation(pathname, item.href);
                 return (

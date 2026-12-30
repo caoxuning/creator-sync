@@ -32,7 +32,7 @@ function Projects({home}:{home:boolean}) {
   const sorted=home?items.toSorted((a,b)=>b.changes_requested_count-a.changes_requested_count||a.due_date.localeCompare(b.due_date)):items;
   return <section className="production-page">
     <header className="production-heading">
-      <div><span className="production-eyebrow">{workspace.name}</span><h1>{home?(workspace.role==='member'?'我的工作':'工作台'):'我的项目'}</h1><p className="page-lede">{home?'跟进制作任务与品牌合作邀请，待修改事项会优先显示。':'查看已确认的制作项目，按状态与负责人筛选。'}</p></div>
+      <div><span className="production-eyebrow">{workspace.name}</span><h1>{home?(workspace.role==='member'?'团队协作':'工作台'):'我的项目'}</h1><p className="page-lede">{home?(workspace.role==='member'?'查看团队正在进行的制作项目与合作邀请。':'跟进制作任务与品牌合作邀请，待修改事项会优先显示。'):'查看已确认的制作项目，按状态与负责人筛选。'}</p></div>
       <div className="production-actions">{home&&<Link className="button secondary" href={base}><FolderOpen size={16}/>全部项目</Link>}<IconAction label="刷新制作项目" disabled={resource.loading} onClick={resource.reload}><RefreshCw size={18}/></IconAction></div>
     </header>
     {!home&&<div className="production-filters">
